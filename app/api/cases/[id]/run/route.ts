@@ -14,7 +14,7 @@ export const maxDuration = 300;
 /** again: run it even though it has an answer, because something changed since. */
 const Input = z.object({ step: z.enum(stepNames), again: z.boolean().optional() });
 const did = { reader: "Read the documents", checker: "Checked for gaps, conflicts and other brokers", triage: "Compared the file with the rules" };
-const inputs = (s: CaseState) => JSON.stringify([s.stage, s.corrections, s.replies.map((r) => r.sha256), s.brokerNamed, stepNames.map((n) => s[n]?.run.at)]);
+const inputs = (s: CaseState) => JSON.stringify([s.stage, s.corrections, s.replies.map((r) => r.sha256), s.brokerNamed, s.settled, stepNames.map((n) => s[n]?.run.at)]);
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const POST = (request: Request, ctx: { params: Promise<{ id: string }> }) =>

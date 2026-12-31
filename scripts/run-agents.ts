@@ -12,7 +12,7 @@ try {
   // No .env.local: the key may already be set in the terminal.
 }
 const { defaults } = await import("../config/guide");
-const { agentMode, runStep } = await import("../lib/agents");
+const { AgentError, agentMode, runStep } = await import("../lib/agents");
 const { people } = await import("../config/client");
 const { viewOf } = await import("../lib/case");
 const { isSofter } = await import("../lib/rules");
@@ -50,9 +50,21 @@ async function check([key, want]: [string, (typeof expected)[string]]) {
   return { key, name: identity(self).name + (key.endsWith("+reply") ? ", with reply" : ""), tests: want.tests, expected: want.outcome, got: triage!.recommendation, guide: rules!.floor, found, quotes: reader!.facts.length, ok };
 }
 
+/** A new account has low limits for each minute, and one failed call shouldn't cost the whole run. */
+async function patiently(job: [string, (typeof expected)[string]], tries = 3): ReturnType<typeof check> {
+  try {
+    return await check(job);
+  } catch (e) {
+    if (mode !== "live" || tries < 2 || !(e instanceof AgentError) || /key was refused|out of credit|spend limit/.test(e.message)) throw e;
+    console.log(`again in a minute: ${job[0]}. ${e.message}`);
+    await new Promise((r) => setTimeout(r, 60_000));
+    return patiently(job, tries - 1);
+  }
+}
+
 const jobs = Object.entries(expected);
 const results: Awaited<ReturnType<typeof check>>[] = [];
-await Promise.all([0, 1, 2].map(async () => { for (let job = jobs.shift(); job; job = jobs.shift()) results.push(await check(job)); }));
+await Promise.all([0, 1, 2].map(async () => { for (let job = jobs.shift(); job; job = jobs.shift()) results.push(await patiently(job)); }));
 
 if (mode === "live" && process.argv.includes("--save")) {
   writeFileSync("fixtures/recorded.json", JSON.stringify(saved, null, 1));

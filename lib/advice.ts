@@ -1,6 +1,6 @@
 import { nextUp, people, staff, type Person } from "../config/client";
 import { stateNames, type Outcome, type Settings } from "../config/guide";
-import { current, find, freeText, locationsOf, num, stateOf } from "./facts";
+import { current, find, freeText, isClear, locationsOf, num, stateOf } from "./facts";
 import { money } from "./format";
 import { isSofter, mustRefer, openRules, redFlagged } from "./rules";
 import { fields, type CaseState, type CheckedFact, type Field, type Issue, type RuleCheck, type Submission } from "./types";
@@ -25,12 +25,42 @@ export function outcomeOf(state: CaseState, rules: RuleCheck): Outcome | null {
 
 const at = (a: string | null, b: string | null) => (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
 
+const plain = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+/**
+ * The locations a question names. An agent can write "Dayton" or "4 Hill St,
+ * Dayton" where the schedule's name is "Dayton, 4 Hill St". When nothing
+ * matches it's about all of them, so a question never points at a building
+ * that isn't in the file.
+ */
+function placesIn(text: string | null, places: string[]) {
+  if (!text) return places;
+  const exact = places.find((p) => at(p, text.trim()));
+  if (exact) return [exact];
+  const says = plain(text);
+  const town = (p: string) => plain(p.split(",")[0]);
+  const street = (p: string) => p.split(",").slice(1).join(",").trim();
+  const named = places.filter((p) => says.includes(plain(p)) || (street(p) && says.includes(plain(street(p)))));
+  // A town with several sites stands for all of them, unless the text names one.
+  const found = places.filter((p) => named.includes(p) || (says.includes(town(p)) && !named.some((n) => town(n) === town(p))));
+  return found.length ? found : places;
+}
+
 /** The facts a question is about: one for each town when it names none. */
 export function targetsOf(issue: Issue, state: CaseState): { field: Field; location: string | null }[] {
-  const towns = locationsOf(current(state.reader?.facts ?? [], state.corrections));
-  const named = issue.location?.toLowerCase();
-  const town = named && (towns.find((t) => t.toLowerCase() === named) ?? towns.find((t) => named.includes(t.toLowerCase())) ?? issue.location);
-  return issue.fields.flatMap((field) => (fields[field].per === "submission" ? [null] : town ? [town] : towns).map((location) => ({ field, location })));
+  const towns = placesIn(issue.location, locationsOf(current(state.reader?.facts ?? [], state.corrections)));
+  return issue.fields.flatMap((field) => (fields[field].per === "submission" ? [null] : towns).map((location) => ({ field, location })));
+}
+type Target = ReturnType<typeof targetsOf>[number];
+
+/** True when a person typed this after the broker's newest reply. An older value stands next to the reply, so it answers nothing yet. */
+const isTyped = (t: Target, state: CaseState) => state.corrections.some((c) => c.field === t.field && at(c.location, t.location) && (c.round ?? 0) >= state.replies.length);
+
+/** What a person can still type to answer a question. A missing claims history has to be a document, and what a business does has no one value. */
+export function toType(issue: Issue, state: CaseState, rules: RuleCheck): Target[] {
+  const facts = current(state.reader?.facts ?? [], state.corrections);
+  const left = targetsOf(issue, state).filter((t) => t.field !== "operations" && (issue.kind === "conflict" || (t.field !== "claims_count" && t.field !== "claims_issued")) && !isTyped(t, state));
+  const gaps = issue.kind === "missing" ? left.filter((t) => !isClear(facts, t.field, t.location)) : left;
+  return gaps.length || !rulesNeed(issue, state, rules) ? gaps : left;
 }
 
 /** True when the rules themselves need the answer. Then only a value or a document closes the question. */
@@ -46,11 +76,11 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
   if (!state.checker) return [];
   const asks = openRules(rules);
   const twice = asks.some((h) => h.id === "K4");
-  // The code can't compare wording, so a question about it closes when every town has an answer. For the rest the rule check says when it's enough.
+  const facts = current(state.reader?.facts ?? [], state.corrections);
+  // A gap closes when nothing it asks for is missing any more. The code can't compare wording, so a question about it needs an answer for every town. For the rest the rule check says when it's enough.
   const typed = (i: Issue) => {
-    const has = (t: { field: Field; location: string | null }) => state.corrections.some((c) => c.field === t.field && at(c.location, t.location));
     const targets = targetsOf(i, state);
-    return i.fields.some((f) => { const mine = targets.filter((t) => t.field === f); return mine.some(has) && ((i.kind !== "missing" && freeText.has(f)) ? mine.every(has) : true); });
+    return targets.some((t) => isTyped(t, state)) && targets.every((t) => isTyped(t, state) || (i.kind === "missing" ? isClear(facts, t.field, t.location) : !freeText.has(t.field)));
   };
   const said = (i: Issue) => state.settled?.some((s) => s.title === i.title);
   const settled = (i: Issue) => (i.kind === "duplicate" ? !twice : (typed(i) || said(i)) && !rulesNeed(i, state, rules));
@@ -61,7 +91,7 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
     if (h.id === "K1" && !h.on!.some(covered)) open.push({ kind: "missing", fields: h.on!.map((x) => x.field), location: null, title: h.text.replace(/\.$/, ""), detail: "The rules need a recent one before anyone quotes." });
     if (h.id === "K2" || h.id === "K3")
       for (const x of h.on!.filter((x) => !covered(x))) {
-        const what = fields[x.field].label + (x.location ? ` for ${x.location}` : "");
+        const what = (x.field === "address" ? "Full address with the state" : fields[x.field].label) + (x.location ? ` for ${x.location}` : "");
         open.push(h.id === "K2" ? { kind: "missing", fields: [x.field], location: x.location, title: `Missing: ${what.charAt(0).toLowerCase()}${what.slice(1)}`, detail: "The rules can't be checked without it." } : { kind: "conflict", fields: [x.field], location: x.location, title: `${what}: two different answers`, detail: "Ask the broker which is right, or type it if you know." });
       }
   }
@@ -71,12 +101,17 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
 /** The red flag as the reason for a decline. An underwriter confirms it or writes their own. */
 export const flagReason = (rules: RuleCheck | null) => `Red flag confirmed. ${rules?.hits.find((h) => h.outcome === "decline")?.text ?? ""}`.trim();
 
+/** What a fact is called in the middle of a sentence, where its label doesn't fit. */
+const inWords: Partial<Record<Field, string>> = { insured_name: "insured's legal name", operations: "work the business does", start_date: "start date of the cover", claims_count: "number of claims in the last five years", claims_total: "amount paid in claims", claims_issued: "date of the claims history", liability_limit: "liability limit per claim", address: "full address with the state" };
 /** A question in words for the broker, for one that the agents' message doesn't have. */
 export function askBroker(issue: Issue, s: Settings): string {
-  const what = issue.fields.map((f) => fields[f].label.toLowerCase()).join(" and ") + (issue.location ? ` for ${issue.location}` : "");
+  const what = (issue.fields.length ? issue.fields.map((f) => inWords[f] ?? fields[f].label.toLowerCase()).join(" and ") : "business") + (issue.location ? ` for ${issue.location}` : "");
   if (issue.kind === "duplicate") return "Another broker has sent us this business too. Could you send a letter from the insured that names who acts for them?";
-  if (issue.fields.includes("claims_issued") || issue.fields.includes("claims_count")) return `Could you send five years of claims history, issued in the last ${s.claimsHistoryDays} days?`;
-  return issue.kind === "missing" ? `Could you send us the ${what}?` : `The documents give different answers on the ${what}. Which one is right?`;
+  if (issue.kind === "missing" && (issue.fields.includes("claims_issued") || issue.fields.includes("claims_count"))) return `Could you send five years of claims history, issued in the last ${s.claimsHistoryDays} days?`;
+  if (issue.kind === "missing") return `Could you send us the ${what}?`;
+  if (issue.kind === "unclear") return issue.fields.includes("operations") ? "Could you tell us exactly what the business does?" : `Could you tell us more about the ${what}?`;
+  // One of the two can be a value that a person typed, so this doesn't say "your documents".
+  return `We have two different answers on the ${what}. Which one is right?`;
 }
 
 /** Why this person can't quote the file now, or nothing. The screen and the server use the same answer. */
@@ -146,13 +181,14 @@ export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, s
   const claims = one("claims_count");
   const paid = one("claims_total");
   const history = hit("K1")[0];
-  const missing = hit("K2")[0];
+  const missing = hit("K2").find((h) => h.on?.some((x) => x.field !== "address"));
   const clash = hit("K3")[0];
+  const lost = locations.filter((l) => !isClear(facts, "address", l));
   const place = flags.find((h) => / is in /.test(h.text));
   const flag = flags.find((h) => h !== place);
   const out: Anchor[] = [
     { label: "Business", fact: operations, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) },
-    { label: "Where", fact: locations.length ? find(facts, "address", locations[0])[0] : undefined, value: `${locations.length} ${locations.length === 1 ? "location" : "locations"} in ${states.map((c) => stateNames[c] ?? c).join(", ") || "an unknown state"}`, note: place?.text ?? (states.length ? "On your list of states" : "The address names no state"), stops: Boolean(place) },
+    { label: "Where", fact: locations.length ? find(facts, "address", locations[0])[0] : undefined, value: `${locations.length} ${locations.length === 1 ? "location" : "locations"} in ${states.map((c) => stateNames[c] ?? c).join(", ") || "an unknown state"}`, note: place?.text ?? (!locations.length ? "No location in the documents" : lost.length ? `No state in the address for ${lost.join(" and ")}` : "On your list of states"), stops: Boolean(place) || lost.length > 0, asks: !place && lost.length > 0 },
     { label: "Total insured value", fact: total, value: total?.value ?? "Missing", note: (more ? `The locations add up to ${money(value)}. ` : "") + (value > s.seniorAuthority ? `Above a senior's ${money(s.seniorAuthority)}` : value > s.underwriterAuthority ? `Above an underwriter's ${money(s.underwriterAuthority)}` : `Within an underwriter's ${money(s.underwriterAuthority)}`), stops: value > s.underwriterAuthority },
     { label: "Claims in five years", fact: claims, value: claims ? `${num(claims.normalized) === 0 ? "None" : `${claims.value} ${claims.normalized === "1" ? "claim" : "claims"}`}${paid && num(paid.normalized) ? `, ${paid.value} paid` : ""}` : "Missing", note: history?.text ?? hit("R4")[0]?.text ?? "History is recent enough", stops: Boolean(history ?? hit("R4")[0]), asks: Boolean(history) },
     { label: "Buildings", fact: dry[0] ?? years[0], value: `${years[0] ? `Oldest from ${years[0].value}` : "No year built"}, ${dry.length ? "not all with sprinklers" : "all with sprinklers"}`, note: clash?.text ?? missing?.text ?? hit("R2", "R3")[0]?.text ?? "Nothing missing, nothing in conflict", stops: Boolean(clash ?? missing ?? hit("R2", "R3")[0]), asks: Boolean(clash ?? missing) },

@@ -82,7 +82,7 @@ npm run dev
 The key comes from the Claude Console. It stays on the server and never reaches the browser.
 
 ```bash
-npm test                     # 55 tests, no key needed
+npm test                     # 63 tests, no key needed
 npm run agents               # runs the agents on every sample and updates the Agents page
 npm run agents -- --save     # also saves the answers for the recorded mode
 npm run samples              # makes the sample files again
@@ -97,7 +97,7 @@ npm run samples              # makes the sample files again
 5. Add Upstash Redis from the project's Storage tab. It fills in its two settings itself. The site needs it: Vercel answers from several servers that share no disk, so without a store a file can lose its work between two clicks.
 6. Deploy, then open the link in a private window and prepare one sample. The words “Demo with saved agent answers” should be gone from the top.
 
-`MAX_STEPS_PER_DAY` caps agent runs for the whole site (150 steps is 50 submissions), because anyone with the link can use the key's budget. When the limit or the credit is used up, the samples use saved answers, marked as saved, so the link keeps working. Set a spend limit in the Claude Console too.
+`MAX_STEPS_PER_DAY` caps agent runs for the whole site (150 steps is 50 submissions), because anyone with the link can use the key's budget. When this limit, the credit or the account's spend limit is used up, the samples use saved answers, marked as saved, so the link keeps working. Set a spend limit in the Claude Console too.
 
 ## Change the agents
 

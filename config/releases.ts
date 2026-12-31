@@ -6,6 +6,7 @@
  */
 export type Release = { version: string; date: string; what: string; approvedBy: string | null };
 export const releases: Release[] = [
+  { version: "d8437136", date: "2026-12-31", what: "The checker numbers its questions in the order it lists them, and spells a place as the reader does. An address without a state is a question for the broker.", approvedBy: null },
   { version: "9e036b20", date: "2026-12-31", what: "A broker's reply counts as newer than the first documents. Two buildings in one town are told apart by their street.", approvedBy: null },
   { version: "dc9f6126", date: "2026-12-31", what: "The rules moved to a page the Chief Underwriting Officer can edit. Spreadsheets are read by plain code.", approvedBy: null },
   { version: "1fd7103c", date: "2026-12-31", what: "First version with Dana Whitfield's limits, the 90-day claims rule and the building value check.", approvedBy: null },

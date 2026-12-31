@@ -522,8 +522,8 @@ test("a date that doesn't exist is refused", async () => {
 });
 
 test("the message: a question can be taken out and come back, and the numbers stay right", async () => {
-  const { putIn, takeOut } = await import("../lib/mail");
-  const start = { body: "Hi Grace,\n\nTwo questions.\n\n1. Is Ashland sprinklered?\n\n2. Which total is right?\n\nThank you,\nUnderwriting", asks: ["a", "b"], cut: {} };
+  const { putIn, startMail, takeOut } = await import("../lib/mail");
+  const start = startMail("Hi Grace,\n\nTwo questions.\n\n1. Is Ashland sprinklered?\n\n2. Which total is right?\n\nThank you,\nUnderwriting", ["a", "b"]);
   const one = takeOut(start, "a");
   assert.match(one.body, /questions\.\n\nWhich total is right\?\n\nThank/);
   const none = takeOut(one, "b");
@@ -552,6 +552,98 @@ test("one press skips a file that is already decided", async () => {
   await run("m", "sparrowhawk-displays");
   await act("m", "sparrowhawk-displays", owen, { type: "decide", decision: "decline", reason: "We don't insure fireworks" });
   assert.equal((await look("m", "sparrowhawk-displays", owen)).flagged, false);
+});
+
+/* ---------- found in the third review ---------- */
+
+test("addresses: words after the ZIP code don't hide the state, and a street isn't one", async () => {
+  const { stateOf, readTyped } = await import("../lib/facts");
+  const florida = ["88 Harbor Blvd, Tampa, FL 33602 (leased)", "1 Bay St, Miami, FL 33101 - Building B", "1 Bay St, Miami, FL 33101, Miami-Dade County", "1 Bay St, Miami, FL 33101, U.S.A", "1 Bay St, Miami, FL 33101, Suite NE", "88 Harbor Blvd, Tampa FL", "88 Harbor Blvd, Tampa, Florida (leased)", "88 Harbor Blvd, Tampa, FL (leased)", "Tampa, FL, 33602", "Florida"];
+  assert.deepEqual(florida.map(stateOf), florida.map(() => "FL"));
+  assert.deepEqual(["2500 Walker Ave NE", "2500 Walker Ave NE, 49504", "1200 OAK CT", "1200 W Washington", "100 Main St, Kansas City", "4 Hill St, in the rear"].map(stateOf), [null, null, null, null, null, null]);
+  assert.deepEqual(["2500 Walker Ave NE, Grand Rapids, MI 49504", "100 Main St, Delaware, OH 43015 (leased)", "1 K St, Washington, D.C. 20001", "1 K St, Washington, DC 20001"].map(stateOf), ["MI", "OH", "DC", "DC"]);
+  assert.match(String(readTyped("address", "9 Lake Rd, Dayton")), /with its state/);
+});
+
+test("a building outside the listed states can't be quoted, and an address without a state is a question", async () => {
+  const id = "kessler-machine-shop";
+  await run("n", id);
+  await act("n", id, nora, { type: "correct", field: "address", location: "Dayton", value: "88 Harbor Blvd, Tampa, FL 33602 (leased)" });
+  assert.equal((await look("n", id)).rules!.floor, "decline");
+  await act("n", id, nora, { type: "undo", field: "address", location: "Dayton" });
+  const { state } = await find("n", id);
+  await store.saveState("n", { ...state, reader: { ...state.reader!, facts: state.reader!.facts.map((f) => (f.field === "address" ? { ...f, value: "9 Lake Rd, Dayton", normalized: "9 lake rd, dayton" } : f)) } });
+  const v = await look("n", id);
+  assert.deepEqual([v.outcome, v.open.map((i) => i.title)], ["ask", ["Missing: full address with the state for Dayton"]]);
+  await act("n", id, nora, { type: "correct", field: "address", location: "Dayton", value: "9 Lake Rd, Dayton, OH" });
+  assert.equal((await look("n", id)).outcome, "quote");
+});
+
+test("a question about two missing facts stays open until both have an answer", async () => {
+  const id = "kessler-machine-shop";
+  await ask("o", id, { kind: "missing", fields: ["revenue", "liability_limit"], title: "Revenue and liability limit missing" });
+  const { state } = await find("o", id);
+  await store.saveState("o", { ...state, reader: { ...state.reader!, facts: state.reader!.facts.filter((f) => f.field !== "revenue" && f.field !== "liability_limit") } });
+  const { toType } = await import("../lib/advice");
+  const left = async () => { const v = await look("o", id); return v.open.flatMap((i) => toType(i, v.state, v.rules!)).map((t) => t.field); };
+  assert.deepEqual(await left(), ["revenue", "liability_limit"]);
+  await act("o", id, nora, { type: "correct", field: "revenue", location: null, value: "4,000,000" });
+  assert.deepEqual([(await look("o", id)).outcome, await left()], ["ask", ["liability_limit"]]);
+  await act("o", id, nora, { type: "correct", field: "liability_limit", location: null, value: "1,000,000" });
+  assert.equal((await look("o", id)).outcome, "quote");
+});
+
+test("a question finds its building however the agent spells the place, and never makes up another", async () => {
+  const { targetsOf } = await import("../lib/advice");
+  const { state } = inbox()[0];
+  const sites = ["Dayton, 9 Lake Rd", "Dayton, 4 Hill St", "Ada", "Erie"];
+  const facts = sites.map((location) => ({ field: "area_sqft" as const, location, value: "1", normalized: "1", doc: "a", quote: "1", found: true }));
+  const about = (location: string | null) => targetsOf({ kind: "missing", fields: ["year_built"], location, title: "x", detail: "" }, { ...state, reader: { facts, run: {} as any } }).map((t) => sites.indexOf(t.location!));
+  assert.deepEqual([about("dayton, 4 hill st"), about("4 Hill St, Dayton"), about("4 Hill St"), about("Dayton"), about("Erie and Ada"), about("Canada"), about(null)], [[1], [1], [1], [0, 1], [2, 3], [0, 1, 2, 3], [0, 1, 2, 3]]);
+});
+
+test("a schedule with the town, state and ZIP code in their own columns", async () => {
+  const { readSchedule } = await import("../lib/schedule");
+  const head = "Location | Address | City | State | Zip | Year built | Floor area | Construction | Sprinklers | Total";
+  const text = [head, "1 | 2500 Walker Ave NE | Grand Rapids | MI | 49,504 | 1990 | 20,000 | Masonry | Yes | 2,000,000", "2 | 88 Harbor Blvd | Tampa | FL | 33602 | 1990 | 20,000 | Masonry | Yes | 2,000,000", ["Total", "", "", "", "", "", "", "", "", "4,000,000"].join(" | ")].join("\n");
+  const doc = { id: "s", kind: "schedule" as const, fileName: "x.csv", text, sha256: "" };
+  const facts = readSchedule(doc);
+  assert.deepEqual(facts.filter((f) => f.field === "address").map((f) => [f.location, f.value]), [["Grand Rapids", "2500 Walker Ave NE, Grand Rapids, MI 49504"], ["Tampa", "88 Harbor Blvd, Tampa, FL 33602"]]);
+  assert.equal(facts.find((f) => f.field === "total_value")!.normalized, "4000000");
+  assert.deepEqual(readSchedule({ ...doc, text: text.replace("| State |", "| State/Province |") }), [], "a state it can't place goes to the reader agent");
+  const { searchSubmissions } = await import("../lib/policy-system");
+  const held = { submission: { ...inbox()[0].submission, docs: [{ ...doc, text: text.replaceAll("Grand Rapids", "Ft. Wayne") }] }, state: inbox()[0].state };
+  assert.deepEqual(["2500 Walker Avenue NE, Fort Wayne, MI", "2500 Walker Avenue NE, Lansing, MI"].map((address) => searchSubmissions([held], { name: "", address }, "other").length), [1, 0]);
+});
+
+test("the message: a question is found by its words, not by its number", async () => {
+  const { forget, isIn, startMail, takeOut } = await import("../lib/mail");
+  const start = startMail("Hi Grace,\n\n1. Is Ashland sprinklered?\n\n2. Which total is right?\n\nThank you", ["a", "b"]);
+  const edited = { ...start, body: "Hi Grace,\n\n1. Which total is right?\n\nThank you" };
+  assert.deepEqual([isIn(edited, "a"), takeOut(edited, "a").body, forget(edited, "a").asks], [false, edited.body, ["b"]]);
+  const one = startMail("Hi Marta,\n\nWhen was it built?\n\nThank you", ["a"]);
+  assert.equal(takeOut({ ...one, body: one.body.replace("Marta,", "Marta, how are you?") }, "a").body, "Hi Marta, how are you?\n\nThank you");
+  assert.deepEqual(startMail("1. One?\n\n2. Two?", ["a", "b", "c"]).words, {}, "nobody can tell which question is which");
+});
+
+test("a question for the broker fits what is open", async () => {
+  const { askBroker } = await import("../lib/advice");
+  const asks = (kind: any, fields: any[], location: string | null = null) => askBroker({ kind, fields, location, title: "", detail: "" }, defaults);
+  assert.deepEqual([asks("missing", ["claims_issued", "claims_count"]), asks("conflict", ["claims_count"]), asks("unclear", ["operations"]), asks("conflict", ["year_built"], "Akron")], ["Could you send five years of claims history, issued in the last 90 days?", "We have two different answers on the number of claims in the last five years. Which one is right?", "Could you tell us exactly what the business does?", "We have two different answers on the year built for Akron. Which one is right?"]);
+});
+
+test("live: a reached spend limit says so, and doesn't ask anyone to try again", async () => {
+  process.env.ANTHROPIC_API_KEY = "test-key";
+  const all = inbox();
+  try {
+    answers = [{ status: 400, body: { type: "error", error: { type: "invalid_request_error", message: "You have reached your specified API usage limits. You will regain access on 2027-02-01 at 00:00 UTC." } } }];
+    await assert.rejects(agents.runStep("reader", all[0], all, defaults), /reached its spend limit/);
+    const cap = { status: 429, body: { type: "error", error: { type: "rate_limit_error", message: "Monthly limit", details: { error_code: "enforced_spend_limit_reached" } } } };
+    answers = [cap, cap, cap];
+    await assert.rejects(agents.runStep("reader", all[0], all, defaults), /reached its spend limit/);
+  } finally {
+    delete process.env.ANTHROPIC_API_KEY;
+  }
 });
 
 test("the record: every change is in it, an edit or a removal shows, and workspaces stay apart", async () => {

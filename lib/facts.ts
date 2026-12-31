@@ -40,6 +40,9 @@ export const locationsOf = (facts: CheckedFact[]) => {
 };
 export const find = (facts: CheckedFact[], field: Field, location: string | null = null) => facts.filter((f) => f.field === field && sameTown(f.location, location));
 
+/** True when a document or a person gives this in a form the rules can use. */
+export const isClear = (facts: CheckedFact[], field: Field, location: string | null) => find(facts, field, location).some((f) => f.found && f.normalized !== "unclear" && (field !== "address" || stateOf(f.value) !== null || stateOf(f.normalized) !== null));
+
 /** One comparable form per value, so "$1,000,000" and "1000000" count as the same. */
 export function canonical(field: Field, v: string) {
   const t = v.trim().toLowerCase();
@@ -58,15 +61,30 @@ export function isoDate(v: string) {
   return Number.isNaN(at) ? null : new Date(at).toISOString().slice(0, 10);
 }
 
-const byName = Object.entries(stateNames).map(([code, name]) => [name.toLowerCase(), code] as const).sort((a, b) => b[0].length - a[0].length);
-/** The state at the end of a US address: "Dayton, OH 45402", "Miami, Florida" or "Tampa FL 33601, US". */
+const codeOf = new Map(Object.entries(stateNames).flatMap(([code, name]) => [[code, code], [name.toUpperCase(), code]] as const));
+const stateWords = [...codeOf.keys()].sort((a, b) => b.length - a.length).join("|");
+/** A state by code or name, with what follows it: a ZIP code, the end, or more words after a comma, dash or bracket. */
+const stateLike = new RegExp(`([\\s,]+)(${stateWords})(?:(?=[\\s,.]+(\\d{5})(?!\\d))|(?=[\\s,.]*($))|(?=\\s*[,;(\\[\\/\u2013\u2014-]))`, "gi");
+/**
+ * The state in a US address: "Dayton, OH 45402", "Miami, Florida" or
+ * "Tampa, FL 33602 (leased)". Null when it can't be told. Then the desk asks,
+ * because a guess could let a building through or stop a good one.
+ */
 export function stateOf(address: string): string | null {
-  const end = address.trim().replace(/[\s,]*\b(?:usa?|u\.s\.(?:a\.)?|united states(?: of america)?)\.?$/i, "").replace(/[\s,]*\b\d{5}(?:-\d{4})?$/, "").replace(/[\s,.]+$/, "");
-  const code = end.match(/[\s,]([a-z]{2})$/i)?.[1];
-  // Two small letters after a space can be a word. After a comma, or in capitals, they are a state.
-  if (code && stateNames[code.toUpperCase()] && (code === code.toUpperCase() || /,\s*[a-z]{2}$/i.test(end))) return code.toUpperCase();
-  const name = end.toLowerCase();
-  return byName.find(([n]) => name === n || new RegExp(`[\\s,]${n}$`).test(name))?.[1] ?? null;
+  const text = `, ${address.trim().replace(/\bD\.\s?C\b\.?/gi, "DC").replace(/[\s,]*\b(?:usa?|u\.s\.?(?:a\.?)?|united states(?: of america)?)\.?$/i, "")}`;
+  const found = [...text.matchAll(stateLike)].flatMap((m) => {
+    const [, gap, word, zip] = m;
+    const code = codeOf.get(word.toUpperCase())!;
+    const end = m[4] !== undefined;
+    const before = text.slice(2, m.index);
+    const comma = gap.includes(",") && (m.index > 0 || end || Boolean(zip));
+    const town = before.includes(",");
+    const caps = word === word.toUpperCase();
+    // "2500 Walker Ave NE" and "1200 W Washington" are streets, and "in" is a word. So a state needs a comma, a town before it or a ZIP code.
+    const sure = word.length > 2 ? comma || (town && Boolean(zip)) : comma ? caps || end || Boolean(zip) : caps && (town || (Boolean(zip) && !["NE", "CT"].includes(code)));
+    return sure ? [{ code, rank: zip ? 2 : end ? 1 : 0 }] : [];
+  });
+  return found.reduce<(typeof found)[number] | null>((best, x) => (!best || x.rank >= best.rank ? x : best), null)?.code ?? null;
 }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -74,6 +92,7 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 export function readTyped(field: Field, typed: string): { value: string; normalized: string } | string {
   const v = typed.trim();
   const t = v.toLowerCase();
+  if (field === "address" && !stateOf(v)) return "Type the whole address with its state, such as 9 Lake Rd, Dayton, OH 45402.";
   if (freeText.has(field)) return { value: v, normalized: t };
   if (field === "sprinklers") return /^y(es)?$/.test(t) ? { value: "Yes", normalized: "yes" } : /^no?$/.test(t) ? { value: "No", normalized: "no" } : "Choose yes or no.";
   if (field === "start_date" || field === "claims_issued") {

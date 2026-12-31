@@ -1,6 +1,6 @@
 import type { Outcome, Settings } from "../config/guide";
 import { stateNames } from "../config/guide";
-import { disagree, find, isoDate, locationsOf, num, stateOf } from "./facts";
+import { disagree, find, isClear, isoDate, locationsOf, num, stateOf } from "./facts";
 import { fieldNames, fields, locationFields, type CheckedFact, type Doc, type Field, type RuleCheck, type RuleHit, type Submission } from "./types";
 
 /**
@@ -57,8 +57,10 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
 
   const gaps: NonNullable<RuleHit["on"]> = [];
   const clashes: NonNullable<RuleHit["on"]> = [];
-  const name = (x: (typeof gaps)[number]) => (x.field === "total_value" && !locations.length ? "locations and values" : fields[x.field].label.toLowerCase()) + (x.location ? ` for ${x.location}` : "");
+  const name = (x: (typeof gaps)[number]) => (x.field === "total_value" && !locations.length ? "locations and values" : x.field === "address" ? "full address with the state" : fields[x.field].label.toLowerCase()) + (x.location ? ` for ${x.location}` : "");
   for (const l of locations) {
+    // Without a state nobody can tell whether the building is somewhere the client insures.
+    if (!isClear(facts, "address", l)) gaps.push({ field: "address", location: l });
     const year = values("year_built", l).map(num).filter((n) => n !== null);
     if (year.some((y) => y < limits.oldestYearBuilt)) hit("R2", "refer", `${l} was built before ${limits.oldestYearBuilt}.`);
     if ((max("area_sqft", l) ?? 0) > limits.areaNeedingSprinklers && values("sprinklers", l).some((v) => v.trim().toLowerCase() === "no")) hit("R3", "refer", `${l} is large and has no sprinklers on at least one document.`);

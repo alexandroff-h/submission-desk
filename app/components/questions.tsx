@@ -1,8 +1,9 @@
 "use client";
 import { useId, useState } from "react";
-import { rulesNeed, targetsOf } from "@/lib/advice";
+import { rulesNeed, targetsOf, toType } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { evidenceOf, gapOf, readingsOf, type Evidence } from "@/lib/evidence";
+import { isClear } from "@/lib/facts";
 import { fields, type CheckedFact, type Field, type Issue } from "@/lib/types";
 import { focusOn } from "./focus";
 import type { Show } from "./matters";
@@ -25,15 +26,24 @@ export function Questions({ view, mine, show, act, setHot }: { view: CaseView; m
 function Pair({ view, issue, show }: { view: CaseView; issue: Issue; show: Show }) {
   const docs = [...view.submission.docs, ...view.state.replies];
   const seen = new Set<string>();
-  const parts = issue.fields
-    .flatMap((f) => {
-      const read = readingsOf(view.facts, f, issue.location).map((x) => evidenceOf(docs, x));
-      return read.length ? read : [gapOf(docs, f, issue.location)];
-    })
+  // A question that names no town, or one that two sites share, stands for several facts. For a gap, only the ones that are missing count.
+  const all = targetsOf(issue, view.state);
+  const gaps = issue.kind === "missing" ? all.filter((t) => !isClear(view.facts, t.field, t.location)) : all;
+  const asked = gaps.length ? gaps : all;
+  const read = asked.map((t) => ({ ...t, facts: readingsOf(view.facts, t.field, t.location) }));
+  const parts = read
+    .flatMap((t) => (t.facts.length ? t.facts.map((x) => evidenceOf(docs, x)) : [gapOf(docs, t.field, t.location)]))
     .filter((e): e is Evidence => e !== null && !seen.has(e.doc + e.quote) && Boolean(seen.add(e.doc + e.quote)));
+  // A value that a person typed is one of the sides too.
+  const typed = read.flatMap((t) => t.facts.filter((f) => f.by));
+  const cards = [...typed.map((f) => <Typed key={`${f.field} ${f.location}`} fact={f} />), ...parts.map((e) => <Piece key={e.doc + e.quote} e={e} show={show} />)];
   // Two sides at most. A gap that no document shows gets an empty card.
-  return parts.length ? <div className="pair" data-n={Math.min(parts.length, 2)}>{parts.slice(0, 4).map((e, i) => <Piece key={i} e={e} show={show} />)}</div> : <div className="pair gap" data-n={1}><div className="src"><p>None of the {docs.length} documents gives this.</p></div></div>;
+  return cards.length ? <div className="pair" data-n={Math.min(cards.length, 2)}>{cards.slice(0, 4)}</div> : <div className="pair gap" data-n={1}><div className="src"><p>None of the {docs.length} documents gives this.</p></div></div>;
 }
+
+const Typed = ({ fact }: { fact: CheckedFact }) => (
+  <div className="src"><span className="soft small">Typed by {fact.by}</span><dl><div><dt>{fields[fact.field].label}</dt><dd>{fact.value}</dd></div></dl></div>
+);
 
 /** One finding with its source, for facts that decide the file. */
 export function Card({ view, fact, title, show }: { view: CaseView; fact?: CheckedFact; title: string; show: Show }) {
@@ -69,19 +79,18 @@ function Twins({ view }: { view: CaseView }) {
 function Answer({ view, issue, act }: { view: CaseView; issue: Issue; act: Act }) {
   const [open, setOpen] = useState<number | "settle" | null>(null);
   const id = useId();
-  // A claims history has to be a document, so only building details and values can be typed here.
-  const field = issue.fields.find((f) => f !== "claims_count" && f !== "claims_issued" && f !== "operations");
-  const typed = (t: { field: Field; location: string | null }) => view.facts.some((f) => f.by && f.field === t.field && (f.location ?? "").toLowerCase() === (t.location ?? "").toLowerCase());
-  const targets = targetsOf(issue, view.state).filter((t) => t.field === field && !typed(t));
-  // A vague statement has no value to type. A person can close it with a reason, unless the rules need the answer.
-  const settle = !targets.length && !rulesNeed(issue, view.state, view.rules!);
+  const targets = toType(issue, view.state, view.rules!);
+  const several = new Set(targets.map((t) => t.field)).size > 1;
+  const label = (t: (typeof targets)[number]) => (targets.length < 2 ? "I know the answer" : `I know ${several ? `the ${fields[t.field].label.toLowerCase()}` : "it"}${t.location ? ` for ${t.location}` : ""}`);
+  // Some points have no value to type. A person can close those with a reason, unless the rules need the answer.
+  const settle = !rulesNeed(issue, view.state, view.rules!);
   const close = () => { setOpen(null); focusOn(`[id="${id}"] button`, "#panel-matters h1"); };
   if (open === "settle") return <Settle title={issue.title} act={act} onClose={close} />;
   if (open !== null && targets[open]) return <div id={id}><TypeValue {...targets[open]} act={act} onClose={close} /></div>;
   if (!targets.length && !settle) return null;
   return (
     <p className="know" id={id}>
-      {targets.map((t, i) => <button key={t.location} className="link" onClick={() => setOpen(i)}>{targets.length > 1 ? `I know it for ${t.location}` : "I know the answer"}</button>)}
+      {targets.map((t, i) => <button key={`${t.field} ${t.location}`} className="link" onClick={() => setOpen(i)}>{label(t)}</button>)}
       {settle && <button className="link" onClick={() => setOpen("settle")}>This is settled</button>}
     </p>
   );

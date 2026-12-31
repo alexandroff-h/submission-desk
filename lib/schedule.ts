@@ -1,4 +1,4 @@
-import { amount } from "./facts";
+import { amount, stateOf } from "./facts";
 import { locationFields, type CheckedFact, type Doc, type Field } from "./types";
 
 /**
@@ -7,8 +7,12 @@ import { locationFields, type CheckedFact, type Doc, type Field } from "./types"
  * broker names them differently, so an unknown layout returns nothing and the
  * reader agent takes the document instead.
  */
-const columns: [Field | "town", RegExp][] = [
-  ["town", /^(location|town|city|site|premises)$/],
+type Column = Field | "town" | "site" | "state" | "zip";
+const columns: [Column, RegExp][] = [
+  ["town", /^(town|city)$/],
+  ["site", /^(location|site|premises)$/],
+  ["state", /^(state|st)$/],
+  ["zip", /^(zip|zip ?code|post(al)? ?code)$/],
   ["address", /address|street/],
   ["year_built", /year.*built|built|constructed/],
   ["area_sqft", /area|sq\.? ?ft|square f/],
@@ -31,19 +35,20 @@ export function tableOf(doc: Doc) {
   const rows = doc.text.split("\n").map((l) => l.split(" | ").map((c) => c.trim()));
   const at = rows.findIndex((r) => r.length > 4 && r.some((c) => /address/i.test(c)));
   if (at < 0) return null;
-  const where = new Map<Field | "town", number>();
+  const where = new Map<Column, number>();
   rows[at].forEach((h, i) => {
     const name = columns.find(([key, like]) => !where.has(key) && like.test(h.toLowerCase()))?.[0];
     if (name) where.set(name, i);
   });
+  if (!where.has("town") && where.has("site")) where.set("town", where.get("site")!);
   const body = rows.slice(at + 1).filter((r) => r.length > 1);
   return { head: rows[at], rows: body, where, names: namesOf(body, where) };
 }
 export type Table = NonNullable<ReturnType<typeof tableOf>>;
 
 /** What each row is called: its town, or the town and street when a town comes up twice. */
-function namesOf(rows: string[][], where: Map<Field | "town", number>) {
-  const cell = (r: string[], c: Field | "town") => r[where.get(c) ?? -1] ?? "";
+function namesOf(rows: string[][], where: Map<Column, number>) {
+  const cell = (r: string[], c: Column) => r[where.get(c) ?? -1] || (c === "town" && r[where.get("site") ?? -1]) || "";
   const plain = rows.map((r) => (!cell(r, "address") && (total.test(cell(r, "town")) || (saysTotal.test(cell(r, "town")) && !cell(r, "year_built") && !cell(r, "construction"))) ? TOTAL : cell(r, "town")));
   const count = (xs: string[], x: string) => xs.filter((y) => y.toLowerCase() === x.toLowerCase()).length;
   const long = plain.map((n, i) => (n && n !== TOTAL && count(plain, n) > 1 ? [n, cell(rows[i], "address").split(",")[0]].filter(Boolean).join(", ") : n));
@@ -52,11 +57,26 @@ function namesOf(rows: string[][], where: Map<Field | "town", number>) {
 /** The name of a row that was quoted. */
 export const nameOf = (t: Table, cells: string[]) => t.names[t.rows.findIndex((r) => r.join("|").toLowerCase() === cells.join("|").toLowerCase())] ?? cells[t.where.get("town") ?? 0] ?? "";
 
+/** The address of a row. Some schedules keep the town, the state and the ZIP code in columns of their own. */
+function addressOf(row: string[], { head, where }: Table) {
+  const cell = (c: Column) => { const v = row[where.get(c) ?? -1] ?? ""; return blank.test(v) ? "" : v; };
+  const address = cell("address");
+  const state = cell("state");
+  if (!address || (!state && stateOf(address)) || (state && stateOf(address) === stateOf(state))) return address;
+  const city = /^(town|city)$/i.test(head[where.get("town") ?? -1] ?? "") ? cell("town") : "";
+  const has = address.toLowerCase().split(",").slice(1).some((p) => p.trim() === city.toLowerCase());
+  // A spreadsheet stores a ZIP code as a number, so it can lose its first zero.
+  const zip = cell("zip").replaceAll(",", "").replace(/^\d{3,4}$/, (z) => z.padStart(5, "0"));
+  return [address, has ? "" : city, `${state} ${zip}`.trim()].filter(Boolean).join(", ");
+}
+
 export function readSchedule(doc: Doc): CheckedFact[] {
   const table = tableOf(doc);
   if (!table) return [];
   const { rows, where, names } = table;
   if (!(["town", "address", "year_built", "area_sqft", "construction", "sprinklers", "location_value"] as const).every((c) => where.has(c))) return [];
+  // A town or state in a column that has another name: the reader agent takes the sheet, so nothing gets lost.
+  if (table.head.some((h, i) => /\b(city|town|state)\b/i.test(h) && ![...where.values()].includes(i))) return [];
 
   const facts: CheckedFact[] = [];
   const add = (field: Field, location: string | null, cell: string, row: string[]) => {
@@ -69,7 +89,7 @@ export function readSchedule(doc: Doc): CheckedFact[] {
     if (names[i] === TOTAL) {
       add("building_value", null, cell("building_value"), row);
       add("total_value", null, cell("location_value"), row);
-    } else if (names[i]) for (const f of locationFields) add(f, names[i], cell(f), row);
+    } else if (names[i]) for (const f of locationFields) add(f, names[i], f === "address" ? addressOf(row, table) : cell(f), row);
   });
   return facts;
 }

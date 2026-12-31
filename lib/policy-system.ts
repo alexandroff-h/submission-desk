@@ -1,4 +1,5 @@
 import { current, find, locationsOf, stateOf } from "./facts";
+import { readSchedule } from "./schedule";
 import type { CaseState, CheckedFact, Field, PolicyEntry, Submission } from "./types";
 
 /**
@@ -27,7 +28,10 @@ function sameAddress(a: string, b: string) {
 function placeOf(address: string) {
   const parts = address.toLowerCase().split(",").map((s) => s.trim());
   const last = parts.findLastIndex((s) => /^[a-z]{2}(?:\s+\d{5}(?:-\d{4})?)?$/.test(s) && !/^us/.test(s));
-  return { zip: address.match(/\b(\d{5})(?:-\d{4})?(?:\s*,?\s*usa?)?\s*$/i)?.[1], town: last > 1 ? parts[last - 1] : undefined };
+  // "Ft. Wayne" and "Fort Wayne" are one town.
+  const long: Record<string, string> = { ft: "fort", mt: "mount", st: "saint" };
+  const town = last > 1 ? parts[last - 1].replaceAll(".", "").replace(/\s+/g, " ").replace(/^(ft|mt|st)(?= )/, (w) => long[w]) : undefined;
+  return { zip: address.match(/\b(\d{5})(?:-\d{4})?(?:\s*,?\s*usa?)?\s*$/i)?.[1], town };
 }
 
 /** Name and addresses of a submission: what the reader found, or the application's own lines before it ran. */
@@ -35,7 +39,7 @@ export function identity({ submission, state }: Held) {
   const facts = current(state.reader?.facts ?? [], state.corrections);
   const text = submission.docs.map((d) => d.text).join("\n");
   const name = find(facts, "insured_name").at(-1)?.value ?? text.match(/^(?:insured|applicant)[ |:]+(.+)$/im)?.[1]?.trim() ?? "";
-  const read = facts.filter((f) => f.field === "address").map((f) => f.value);
+  const read = (facts.length ? facts : submission.docs.flatMap(readSchedule)).filter((f) => f.field === "address").map((f) => f.value);
   const addresses = read.length ? read : (submission.docs.find((d) => d.kind === "schedule")?.text.split("\n").slice(1).map((l) => l.split(" | ")[1] ?? "").filter(Boolean) ?? []);
   return { name, addresses };
 }

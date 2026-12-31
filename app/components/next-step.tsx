@@ -7,7 +7,7 @@ import type { CaseView } from "@/lib/case";
 import { amount as read } from "@/lib/facts";
 import { money, stamp } from "@/lib/format";
 import { firstName } from "@/lib/headline";
-import { isIn, placeIn, putIn, takeOut, type Mail } from "@/lib/mail";
+import { forget, isIn, placeIn, putIn, startMail, takeOut, type Mail } from "@/lib/mail";
 import { holder } from "@/lib/types";
 import { focusOn } from "./focus";
 import { Message } from "./message";
@@ -92,13 +92,15 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
   const draft = state.checker?.email;
   const listed = (state.checker?.issues ?? []).map((i) => i.title);
   const [subject, setSubject] = useState(draft?.subject ?? `Question about ${sub.subject}`);
-  const [mail, setMail] = useState<Mail>({ body: draft?.body ?? "", asks: draft ? listed : [], cut: {} });
+  const [mail, setMail] = useState<Mail>(() => startMail(draft?.body ?? "", draft ? listed : []));
   // The file decides which panel shows, until the person picks the other one.
   const [choice, setChoice] = useState<{ writing: boolean; when: typeof outcome } | null>(null);
   const writing = choice?.when === outcome ? choice.writing : outcome === "ask";
   const { error, busy, go } = useAct(act);
   const { person: to, why } = view.route!;
   const answered = mail.asks.find((t) => !open.some((o) => o.title === t) && isIn(mail, t));
+  // The person reworded this one, or the draft doesn't show where it is, so only they can take it out.
+  const loose = mail.asks.find((t) => !open.some((o) => o.title === t) && !isIn(mail, t));
   // A question can come back, or a rule can add one, after the message was written.
   const absent = open.filter((o) => !mail.asks.includes(o.title));
   const pass = (label: string, main: boolean) => <button className={main ? "btn main" : "btn"} aria-disabled={busy} onClick={() => go("act", { type: "pass" })}>{label}</button>;
@@ -121,11 +123,13 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
           <p className="note" role="status" key={o.title}>The message doesn&apos;t ask this: {o.title}. <button className="link" onClick={() => { setMail(putIn(mail, o.title, mail.cut[o.title] ?? askBroker(o, view.settings), listed)); focusOn("#body"); }}>Add it</button></p>
         ))}
         {answered !== undefined ? (
-          <p className="note" role="status">{mail.asks.length > 1 ? `Question ${mail.asks.indexOf(answered) + 1} is` : "The question in this message is"} already answered. <button className="link" onClick={() => { setMail(takeOut(mail, answered)); focusOn("#body"); }}>Take it out of the message</button></p>
+          <p className="note" role="status">{mail.asks.length > 1 ? `This is already answered: ${answered}.` : "The question in this message is already answered."} <button className="link" onClick={() => { setMail(takeOut(mail, answered)); focusOn("#body"); }}>Take it out of the message</button></p>
+        ) : loose !== undefined ? (
+          <p className="note" role="status">This is already answered: {loose}. Check that the message doesn&apos;t still ask it. <button className="link" onClick={() => { setMail(forget(mail, loose)); focusOn("#body"); }}>It doesn&apos;t</button></p>
         ) : Object.keys(mail.cut).length > 0 && !absent.length && <p className="note" role="status">Check the subject and the first lines too.</p>}
         <div className="mail">
           <input aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
-          <Message id="body" label="Message" value={mail.body} onChange={(body) => setMail({ ...mail, body })} lit={hot === null ? undefined : (parts) => placeIn(parts, mail.asks, hot)} />
+          <Message id="body" label="Message" value={mail.body} onChange={(body) => setMail({ ...mail, body })} lit={hot === null ? undefined : (parts) => placeIn(parts, mail.words, hot)} />
         </div>
       </Panel>
     );
@@ -193,9 +197,11 @@ function Decide({ view, act }: Props) {
   const [was, setWas] = useState({ filled, declineMessage, flag });
   if (was.filled !== filled || was.declineMessage !== declineMessage || was.flag !== flag) {
     setWas({ filled, declineMessage, flag });
-    const chosen = was.flag && !flag && decision === "decline" ? "" : decision;
+    // The flag can come back too, when the correction is undone.
+    const back = !was.flag && flag && (decision === "" || decision === "decline");
+    const chosen = back ? "decline" : was.flag && !flag && decision === "decline" ? "" : decision;
     if (chosen !== decision) setDecision(chosen);
-    if (was.filled && reason === was.filled) setReason(chosen === "decline" ? filled : "");
+    if (was.filled ? reason === was.filled : back && !reason) setReason(chosen === "decline" ? filled : "");
     if (message === was.declineMessage) setMessage(declineMessage);
   }
   const { error, setError, busy, go } = useAct(act);

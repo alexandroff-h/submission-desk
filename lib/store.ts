@@ -70,7 +70,7 @@ const redisBackend: Backend = {
   drop: async (keys) => void (keys.length && (await redis("DEL", ...keys))),
 };
 
-// Vercel lets an app write only to its temporary folder, which it empties from time to time.
+// Vercel lets an app write only to a temporary folder, and every server has its own. Enough to look around, so a real site there needs Redis.
 const dir = process.env.VERCEL ? path.join(tmpdir(), "desk-data") : path.join(/* turbopackIgnore: true */ process.cwd(), ".data");
 const file = (k: string) => path.join(dir, k.replace(/[^a-z0-9-]+/gi, "_") + ".json");
 const read = async (k: string) => {

@@ -94,7 +94,7 @@ npm run samples              # makes the sample files again
 2. Import the repository in Vercel. From then on, every push to `main` goes live.
 3. Put the key in `.env.local`, run `npm run agents -- --save` and `npm test`, look at any line marked CHECK, and commit `fixtures/`. The Agents page then shows a test with live answers.
 4. Add `ANTHROPIC_API_KEY` under the project's environment variables.
-5. Add Upstash Redis from the project's Storage tab, so records last. It fills in its two settings itself.
+5. Add Upstash Redis from the project's Storage tab. It fills in its two settings itself. The site needs it: Vercel answers from several servers that share no disk, so without a store a file can lose its work between two clicks.
 6. Deploy, then open the link in a private window and prepare one sample. The words “Demo with saved agent answers” should be gone from the top.
 
 `MAX_STEPS_PER_DAY` caps agent runs for the whole site (150 steps is 50 submissions), because anyone with the link can use the key's budget. When the limit or the credit is used up, the samples use saved answers, marked as saved, so the link keeps working. Set a spend limit in the Claude Console too.

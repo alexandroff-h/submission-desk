@@ -91,7 +91,7 @@ npm run samples              # makes the sample files again
 ## Put it online
 
 1. Push this folder to a GitHub repository.
-2. Import the repository in Vercel.
+2. Import the repository in Vercel. From then on, every push to `main` goes live.
 3. Add `ANTHROPIC_API_KEY` under the project's environment variables.
 4. Add Upstash Redis from the project's Storage tab, so records last. It fills in its two settings itself.
 5. Deploy, then open the link in a private window and prepare one sample. The words “Demo with saved agent answers” should be gone from the top.

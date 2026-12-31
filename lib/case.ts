@@ -53,7 +53,7 @@ export function viewOf(self: Held, all: Held[], person: Person, settings: Settin
     totalValue,
     suggested: rules && suggestedBy(self.state, rules),
     outcome: rules && outcomeOf(self.state, rules),
-    flagged: Boolean(self.state.flagged && !self.state.handover && redFlagged(rules)),
+    flagged: Boolean(self.state.flagged && !self.state.final && !self.state.handover && redFlagged(rules)),
     open: rules ? openIssues(self.state, rules) : [],
     twins: twins.map((s) => {
       const held = all.find((h) => h.submission.id === s.id)!;

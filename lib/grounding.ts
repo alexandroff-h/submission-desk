@@ -10,7 +10,8 @@ function backs(f: Fact) {
   if (numbers.has(f.field)) {
     const n = amount(f.normalized);
     if (!n) return true;
-    return [...f.quote.matchAll(/\d[\d,]*(?:\.\d+)?(?:\s*(?:thousand|million|billion|mn|bn|k|m)\b)?/gi)].some((m) => amount(m[0].replace(/,$/, "")) === n);
+    // The second pattern is for numbers that stand side by side with only a comma between them.
+    return [/\d[\d,]*(?:\.\d+)?(?:\s*(?:thousand|million|billion|mn|bn|k|m)\b)?/gi, /\d{1,3}(?:,\d{3})+(?!\d)|\d+/g].some((like) => [...f.quote.matchAll(like)].some((m) => amount(m[0].replace(/,$/, "")) === n));
   }
   if (dates.has(f.field)) {
     const day = isoDate(f.normalized);

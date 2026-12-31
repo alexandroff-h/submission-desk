@@ -19,10 +19,15 @@ const columns: [Field | "town", RegExp][] = [
 ];
 /** A name for the row of totals. "Allentown" and "Summit" are towns. */
 const total = /^((grand |sub)?totals?|sum|all( (locations|buildings|sites|premises))?)( value)?:?$/i;
+const saysTotal = /\btotals?\b/i;
 export const TOTAL = "Total";
+/** Words that stand for an empty cell. */
+const blank = /^(?:tb[acd]|to (?:follow|come|be (?:confirmed|advised|determined|provided))|pending|awaited|unknown|not (?:known|given|provided|available|stated|sure)|n\/?a|see note|[-\u2013\u2014?.\s]*)$/i;
 
-/** The table in a document, with the column that holds each fact. Null when it has no table of locations. */
+/** The table in a spreadsheet, with the column that holds each fact. Null when it has no table of locations. */
 export function tableOf(doc: Doc) {
+  // A PDF leaves no trace of an empty cell, so its rows can slip sideways. The reader agent takes those.
+  if (/\.pdf$/i.test(doc.fileName)) return null;
   const rows = doc.text.split("\n").map((l) => l.split(" | ").map((c) => c.trim()));
   const at = rows.findIndex((r) => r.length > 4 && r.some((c) => /address/i.test(c)));
   if (at < 0) return null;
@@ -39,7 +44,7 @@ export type Table = NonNullable<ReturnType<typeof tableOf>>;
 /** What each row is called: its town, or the town and street when a town comes up twice. */
 function namesOf(rows: string[][], where: Map<Field | "town", number>) {
   const cell = (r: string[], c: Field | "town") => r[where.get(c) ?? -1] ?? "";
-  const plain = rows.map((r) => (total.test(cell(r, "town")) && !cell(r, "address") ? TOTAL : cell(r, "town")));
+  const plain = rows.map((r) => (!cell(r, "address") && (total.test(cell(r, "town")) || (saysTotal.test(cell(r, "town")) && !cell(r, "year_built") && !cell(r, "construction"))) ? TOTAL : cell(r, "town")));
   const count = (xs: string[], x: string) => xs.filter((y) => y.toLowerCase() === x.toLowerCase()).length;
   const long = plain.map((n, i) => (n && n !== TOTAL && count(plain, n) > 1 ? [n, cell(rows[i], "address").split(",")[0]].filter(Boolean).join(", ") : n));
   return long.map((n, i) => (n && n !== TOTAL && count(long, n) > 1 ? `${n} (${long.slice(0, i + 1).filter((x) => x.toLowerCase() === n.toLowerCase()).length})` : n));
@@ -70,8 +75,11 @@ export function readSchedule(doc: Doc): CheckedFact[] {
 }
 
 function readCell(field: Field, cell: string) {
-  if (!cell) return null;
-  if (field === "sprinklers") return { value: cell, normalized: /^y/i.test(cell) ? "yes" : /^n/i.test(cell) ? "no" : "unclear" };
+  if (blank.test(cell)) return null;
+  if (field === "sprinklers") {
+    const says = /^y(?:es)?\b/i.test(cell) ? "yes" : /^(?:no|none|n)\b/i.test(cell) ? "no" : null;
+    return says && { value: cell, normalized: says };
+  }
   if (field === "year_built") {
     const year = cell.match(/\b(1[6-9]|20)\d\d\b/)?.[0];
     return year ? { value: cell, normalized: year } : null;

@@ -128,6 +128,8 @@ export type CaseState = {
   flagged?: boolean;
   /** Two brokers sent this business, and the insured has named this one. No document settles that, so a person says it. */
   brokerNamed?: { by: string; at: string; /** The other brokers' submissions this settles. One that arrives later asks again. */ over: string[] };
+  /** Questions that a person closed with a reason, because no value or document answers them. */
+  settled?: { title: string; reason: string; by: string; at: string }[];
   /** The broker asked for a second look at a decline. */
   dispute?: { text: string; at: string; earlier: FinalDecision };
   firstResponseAt?: string;

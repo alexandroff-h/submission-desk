@@ -138,6 +138,7 @@ summary > span { color: var(--soft); font-weight: 400; }
 .src dd mark { padding-inline: 4px; margin-right: -4px; }
 .src .sum { border-top: 1px solid var(--line); margin-top: 0.15rem; padding-top: 0.35rem; }
 .q .why { color: var(--soft); margin: 0.6rem 0 0.35rem; }
+.know { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 .type { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; align-items: center; }
 .type label { width: 100%; font-weight: 550; }
 .type input, .type select { flex: 1 1 10rem; width: auto; }
@@ -171,8 +172,8 @@ summary > span { color: var(--soft); font-weight: 400; }
 .facts dd > p { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
 .facts dd > p > .source { flex: none; }
 .facts small { display: block; color: var(--alarm); font-size: var(--t-small); }
-.facts .missing { background: var(--mark); padding: 1px 4px; margin-left: -4px; border-radius: 3px; font-weight: 600; }
-.facts [data-asked] dd > p > span:first-child:not(.missing) { background: var(--mark); padding: 1px 4px; margin-left: -4px; border-radius: 3px; }
+.facts .missing { color: var(--alarm); font-weight: 600; }
+.facts [data-asked] dd > p > span:first-child:not(.missing) { font-weight: 600; }
 .facts dd > .was { display: block; color: var(--soft); font-size: var(--t-small); }
 .facts .edit { display: flex; gap: 0.9rem; font-size: var(--t-small); }
 @media (max-width: 40rem) { .facts dl > div { grid-template-columns: minmax(0, 1fr) auto; } .facts dt { grid-column: 1 / -1; font-size: var(--t-small); } }
@@ -216,7 +217,7 @@ summary > span { color: var(--soft); font-weight: 400; }
 .msg > * { grid-area: 1 / 1; font: inherit; line-height: 1.5; padding: 0.75rem 0.9rem 0.9rem; margin: 0; border: 0; white-space: pre-wrap; overflow-wrap: break-word; width: 100%; min-width: 0; letter-spacing: normal; text-wrap: wrap; }
 .msg > div { color: transparent; user-select: none; pointer-events: none; }
 .msg > div span { border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 3px 0; transition: background-color var(--quick) ease; }
-.msg > div .on { background: var(--mark-soft); box-shadow: -4px 0 0 var(--mark-soft), 4px 0 0 var(--mark-soft); }
+.msg > div .on { background: var(--hover); box-shadow: -4px 0 0 var(--hover), 4px 0 0 var(--hover); }
 .msg > textarea { position: relative; background: none; resize: none; overflow: hidden; height: 100%; border-radius: 0 0 var(--r-card) var(--r-card); }
 .mail :focus-visible { outline-offset: -2px; border-radius: inherit; }
 .sent { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--soft); }
@@ -248,6 +249,11 @@ summary > span { color: var(--soft); font-weight: 400; }
 .col.file { scroll-padding-top: 7.5rem; }
 .col.act { scroll-padding-bottom: 11rem; }
 @media (max-width: 56rem) { html:has(.desk) { scroll-padding-top: 9.5rem; scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); } }
+/* The way back from a source makes the bar on top taller. */
+@media (min-height: 30.01rem) {
+  .col.file:has(.way) { scroll-padding-top: 9.75rem; }
+  @media (max-width: 56rem) { html:has(.way) { scroll-padding-top: 11.75rem; } }
+}
 /* A low window, such as a phone on its side or a page at 400%, has no room for them. */
 @media (max-height: 30rem) { .file-head, .bar { position: static; } .jump { display: none !important; } html:has(.desk) { scroll-padding: 0; } .col.file, .col.act { scroll-padding: 0; } }
 

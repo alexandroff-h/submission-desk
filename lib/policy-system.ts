@@ -1,4 +1,4 @@
-import { find, locationsOf } from "./facts";
+import { current, find, locationsOf, stateOf } from "./facts";
 import type { CaseState, CheckedFact, Field, PolicyEntry, Submission } from "./types";
 
 /**
@@ -18,12 +18,21 @@ function sameName(a: string, b: string) {
 }
 function sameAddress(a: string, b: string) {
   const [x, y] = [words(a), words(b)];
-  return x.length > 2 && x.slice(0, 3).join(" ") === y.slice(0, 3).join(" ");
+  if (x.length < 3 || x.slice(0, 3).join(" ") !== y.slice(0, 3).join(" ")) return false;
+  // Every town has a Main Street. When both give a town or a postcode, one of them has to agree.
+  const [p, q] = [placeOf(a), placeOf(b)];
+  const known = ([[p.zip, q.zip], [p.town, q.town]] as const).filter(([m, n]) => m && n);
+  return !known.length || known.some(([m, n]) => m === n);
+}
+function placeOf(address: string) {
+  const parts = address.toLowerCase().split(",").map((s) => s.trim());
+  const last = parts.findLastIndex((s) => /^[a-z]{2}(?:\s+\d{5}(?:-\d{4})?)?$/.test(s) && !/^us/.test(s));
+  return { zip: address.match(/\b(\d{5})(?:-\d{4})?(?:\s*,?\s*usa?)?\s*$/i)?.[1], town: last > 1 ? parts[last - 1] : undefined };
 }
 
 /** Name and addresses of a submission: what the reader found, or the application's own lines before it ran. */
 export function identity({ submission, state }: Held) {
-  const facts = [...(state.reader?.facts ?? []), ...state.corrections];
+  const facts = current(state.reader?.facts ?? [], state.corrections);
   const text = submission.docs.map((d) => d.text).join("\n");
   const name = find(facts, "insured_name").at(-1)?.value ?? text.match(/^(?:insured|applicant)[ |:]+(.+)$/im)?.[1]?.trim() ?? "";
   const read = facts.filter((f) => f.field === "address").map((f) => f.value);
@@ -56,7 +65,7 @@ export function findDuplicates(all: Held[], self: Held) {
 export function toPolicySystem({ submission: sub }: Held, facts: CheckedFact[]) {
   const one = (f: Field, l: string | null = null) => find(facts, f, l).at(-1)?.normalized ?? null;
   const locations = locationsOf(facts);
-  const state = find(facts, "address", locations[0] ?? null)[0]?.value.match(/,\s*([A-Z]{2})\b/)?.[1] ?? null;
+  const state = stateOf(find(facts, "address", locations[0] ?? null)[0]?.value ?? "");
   return {
     account: { accountHolder: find(facts, "insured_name").at(-1)?.value ?? null, producerCode: sub.broker.firm },
     submission: { baseState: state, jobEffectiveDate: one("start_date"), producerCode: sub.broker.firm, product: "CommercialPackage" },

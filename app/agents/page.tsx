@@ -33,7 +33,7 @@ export default async function AgentsPage() {
       <section className="block">
         <h2>{live ? "Latest test" : "Latest check, without a live model"}: {passed} of {checks.rows.length} came out as expected</h2>
         <p style={{ marginBottom: "0.75rem" }}>
-          {stamp(checks.at)}, {checks.mode === "live" ? "with live answers from the model" : "with saved answers. It checks the rules, the sources and the screens, not how the model does"}.{" "}
+          {stamp(checks.at)}, {checks.mode === "live" ? "with live answers from the model" : "with saved answers. It checks the rules and the sources, not how the model does"}.{" "}
           {checks.version !== version && <b>The agents changed after this test. Run it again.</b>}
         </p>
         <div className="scroll">
@@ -46,7 +46,7 @@ export default async function AgentsPage() {
       <section className="block">
         <h2>Changes and approvals</h2>
         <p style={{ marginBottom: "0.75rem" }}>
-          In use now: version <b>{version}</b> on {MODEL}. {version !== tested ? `${log[0]?.who ?? "Someone"} changed the rules, so this version isn't tested yet. ` : release ? (release.approvedBy ? `Approved by ${release.approvedBy}.` : `${live && checks.version === version ? "Tested with the live model" : "Not tested with the live model yet"}, and waiting for ${client.short}'s approval.`) : "This version isn't on the list below, so nobody has tested or approved it."} The version changes when one word of the instructions, the rules or the model changes. Every record names the version it used.
+          In use now: version <b>{version}</b> on {MODEL}. {version !== tested ? `${log[0]?.who ?? "Someone"} changed the rules, so this version isn't tested yet. ` : release ? (release.approvedBy ? `Approved by ${release.approvedBy}.` : `${live && checks.version === version ? "Tested with the live model" : "Not tested with the live model yet"}, and waiting for ${client.short}'s approval.`) : "This version isn't on the list below, so nobody has tested or approved it."} The version changes when one word of the instructions, the rules or the model changes. Every record of a live run names the version it used.
         </p>
         <div className="scroll">
           <table className="tests">

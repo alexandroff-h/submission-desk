@@ -1,9 +1,10 @@
+import { stateNames } from "../config/guide";
 import type { CheckedFact, Field } from "./types";
 
 const units: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9 };
 /** A whole amount as a person writes it: "$62.2 million", "62,200,000", "36,000 sq ft". Anything else gives null. */
 export function amount(s: string) {
-  const m = s.trim().toLowerCase().match(/^(?:us)?\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(thousand|million|billion|mn|bn|k|m|b)?\s*(?:usd|dollars|sq\.?\s*ft\.?|square feet)?$/);
+  const m = s.trim().toLowerCase().match(/^(?:usd?\s*)?\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(thousand|million|billion|mn|bn|k|m|b)?\s*(?:usd|dollars|sq\.?\s*ft\.?|sf|square feet)?$/);
   return m ? Math.round(Number(m[1].replaceAll(",", "") + (m[2] ?? "")) * (units[m[3]] ?? 1)) : null;
 }
 /** The number in a value that an agent wrote. More forgiving, because it can sit between words. */
@@ -47,14 +48,25 @@ export function canonical(field: Field, v: string) {
   return n === null ? t : String(n);
 }
 /** Wording differs by nature here, so the agents compare these and the code doesn't. */
-const freeText = new Set<Field>(["insured_name", "operations", "address", "construction"]);
+export const freeText = new Set<Field>(["insured_name", "operations", "address", "construction"]);
 export const disagree = (field: Field, readings: CheckedFact[]) => !freeText.has(field) && new Set(readings.map((f) => canonical(field, f.normalized))).size > 1;
 
 /** "12/15/2026", "15 December 2026" and "2026-12-15" as the last of these. */
 export function isoDate(v: string) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return new Date(Date.parse(v) || 0).toISOString().startsWith(v) ? v : null;
   const at = Date.parse(`${v} UTC`);
   return Number.isNaN(at) ? null : new Date(at).toISOString().slice(0, 10);
+}
+
+const byName = Object.entries(stateNames).map(([code, name]) => [name.toLowerCase(), code] as const).sort((a, b) => b[0].length - a[0].length);
+/** The state at the end of a US address: "Dayton, OH 45402", "Miami, Florida" or "Tampa FL 33601, US". */
+export function stateOf(address: string): string | null {
+  const end = address.trim().replace(/[\s,]*\b(?:usa?|u\.s\.(?:a\.)?|united states(?: of america)?)\.?$/i, "").replace(/[\s,]*\b\d{5}(?:-\d{4})?$/, "").replace(/[\s,.]+$/, "");
+  const code = end.match(/[\s,]([a-z]{2})$/i)?.[1];
+  // Two small letters after a space can be a word. After a comma, or in capitals, they are a state.
+  if (code && stateNames[code.toUpperCase()] && (code === code.toUpperCase() || /,\s*[a-z]{2}$/i.test(end))) return code.toUpperCase();
+  const name = end.toLowerCase();
+  return byName.find(([n]) => name === n || new RegExp(`[\\s,]${n}$`).test(name))?.[1] ?? null;
 }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;

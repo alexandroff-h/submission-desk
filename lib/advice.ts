@@ -1,6 +1,6 @@
 import { nextUp, people, staff, type Person } from "../config/client";
 import { stateNames, type Outcome, type Settings } from "../config/guide";
-import { find, locationsOf, num } from "./facts";
+import { current, find, freeText, locationsOf, num, stateOf } from "./facts";
 import { money } from "./format";
 import { isSofter, mustRefer, openRules, redFlagged } from "./rules";
 import { fields, type CaseState, type CheckedFact, type Field, type Issue, type RuleCheck, type Submission } from "./types";
@@ -11,17 +11,31 @@ import { fields, type CaseState, type CheckedFact, type Field, type Issue, type 
 export function suggestedBy(state: CaseState, rules: RuleCheck): Outcome | null {
   const says = state.triage?.recommendation;
   if (!says) return null;
-  if (!state.stale && !state.brokerNamed) return says;
+  if (!state.stale && !state.brokerNamed && !state.settled?.length) return says;
+  if (says === "ask" && openIssues(state, rules).length) return says;
   return says === "ask" || isSofter(says, rules.floor) ? rules.floor : says;
 }
 
-/** What the file needs now. The rules win when they are stricter than the agents. */
+/** What the file needs now. The rules win when they are stricter than the agents, and an open question comes before a quote or a referral. */
 export function outcomeOf(state: CaseState, rules: RuleCheck): Outcome | null {
   const says = suggestedBy(state, rules);
-  return says && isSofter(says, rules.floor) ? rules.floor : says;
+  const strict = says && isSofter(says, rules.floor) ? rules.floor : says;
+  return strict && isSofter(strict, "ask") && openIssues(state, rules).length ? "ask" : strict;
 }
 
 const at = (a: string | null, b: string | null) => (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
+
+/** The facts a question is about: one for each town when it names none. */
+export function targetsOf(issue: Issue, state: CaseState): { field: Field; location: string | null }[] {
+  const towns = locationsOf(current(state.reader?.facts ?? [], state.corrections));
+  const named = issue.location?.toLowerCase();
+  const town = named && (towns.find((t) => t.toLowerCase() === named) ?? towns.find((t) => named.includes(t.toLowerCase())) ?? issue.location);
+  return issue.fields.flatMap((field) => (fields[field].per === "submission" ? [null] : town ? [town] : towns).map((location) => ({ field, location })));
+}
+
+/** True when the rules themselves need the answer. Then only a value or a document closes the question. */
+export const rulesNeed = (issue: Issue, state: CaseState, rules: RuleCheck) =>
+  openRules(rules).some((h) => (issue.kind === "duplicate" ? h.id === "K4" : targetsOf(issue, state).some((t) => h.on?.some((x) => x.field === t.field && at(x.location, t.location)))));
 
 /**
  * The questions still open: the checker's, without those a person has settled,
@@ -31,12 +45,17 @@ const at = (a: string | null, b: string | null) => (a ?? "").toLowerCase() === (
 export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
   if (!state.checker) return [];
   const asks = openRules(rules);
-  const about = asks.flatMap((h) => h.on ?? []);
   const twice = asks.some((h) => h.id === "K4");
-  const typed = (i: Issue) => i.fields.some((f) => state.corrections.some((c) => c.field === f && at(c.location, i.location)));
-  const settled = (i: Issue) => (i.kind === "duplicate" ? !twice : typed(i) && !about.some((x) => i.fields.includes(x.field) && at(x.location, i.location)));
+  // The code can't compare wording, so a question about it closes when every town has an answer. For the rest the rule check says when it's enough.
+  const typed = (i: Issue) => {
+    const has = (t: { field: Field; location: string | null }) => state.corrections.some((c) => c.field === t.field && at(c.location, t.location));
+    const targets = targetsOf(i, state);
+    return i.fields.some((f) => { const mine = targets.filter((t) => t.field === f); return mine.some(has) && ((i.kind !== "missing" && freeText.has(f)) ? mine.every(has) : true); });
+  };
+  const said = (i: Issue) => state.settled?.some((s) => s.title === i.title);
+  const settled = (i: Issue) => (i.kind === "duplicate" ? !twice : (typed(i) || said(i)) && !rulesNeed(i, state, rules));
   const open = state.checker.issues.filter((i) => !settled(i));
-  const covered = (x: { field: Field; location: string | null }) => open.some((i) => i.fields.includes(x.field) && (!i.location || !x.location || at(i.location, x.location)));
+  const covered = (x: { field: Field; location: string | null }) => open.some((i) => targetsOf(i, state).some((t) => t.field === x.field && at(t.location, x.location)));
   for (const h of asks) {
     if (h.id === "K4" && !open.some((i) => i.kind === "duplicate")) open.push({ kind: "duplicate", fields: ["insured_name"], location: null, title: "Another broker sent the same business", detail: "Only the insured can say who acts for them, in a letter." });
     if (h.id === "K1" && !h.on!.some(covered)) open.push({ kind: "missing", fields: h.on!.map((x) => x.field), location: null, title: h.text.replace(/\.$/, ""), detail: "The rules need a recent one before anyone quotes." });
@@ -52,14 +71,24 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
 /** The red flag as the reason for a decline. An underwriter confirms it or writes their own. */
 export const flagReason = (rules: RuleCheck | null) => `Red flag confirmed. ${rules?.hits.find((h) => h.outcome === "decline")?.text ?? ""}`.trim();
 
+/** A question in words for the broker, for one that the agents' message doesn't have. */
+export function askBroker(issue: Issue, s: Settings): string {
+  const what = issue.fields.map((f) => fields[f].label.toLowerCase()).join(" and ") + (issue.location ? ` for ${issue.location}` : "");
+  if (issue.kind === "duplicate") return "Another broker has sent us this business too. Could you send a letter from the insured that names who acts for them?";
+  if (issue.fields.includes("claims_issued") || issue.fields.includes("claims_count")) return `Could you send five years of claims history, issued in the last ${s.claimsHistoryDays} days?`;
+  return issue.kind === "missing" ? `Could you send us the ${what}?` : `The documents give different answers on the ${what}. Which one is right?`;
+}
+
 /** Why this person can't quote the file now, or nothing. The screen and the server use the same answer. */
-export function whyNoQuote(person: Person, rules: RuleCheck | null, outcome: Outcome | null): string {
+export function whyNoQuote({ person, rules, outcome, open, state }: { person: Person; rules: RuleCheck | null; outcome: Outcome | null; open: Issue[]; state: CaseState }): string {
+  if (!state.checker || !state.triage) return "The agents haven't finished with this file, so nobody can quote it yet.";
   const total = rules?.total ?? 0;
   if (total > person.authority) return `${money(total)} is above your ${money(person.authority)} limit, so you can't quote it.`;
   if (person.role === "underwriter" && mustRefer(rules)) return `The rules send this one higher, so you can't quote it. ${rules!.hits.filter((h) => h.outcome !== "ask").map((h) => h.text).join(" ")}`;
   if (person.role === "underwriter" && outcome === "decline") return "The agents say this business isn't on the list. Quoting it is an exception, so refer it.";
-  const open = openRules(rules);
-  return open.length ? `Nobody can quote this while a question is open. ${open.map((h) => h.text).join(" ")}` : "";
+  const asks = openRules(rules);
+  const rest = open.filter((i) => !rulesNeed(i, state, rules!)).map((i) => `${i.title.replace(/\.$/, "")}.`);
+  return asks.length || open.length ? `Nobody can quote this while a question is open. ${[...asks.map((h) => h.text), ...rest].join(" ")}` : "";
 }
 
 /* ---------- how sure ---------- */
@@ -87,6 +116,7 @@ export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: Rule
   if (unfound) minus(Math.min(40, unfound * 10), `${unfound} ${unfound === 1 ? "value was" : "values were"} not found in the documents.`);
   if (vague && says !== "decline") minus(vague * 8, "A document is vague on something.");
   if (state.stale) minus(15, "A value was corrected after the agents finished.");
+  if (state.settled?.length) minus(5, "A person settled a question without a document.");
   if (state.dispute) minus(30, "The broker says the first decline was wrong.");
   if (!reasons.length) reasons.push("The rule check agrees, and every quote was found in the documents.");
   score = Math.max(5, score);
@@ -110,7 +140,7 @@ export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, s
   const more = value > (num(total?.normalized) ?? 0);
   const operations = find(facts, "operations").at(-1);
   const flags = hit("D1");
-  const states = [...new Set(locations.flatMap((l) => find(facts, "address", l).map((f) => f.value.match(/,\s*([A-Z]{2})\b/)?.[1] ?? "")).filter(Boolean))];
+  const states = [...new Set(locations.flatMap((l) => find(facts, "address", l).map((f) => stateOf(f.value) ?? "")).filter(Boolean))];
   const years = locations.flatMap((l) => find(facts, "year_built", l)).sort((a, b) => Number(a.normalized) - Number(b.normalized));
   const dry = locations.flatMap((l) => find(facts, "sprinklers", l)).filter((f) => f.normalized !== "yes");
   const claims = one("claims_count");
@@ -122,7 +152,7 @@ export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, s
   const flag = flags.find((h) => h !== place);
   const out: Anchor[] = [
     { label: "Business", fact: operations, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) },
-    { label: "Where", fact: locations.length ? find(facts, "address", locations[0])[0] : undefined, value: `${locations.length} ${locations.length === 1 ? "location" : "locations"} in ${states.map((c) => stateNames[c] ?? c).join(", ") || "an unknown state"}`, note: place?.text ?? "On your list of states", stops: Boolean(place) },
+    { label: "Where", fact: locations.length ? find(facts, "address", locations[0])[0] : undefined, value: `${locations.length} ${locations.length === 1 ? "location" : "locations"} in ${states.map((c) => stateNames[c] ?? c).join(", ") || "an unknown state"}`, note: place?.text ?? (states.length ? "On your list of states" : "The address names no state"), stops: Boolean(place) },
     { label: "Total insured value", fact: total, value: total?.value ?? "Missing", note: (more ? `The locations add up to ${money(value)}. ` : "") + (value > s.seniorAuthority ? `Above a senior's ${money(s.seniorAuthority)}` : value > s.underwriterAuthority ? `Above an underwriter's ${money(s.underwriterAuthority)}` : `Within an underwriter's ${money(s.underwriterAuthority)}`), stops: value > s.underwriterAuthority },
     { label: "Claims in five years", fact: claims, value: claims ? `${num(claims.normalized) === 0 ? "None" : `${claims.value} ${claims.normalized === "1" ? "claim" : "claims"}`}${paid && num(paid.normalized) ? `, ${paid.value} paid` : ""}` : "Missing", note: history?.text ?? hit("R4")[0]?.text ?? "History is recent enough", stops: Boolean(history ?? hit("R4")[0]), asks: Boolean(history) },
     { label: "Buildings", fact: dry[0] ?? years[0], value: `${years[0] ? `Oldest from ${years[0].value}` : "No year built"}, ${dry.length ? "not all with sprinklers" : "all with sprinklers"}`, note: clash?.text ?? missing?.text ?? hit("R2", "R3")[0]?.text ?? "Nothing missing, nothing in conflict", stops: Boolean(clash ?? missing ?? hit("R2", "R3")[0]), asks: Boolean(clash ?? missing) },

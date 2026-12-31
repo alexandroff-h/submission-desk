@@ -2,20 +2,20 @@
 
 Brokers' submissions are read, checked and compared with Tarnfield's own rules before anyone opens them. Red flags go straight to an underwriter. An assistant settles what is open, the right underwriter gets a drafted quote, and every submission keeps a record of what was used, what was suggested, who decided and why.
 
-**Live link:** _add after deploying_
+**Live link:** https://submission-desk-eta.vercel.app
 **Video:** _add after recording_
 
 ## The path
 
 1. **A submission arrives:** a covering note with PDFs and a spreadsheet.
-2. **Plain code reads the spreadsheet** when it knows the columns: no AI, no cost, the same answer every time.
+2. **Plain code reads the spreadsheet** (.xlsx or .csv) when it knows the columns: no AI, no cost, the same answer every time.
 3. **Reader agent.** Reads the mail, the PDFs and any spreadsheet the code doesn't recognise. Each fact carries the exact words it came from, and the code checks that those words are really in the document, and that a number or a date is in them.
 4. **Checker agent.** Finds what is missing, what disagrees, and whether another broker sent the same business, using a search of the submissions already held. It drafts one message to the broker.
 5. **Triage agent.** Reads the rules with a tool and suggests quote, refer, ask or decline, with the guideline behind each reason.
 6. **Rule check.** The same rules in plain code, with no model. If an agent goes softer than the rules allow, the screen says so.
 7. **How sure.** A number worked out from checks: does the rule check agree, was every quote found, is a red flag matched. The screen turns it into words first (“A quick look is enough”), so a person knows how closely to look. It never decides.
-8. **Red flags** skip the assistant. An underwriter confirms them, one by one or all at once. The rule fills in the reason, and the record says so. The broker can ask for a second look, which goes to someone more senior.
-9. **The assistant** sees each open question with the words that caused it, side by side, and the message to the broker already written. They approve it, type the answer if they know it, add the reply when it comes, or pass the file on. It goes straight to the first person whose limit covers it, and the draft in the policy system is made.
+8. **Red flags** skip the assistant. When the agents agree, an underwriter confirms them, one by one or all at once. Otherwise the underwriter opens the file and decides. The rule fills in the reason, and the record says so. The broker can ask for a second look, which goes to someone more senior.
+9. **The assistant** sees each open question with the words that caused it, side by side, and the message to the broker already written. They approve it, type the answer if they know it, close a vague point with a reason, add the reply when it comes, or pass the file on. It goes straight to the first person whose limit covers it, and the draft in the policy system is made.
 10. **The underwriter** sees the few facts that decide it. The whole submission is one tab away, and every fact opens it at the right words. A quote is drafted except for the price, which is always theirs. They can also decline, refer or send back, and always write why. Nobody can quote above their own limit, or while a question is still open.
 11. **The record** keeps every step, and shows if an entry was changed later.
 
@@ -36,7 +36,7 @@ The agents start with **Prepare all**, or when someone opens a file. Switch betw
 | Messages to the broker | Drafted, approved and saved, never sent |
 | Sign-in | Made up: anyone can switch person |
 
-Without a key, the samples replay saved answers, and the top of every screen says so. Those answers were written while building the demo and don't come from a live run. `npm run agents -- --save` replaces them with real ones.
+Without a key, the samples replay saved answers, and the top of every screen says so. A value that someone types still goes through the rule check, but the saved answers don't change with it. Those answers were written while building the demo and don't come from a live run. `npm run agents -- --save` replaces them with real ones.
 
 ## What Dana told us
 
@@ -51,7 +51,7 @@ Dana Whitfield, Head of Underwriting Operations, answered five questions on 31 D
 | Claims history has to cover five years and be issued in the last 90 days | A rule with a date check |
 | The building value on the form often differs from the schedule | Compared on every file, and the broker is asked which is right |
 | Reviewers pick files at random and ask what we had and why we decided | One record per file with a short summary on top, and a button that picks one at random |
-| Compliance asks how agents are tested, who approves changes and how decisions are explained | The **Agents** page: latest test, version, approvals. Every record names the version it used |
+| Compliance asks how agents are tested, who approves changes and how decisions are explained | The **Agents** page: latest test, version, approvals. Every record of a live run names the version it used |
 
 ## Assumptions
 
@@ -64,7 +64,7 @@ Dana had no answer to some of these and asked what we'd assume. Each is a guess 
 5. **Approving a change.** The compliance lead and the Head of Underwriting Operations approve each new version of the agents together. None is approved yet. In this demo a rule change counts at once, and the **Agents** page says that the new version isn't tested.
 6. **Grounds for refusal.** We assume compliance would refuse a product where an agent decides, where a value has no source, or where a change goes in untested. None of those can happen without it showing.
 7. All questions to a broker go in one message, because a second round costs days.
-8. An open question comes before a referral, and nobody can quote until it's settled: by the broker's reply, or by a person who types the answer. The record keeps who did. A broker's reply counts as newer than the first documents, but it never overrides what a person typed before it: the two are shown side by side.
+8. An open question comes before a referral, and nobody can quote until it's settled: by the broker's reply, by a person who types the answer, or, when no rule needs the answer, by a person who gives a reason. The record keeps who did. A broker's reply counts as newer than the first documents, but it never overrides what a person typed before it: the two are shown side by side.
 9. When two brokers send the same business, the desk asks for a letter naming the broker, and never tells one about the other. When the letter comes, a person marks which broker the insured named.
 10. The rule check can judge states, building types, red-flag words, dates and numbers. Whether an industry fits is judged by the triage agent and the people.
 11. Documents can contain instructions aimed at an AI. The agents are told not to follow them, and the rule check ignores the agents' reasoning. It does rely on the facts the reader found.
@@ -82,7 +82,7 @@ npm run dev
 The key comes from the Claude Console. It stays on the server and never reaches the browser.
 
 ```bash
-npm test                     # 43 tests, no key needed
+npm test                     # 55 tests, no key needed
 npm run agents               # runs the agents on every sample and updates the Agents page
 npm run agents -- --save     # also saves the answers for the recorded mode
 npm run samples              # makes the sample files again
@@ -92,11 +92,12 @@ npm run samples              # makes the sample files again
 
 1. Push this folder to a GitHub repository.
 2. Import the repository in Vercel. From then on, every push to `main` goes live.
-3. Add `ANTHROPIC_API_KEY` under the project's environment variables.
-4. Add Upstash Redis from the project's Storage tab, so records last. It fills in its two settings itself.
-5. Deploy, then open the link in a private window and prepare one sample. The words “Demo with saved agent answers” should be gone from the top.
+3. Put the key in `.env.local`, run `npm run agents -- --save` and `npm test`, look at any line marked CHECK, and commit `fixtures/`. The Agents page then shows a test with live answers.
+4. Add `ANTHROPIC_API_KEY` under the project's environment variables.
+5. Add Upstash Redis from the project's Storage tab, so records last. It fills in its two settings itself.
+6. Deploy, then open the link in a private window and prepare one sample. The words “Demo with saved agent answers” should be gone from the top.
 
-`MAX_STEPS_PER_DAY` caps agent runs for the whole site (150 steps is 50 submissions), because anyone with the link can use the key's budget. When the limit or the credit is used up, the untouched samples use saved answers, marked as saved, so the link keeps working. Set a spend limit in the Claude Console too.
+`MAX_STEPS_PER_DAY` caps agent runs for the whole site (150 steps is 50 submissions), because anyone with the link can use the key's budget. When the limit or the credit is used up, the samples use saved answers, marked as saved, so the link keeps working. Set a spend limit in the Claude Console too.
 
 ## Change the agents
 
@@ -104,7 +105,7 @@ After a change to the model, the instructions or the starting rules, run `npm ru
 
 ## Change the look
 
-`app/tokens.css` holds every colour, size, typeface and speed. `app/app.css` holds the layout. Yellow has one job: it marks the exact words or cell a value came from, on every screen. Green is for what a person can press.
+`app/tokens.css` holds every colour, size, typeface and speed. `app/app.css` holds the layout. Yellow has one job: it marks the exact words or cell a value came from. Green is for what a person can press.
 
 In development, two tools sit in the corner: Agentation (click a part of the page and leave a note for an agent) and DialKit (sliders for the motion). Neither is in the production build. `NEXT_PUBLIC_DEVTOOLS=off npm run dev` hides them.
 

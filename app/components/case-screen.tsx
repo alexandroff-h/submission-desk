@@ -6,6 +6,7 @@ import type { CaseView } from "@/lib/case";
 import { stepNames, type StepName } from "@/lib/types";
 import { Documents, type Mark } from "./documents";
 import { Facts, factCount } from "./facts";
+import { focusOn, switched } from "./focus";
 import { Matters } from "./matters";
 import { NextStep, stepTitle } from "./next-step";
 import { send } from "./send";
@@ -61,6 +62,9 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
     return "";
   };
 
+  // Another person gets a new screen, so the keyboard starts at its top.
+  useEffect(() => { if (switched.now) { switched.now = false; focusOn("#main h1", "#next h2"); } }, []);
+
   /* ---------- the three views of the file ---------- */
   const [tab, setTab] = useState<Tab>("matters");
   const [mark, setMark] = useState<Mark | null>(null);
@@ -112,7 +116,7 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
   };
 
   /** The question under the pointer or the keyboard. Its paragraph in the message lights up. */
-  const [hot, setHot] = useState<number | null>(null);
+  const [hot, setHot] = useState<string | null>(null);
 
   return (
     <div className="desk">

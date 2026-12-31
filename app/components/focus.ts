@@ -6,3 +6,6 @@ export const focusOn = (...targets: string[]) =>
     if (/^H\d$/.test(el.tagName)) el.tabIndex = -1;
     el.focus();
   }, 30);
+
+/** Set when someone switches person from a file. The file screen is built again then, and picks the focus up. */
+export const switched = { now: false };

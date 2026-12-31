@@ -19,11 +19,12 @@ export const docsOf = ({ submission, state }: Held) => [...submission.docs, ...s
 
 type Saved = Record<string, Record<StepName, { output: unknown; toolCalls: ToolCall[] }>>;
 
-function replay<S extends z.ZodType>({ submission, state }: Held, step: StepName, schema: S, version: string): { output: z.infer<S>; run: RunInfo } {
-  const sampleOnly = submission.sample && !state.corrections.length && state.replies.every((r) => r.sha256 === submission.sampleReply?.sha256);
+/** The saved answer of a sample. It names no version, because the agents didn't run. */
+function replay<S extends z.ZodType>({ submission, state }: Held, step: StepName, schema: S): { output: z.infer<S>; run: RunInfo } {
+  const sampleOnly = submission.sample && state.replies.every((r) => r.sha256 === submission.sampleReply?.sha256);
   const hit = sampleOnly ? (recorded as Saved)[submission.id + (state.replies.length ? "+reply" : "")]?.[step] : undefined;
-  if (!hit) throw new AgentError("The agents need an API key for this. Without one, only the untouched samples work.");
-  return { output: schema.parse(hit.output), run: { mode: "recorded", model: "", ms: 0, inputTokens: 0, outputTokens: 0, toolCalls: hit.toolCalls, at: new Date().toISOString(), version } };
+  if (!hit) throw new AgentError("The agents need an API key for this. Without one, only the samples work.");
+  return { output: schema.parse(hit.output), run: { mode: "recorded", model: "", ms: 0, inputTokens: 0, outputTokens: 0, toolCalls: hit.toolCalls, at: new Date().toISOString(), version: "" } };
 }
 
 /** Search results in the words the checker agent sees. */
@@ -40,7 +41,7 @@ export const describeMatches = (found: Held[]) =>
 
 /**
  * What the site uses. When the model can't be reached, or today's limit is
- * used up, an untouched sample gets its saved answer, so the demo keeps working.
+ * used up, a sample gets its saved answer, so the demo keeps working.
  * The answer is marked as saved on the screen and in the record. Anything else
  * gets the real reason.
  */
@@ -74,7 +75,7 @@ export async function runStep(step: StepName, self: Held, all: Held[], settings:
     // Spreadsheets with known columns need no model. The agent reads the rest.
     const sheets = docs.map((d) => ({ id: d.id, facts: readSchedule(d) })).filter((d) => d.facts.length > 0);
     const byCode = sheets.map((d) => d.id);
-    const r = live ? await callAgent({ system: readerSystem, prompt: readerPrompt(sub, docs, byCode), schema: ReaderOutput, version }) : replay(self, step, ReaderOutput, version);
+    const r = live ? await callAgent({ system: readerSystem, prompt: readerPrompt(sub, docs, byCode), schema: ReaderOutput, version }) : replay(self, step, ReaderOutput);
     const facts = [...checkQuotes(r.output.facts.filter((f) => !byCode.includes(f.doc)), docs), ...sheets.flatMap((d) => d.facts)];
     return { ...state, reader: { facts, run: r.run }, checker: undefined, triage: undefined };
   }
@@ -88,7 +89,7 @@ export async function runStep(step: StepName, self: Held, all: Held[], settings:
       inputSchema: z.object({ name: z.string(), address: z.string() }),
       run: async (input) => note("search_submissions", input, describeMatches(searchSubmissions(all, input, sub.id))),
     });
-    const r = live ? await callAgent({ system: checkerSystem(settings), prompt: checkerPrompt(sub, docs, facts), schema: CheckerOutput, tools: [search], toolLog: log, version }) : replay(self, step, CheckerOutput, version);
+    const r = live ? await callAgent({ system: checkerSystem(settings), prompt: checkerPrompt(sub, docs, facts), schema: CheckerOutput, tools: [search], toolLog: log, version }) : replay(self, step, CheckerOutput);
     return { ...state, checker: { ...r.output, run: r.run }, triage: undefined };
   }
 
@@ -99,6 +100,6 @@ export async function runStep(step: StepName, self: Held, all: Held[], settings:
     inputSchema: z.object({ group: z.enum(["all", "appetite", "value", "buildings", "claims", "liability", "documents"]) }),
     run: async (input) => note("read_appetite_guide", input, guideText(settings, input.group)),
   });
-  const r = live ? await callAgent({ system: triageSystem, prompt: triagePrompt(sub, docs, facts, state.checker), schema: TriageOutput, tools: [read], toolLog: log, version }) : replay(self, step, TriageOutput, version);
-  return { ...state, triage: { ...r.output, run: r.run }, stale: false, stage: state.stage === "arrived" || state.stage === "broker" ? "assistant" : state.stage };
+  const r = live ? await callAgent({ system: triageSystem, prompt: triagePrompt(sub, docs, facts, state.checker), schema: TriageOutput, tools: [read], toolLog: log, version }) : replay(self, step, TriageOutput);
+  return { ...state, triage: { ...r.output, run: r.run }, stale: r.run.mode === "recorded" && state.corrections.length > 0, stage: state.stage === "arrived" || state.stage === "broker" ? "assistant" : state.stage };
 }

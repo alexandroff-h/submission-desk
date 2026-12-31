@@ -421,6 +421,139 @@ test("a changed instruction, guide or model needs a new line in config/releases.
   assert.ok(release, `Version ${version} is not on the list. Run npm run agents, then add it.`);
 });
 
+/* ---------- found in the second review ---------- */
+
+const quote = { type: "decide", decision: "quote", reason: "Good site, small claims", premium: 30_000 } as const;
+/** Gives a prepared file a question that only the checker raised. */
+async function ask(ws: string, id: string, issue: Partial<import("../lib/types").Issue>) {
+  await run(ws, id);
+  const { state } = await find(ws, id);
+  await store.saveState(ws, { ...state, checker: { ...state.checker!, issues: [{ kind: "unclear", fields: [], location: null, title: "The note is vague", detail: "It says a few machines.", ...issue }] }, triage: { ...state.triage!, recommendation: "ask" } });
+}
+
+test("a question that only the checker raised blocks a quote until someone settles it with a reason", async () => {
+  const id = "kessler-machine-shop";
+  await ask("g", id, {});
+  await act("g", id, nora, { type: "correct", field: "start_date", location: null, value: "1 March 2027" });
+  assert.equal((await look("g", id)).outcome, "ask", "another correction doesn't settle it");
+  await act("g", id, nora, { type: "pass" });
+  await assert.rejects(act("g", id, owen, quote), /question is open. The note is vague/);
+  await assert.rejects(act("g", id, owen, { type: "settle", title: "Something else", reason: "The broker called" }), /already settled/);
+  const self = await act("g", id, owen, { type: "settle", title: "The note is vague", reason: "The broker called: twelve machines" });
+  const v = viewOf(self, await store.loadAll("g"), owen, defaults);
+  assert.deepEqual([v.open, v.outcome], [[], "quote"]);
+  assert.match(JSON.stringify(await store.getEvents("g", self.submission)), /twelve machines/);
+  assert.equal((await act("g", id, owen, quote)).state.stage, "closed");
+});
+
+test("a question that the rules need can't be settled with a reason", async () => {
+  await run("g2", "tolland-furniture");
+  const [first] = (await look("g2", "tolland-furniture")).open;
+  await assert.rejects(act("g2", "tolland-furniture", nora, { type: "settle", title: first.title, reason: "I just know it" }), /rules need this answer/);
+});
+
+test("a question about every building closes when each town has an answer", async () => {
+  const id = "tolland-furniture";
+  await ask("g3", id, { kind: "conflict", fields: ["construction"], title: "Two building types for both sites" });
+  const towns = (await import("../lib/facts")).locationsOf((await look("g3", id)).facts);
+  assert.equal(towns.length, 2);
+  const open = async () => (await look("g3", id)).open.some((i) => i.fields.includes("construction"));
+  await act("g3", id, nora, { type: "correct", field: "construction", location: towns[0], value: "Masonry" });
+  assert.equal(await open(), true);
+  await act("g3", id, nora, { type: "correct", field: "construction", location: towns[1], value: "Masonry" });
+  assert.equal(await open(), false);
+});
+
+test("nobody can quote while the agents run again, and an assistant can't decide", async () => {
+  const id = "copper-finch-distilling";
+  await run("h", id);
+  await assert.rejects(act("h", id, nora, { type: "decide", decision: "decline", reason: "Not one of ours at all" }), /An underwriter decides/);
+  await act("h", id, nora, { type: "pass" });
+  await store.saveState("h", { ...(await find("h", id)).state, triage: undefined });
+  await assert.rejects(act("h", id, owen, quote), /haven't finished/);
+});
+
+test("a red flag skips the assistant even when the agent didn't suggest a decline, but not twice", async () => {
+  const id = "tolland-furniture";
+  const s = { ...defaults, redFlags: [...defaults.redFlags, "furniture"] };
+  const all = await store.loadAll("i");
+  const self = await prepare(all.find((h) => h.submission.id === id)!, all);
+  await store.saveState("i", self.state);
+  assert.deepEqual([(await actions.routeFlagged("i", self, all, s)).stage, (await find("i", id)).state.flagged], ["underwriter", false]);
+  const back = await act("i", id, owen, { type: "decide", decision: "return", reason: "Ask what else they make" });
+  assert.equal((await actions.routeFlagged("i", back, await store.loadAll("i"), s)).stage, "assistant");
+});
+
+test("a spreadsheet: words that stand for an empty cell, a long name for the total, and a PDF that code leaves alone", async () => {
+  const { readSchedule } = await import("../lib/schedule");
+  const head = "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Total";
+  const text = [head, "Dayton | 9 Lake Rd, Dayton, OH | 2001 | 60,000 SF | TBC | Not known | 1,000,000 | USD 4,000,000", "Erie | 1 Main St, Erie, PA | 1990 | 20,000 | Masonry | Yes, wet pipe | 1,000,000 | 2,000,000", "Lima | 2 Main St, Lima, OH | 1990 | 20,000 | Masonry | Partly | 1,000,000 | n/a", ["Total insured value (3 locations)", "", "", "", "", "", "3,000,000", "6,000,000"].join(" | ")].join("\n");
+  const doc = { id: "schedule", kind: "schedule" as const, fileName: "x.xlsx", text, sha256: "" };
+  const facts = readSchedule(doc);
+  const has = (l: string, f: string) => facts.find((x) => x.location === l && x.field === f)?.normalized;
+  assert.deepEqual([has("Dayton", "construction"), has("Dayton", "sprinklers"), has("Dayton", "area_sqft"), has("Dayton", "location_value"), has("Erie", "sprinklers"), has("Lima", "sprinklers"), has("Lima", "location_value")], [undefined, undefined, "60000", "4000000", "yes", undefined, undefined]);
+  assert.deepEqual([...new Set(facts.map((f) => f.location))], ["Dayton", "Erie", "Lima", null]);
+  assert.equal(facts.find((f) => f.field === "total_value")!.normalized, "6000000");
+  assert.deepEqual(readSchedule({ ...doc, fileName: "schedule.pdf" }), []);
+});
+
+test("a .csv reads like a spreadsheet", async () => {
+  const { readFile } = await import("../lib/documents");
+  const { readSchedule } = await import("../lib/schedule");
+  const raw = '\uFEFFLocation,Address,Year built,Floor area,Construction,Sprinklers,Building,Total\r\nDayton,"9 Lake Rd, Dayton, OH",1996,30000,"Masonry, ""old"" part",Yes,3000000,"4,000,000"\r\n';
+  const doc = await readFile("locations and values.csv", new TextEncoder().encode(raw), "c");
+  assert.match(doc.text, /^Location \| Address.*\nDayton \| 9 Lake Rd, Dayton, OH \| 1996 \| 30000 \| Masonry, "old" part \| Yes/);
+  assert.equal(readSchedule(doc).find((f) => f.field === "location_value")!.normalized, "4000000");
+});
+
+test("addresses: the state in any usual form, and the same street in another town", async () => {
+  const { stateOf } = await import("../lib/facts");
+  assert.deepEqual(["Dayton, OH 45402, US", "1 Bay St, Miami, Florida", "Tampa FL 33601", "3 Hill Rd, Erie, pa", "12 Lake Rd", "5 West Virginia Ave, Dayton, OH", "Unit 4, Parkersburg, West Virginia", "9 Mill Ln, somewhere in"].map(stateOf), ["OH", "FL", "FL", "PA", null, "OH", "WV", null]);
+  const { searchSubmissions } = await import("../lib/policy-system");
+  const { submission, state } = inbox()[0];
+  const held = (address: string): Held => ({ submission, state: { ...state, corrections: [{ field: "address", location: "x", value: address, normalized: address, doc: "", quote: "", found: true, by: "Nora Pell" }] } });
+  const same = (a: string, b: string) => searchSubmissions([held(a)], { name: "", address: b }, "other").length === 1;
+  assert.deepEqual([same("100 Main St, Dayton, OH", "100 Main Street, Toledo, OH"), same("100 Main St, Dayton, OH 45402", "100 Main Street, Dayton, Ohio 45402"), same("100 Main St", "100 Main Street, Toledo, OH"), same("100 Main St, Suite 4, Dayton, OH", "100 Main St, Dayton, OH 45402")], [false, true, true, true]);
+});
+
+test("a date that doesn't exist is refused", async () => {
+  const { readTyped } = await import("../lib/facts");
+  assert.equal(typeof readTyped("claims_issued", "2026-13-05"), "string");
+});
+
+test("the message: a question can be taken out and come back, and the numbers stay right", async () => {
+  const { putIn, takeOut } = await import("../lib/mail");
+  const start = { body: "Hi Grace,\n\nTwo questions.\n\n1. Is Ashland sprinklered?\n\n2. Which total is right?\n\nThank you,\nUnderwriting", asks: ["a", "b"], cut: {} };
+  const one = takeOut(start, "a");
+  assert.match(one.body, /questions\.\n\nWhich total is right\?\n\nThank/);
+  const none = takeOut(one, "b");
+  assert.equal(none.body, "Hi Grace,\n\nTwo questions.\n\nThank you,\nUnderwriting");
+  const again = putIn(none, "b", none.cut.b, ["a", "b"]);
+  assert.equal(again.body, one.body);
+  assert.deepEqual(putIn(again, "a", again.cut.a, ["a", "b"]), start);
+  const more = putIn(start, "c", "Could you send the claims history?", ["a", "b"]);
+  assert.match(more.body, /2\. Which total is right\?\n\n3\. Could you send the claims history\?\n\nThank/);
+  assert.equal(takeOut({ ...start, body: "I wrote my own." }, "a").body, "I wrote my own.", "a question that can't be found is left alone");
+});
+
+test("a value typed before the broker's reply doesn't stop the saved answers, and they name no version", async () => {
+  const id = "ridgeway-foods";
+  await run("k", id);
+  await act("k", id, nora, { type: "correct", field: "revenue", location: null, value: "9,000,000" });
+  let self = await act("k", id, nora, { type: "ask", subject: "Claims history", body: "Could you send the claims history, please?" });
+  await actions.addReply("k", self, nora, [self.submission.sampleReply!]);
+  await run("k", id);
+  self = await find("k", id);
+  const v = await look("k", id);
+  assert.deepEqual([v.outcome, self.state.stale, self.state.triage!.run.version, v.facts.find((f) => f.field === "revenue" && f.by)!.value], ["quote", true, "", "$9,000,000"]);
+});
+
+test("one press skips a file that is already decided", async () => {
+  await run("m", "sparrowhawk-displays");
+  await act("m", "sparrowhawk-displays", owen, { type: "decide", decision: "decline", reason: "We don't insure fireworks" });
+  assert.equal((await look("m", "sparrowhawk-displays", owen)).flagged, false);
+});
+
 test("the record: every change is in it, an edit or a removal shows, and workspaces stay apart", async () => {
   const sub = inbox().find((h) => h.submission.id === "delmar-print-works")!.submission;
   const events = await store.getEvents("a", sub);

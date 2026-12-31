@@ -36,7 +36,8 @@ export function describe({ detail }: RecordEvent): [string, string][] {
   if (d.guideCheck) add("Rule check", `${outcomeLabel[d.guideCheck.floor as Outcome]}${d.guideCheck.hits.length ? `. ${d.guideCheck.hits.map((h: any) => `${h.id}: ${h.text}`).join(" ")}` : ""}`);
   if (d.differsFromSuggestionOrGuide) add("Differs from the suggestion or the rules", "Yes");
   add("Rules in force", d.rulesVersion && `Version ${d.rulesVersion}`);
-  add("Agents ran on", (d.agentVersion ?? d.version) && `Version ${d.agentVersion ?? d.version}`);
+  add("Agents ran on", (d.agentVersion || d.version) && `Version ${d.agentVersion || d.version}`);
+  if (d.agentSuggestion && !d.agentVersion) add("Agents", "A saved answer. They didn't run on this file");
   if (d.documents) add("Documents", list(d.documents.map((x: any) => x.name)));
   if (d.tools?.length) add("Tools used", list(d.tools.map((t: any) => `${t.name.replaceAll("_", " ")}: ${Object.values(t.input).join(", ")}`)));
   return out;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { nextUp, people, roleTitle, type Person } from "../config/client";
 import type { Settings } from "../config/guide";
-import { draftQuote, flagReason, secondLook, whyNoQuote } from "./advice";
+import { draftQuote, flagReason, rulesNeed, secondLook, whyNoQuote } from "./advice";
 import { docsOf } from "./agents";
 import { viewOf } from "./case";
 import { find, readTyped } from "./facts";
@@ -20,6 +20,7 @@ export const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("correct"), field: z.enum(fieldNames), location: z.string().max(80).nullable(), value: z.string().trim().min(1, "Type the correct value.").max(200) }),
   z.object({ type: z.literal("undo"), field: z.enum(fieldNames), location: z.string().max(80).nullable() }),
   z.object({ type: z.literal("ask"), subject: z.string().trim().min(3, "Add a subject.").max(200), body: z.string().trim().min(20, "The message is too short. Say what you need from the broker.").max(5000) }),
+  z.object({ type: z.literal("settle"), title: z.string().max(300), reason }),
   z.object({ type: z.literal("named") }),
   z.object({ type: z.literal("pass") }),
   z.object({
@@ -62,6 +63,12 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       const corrections = state.corrections.filter((c) => !same(c, action));
       return save({ ...state, corrections, stale: true }, `Undid the correction of ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, null);
     }
+    case "settle": {
+      const issue = view.open.find((i) => i.title === action.title);
+      if (!issue) throw new ActionError("This question is already settled.");
+      if (issue.kind === "duplicate" || rulesNeed(issue, state, view.rules!)) throw new ActionError("The rules need this answer. Type the value, or ask the broker.");
+      return save({ ...state, settled: [...(state.settled ?? []), { title: issue.title, reason: action.reason, by: person.name, at }] }, `Settled a question: ${issue.title}`, { reason: action.reason });
+    }
     case "named": {
       if (view.twins.every((t) => t.settled)) throw new ActionError("No other broker's submission is open here.");
       const quoted = view.twins.find((t) => t.quoted);
@@ -87,6 +94,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       return save({ ...state, stage: to.role as CaseState["stage"], policy, handover: undefined, flagged: false }, `Passed to ${to.name}`, { route: why, rulesVersion: versionOf(settings), policySystem: policy, sent: payload, facts: snapshot(view.facts), openQuestions: view.open.map((i) => i.title) });
     }
     case "decide": {
+      if (person.role === "assistant") throw new ActionError("An underwriter decides. Pass the file on.");
       const basis = { reason: action.reason, agentSuggestion: state.triage?.recommendation, confidence: view.confidence, guideCheck: view.rules, rulesVersion: versionOf(settings), rules: settings, agentVersion: state.triage?.run.version, facts: snapshot(view.facts), documents: docsOf(self).map((d) => ({ name: d.fileName, sha256: d.sha256 })) };
       if (action.decision === "return") return save({ ...state, stage: "assistant", handover: { reason: action.reason, by: person.name, at, back: true } }, "Sent back to the assistant", { reason: action.reason });
       if (action.decision === "refer") {
@@ -94,7 +102,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
         if (!to) throw new ActionError("Nobody has higher authority than you. Quote, decline or send it back.");
         return save({ ...state, stage: to.role as "senior" | "chief", handover: { reason: action.reason, by: person.name, at, back: false } }, `Referred to ${to.name}`, basis);
       }
-      const stop = action.decision === "quote" ? whyNoQuote(person, view.rules, view.outcome) : "";
+      const stop = action.decision === "quote" ? whyNoQuote(view) : "";
       if (stop) throw new ActionError(stop);
       const against = action.decision !== state.triage?.recommendation || (view.rules && isSofter(action.decision, view.rules.floor));
       const entry = state.policy ?? createSubmission(await nextEntryNumber(ws), payload);
@@ -121,28 +129,29 @@ async function dispute(ws: string, self: Held, all: Held[], person: Person, text
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: `Broker asked for a second look, sent to ${to.name}`, detail: { message: text, earlierDecision: final } });
 }
 
-/** A red flag needs no assistant: the file goes straight to an underwriter, who confirms the decline. */
-export async function routeFlagged(ws: string, self: Held, all: Held[], settings: Settings) {
+/**
+ * A red flag needs no assistant: the file goes straight to an underwriter.
+ * When the agents agree and a quick look is enough, one press confirms the
+ * decline. Otherwise the underwriter opens it and decides.
+ */
+async function sendFlagged(ws: string, self: Held, all: Held[], settings: Settings, what: (name: string, clear: boolean) => string, press: boolean) {
+  const { state, submission } = self;
+  // A file that a person sent back, or a broker disputed, stays with the person who has it.
+  if (state.stage !== "assistant" || !state.triage || state.dispute || state.handover) return state;
   const view = viewOf(self, all, people[0], settings);
-  if (self.state.stage !== "assistant" || self.state.dispute || self.state.triage?.recommendation !== "decline" || view.confidence?.level !== "quick" || !view.rules) return self.state;
-  const flag = view.rules.hits.filter((h) => h.outcome === "decline").map((h) => h.text);
-  if (!flag.length) return self.state;
-  const next: CaseState = { ...self.state, stage: "underwriter", flagged: true };
+  if (!redFlagged(view.rules)) return state;
+  const clear = press && state.triage.recommendation === "decline" && view.confidence?.level === "quick";
+  const to = view.route!.person;
+  const next: CaseState = { ...state, stage: to.role as CaseState["stage"], flagged: clear };
   await saveState(ws, next);
-  await addEvent(ws, self.submission, { who: "Red flag", role: "rule", what: `Sent to ${view.route!.person.name} to confirm a decline`, detail: { reason: flag.join(" "), confidence: view.confidence, rulesVersion: versionOf(settings) } });
+  await addEvent(ws, submission, { who: "Red flag", role: "rule", what: what(to.name, clear), detail: { reason: view.rules!.hits.filter((h) => h.outcome === "decline").map((h) => h.text).join(" "), confidence: view.confidence, rulesVersion: versionOf(settings) } });
   return next;
 }
+export const routeFlagged = (ws: string, self: Held, all: Held[], settings: Settings) => sendFlagged(ws, self, all, settings, (name, clear) => (clear ? `Sent to ${name} to confirm a decline` : `Sent to ${name} to decide`), true);
 
-/** A changed rule can put a red flag on a file that was already prepared. It goes to an underwriter too, who opens it, because the agents hadn't suggested a decline. */
+/** A changed rule can put a red flag on a file that was already prepared. An underwriter opens it, because the agents hadn't seen that rule. */
 export async function routeNewFlags(ws: string, all: Held[], settings: Settings) {
-  for (const self of all) {
-    const { state, submission } = self;
-    if (state.stage !== "assistant" || !state.triage || state.dispute || state.handover) continue;
-    const view = viewOf(self, all, people[0], settings);
-    if (!redFlagged(view.rules)) continue;
-    await saveState(ws, { ...state, stage: view.route!.person.role as CaseState["stage"] });
-    await addEvent(ws, submission, { who: "Red flag", role: "rule", what: `A changed rule sent it to ${view.route!.person.name}`, detail: { reason: view.rules!.hits.filter((h) => h.outcome === "decline").map((h) => h.text).join(" "), rulesVersion: versionOf(settings) } });
-  }
+  for (const self of all) await sendFlagged(ws, self, all, settings, (name) => `A changed rule sent it to ${name}`, false);
 }
 
 const snapshot = (facts: ReturnType<typeof viewOf>["facts"]) => facts.map((f) => ({ fact: fields[f.field].label, location: f.location, value: f.value, source: f.by ? `corrected by ${f.by}` : `${f.doc}: "${f.quote}"`, foundInDocument: f.by ? null : f.found }));
@@ -150,6 +159,6 @@ const snapshot = (facts: ReturnType<typeof viewOf>["facts"]) => facts.map((f) =>
 /** Adds what the broker sent back. The agents start again with every document. */
 export async function addReply(ws: string, { submission: sub, state }: Held, person: Person, docs: Doc[]) {
   if (state.stage !== "broker" || person.role !== "assistant") throw new ActionError("This submission isn't waiting for the broker.");
-  await saveState(ws, { ...state, stage: "assistant", replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, stale: false });
+  await saveState(ws, { ...state, stage: "assistant", replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false });
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: "Added the broker's reply", detail: { documents: docs.map((d) => ({ name: d.fileName, sha256: d.sha256 })) } });
 }

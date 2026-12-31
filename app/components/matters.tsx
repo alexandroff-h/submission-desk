@@ -12,7 +12,7 @@ import { Card, Questions } from "./questions";
 import type { Act } from "./send";
 
 export type Show = (m: Mark) => void;
-type Props = { view: CaseView; step: StepName | null; runError: string; show: Show; act: Act; run: (steps: StepName[]) => Promise<void>; setHot: (n: number | null) => void };
+type Props = { view: CaseView; step: StepName | null; runError: string; show: Show; act: Act; run: (steps: StepName[]) => Promise<void>; setHot: (title: string | null) => void };
 
 export const holds = (v: CaseView) => holder[v.state.stage] === v.person.role && v.state.stage !== "broker";
 
@@ -37,7 +37,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
     );
   }
 
-  const changed = Boolean(state.stale || state.brokerNamed);
+  const changed = Boolean(state.stale || state.brokerNamed || state.settled?.length);
   const asks = openRules(rules);
   const stops = anchors.filter((a) => a.stops && !a.asks);
   const softer = rules && suggested && isSofter(suggested, rules.floor);
@@ -61,7 +61,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
         ) : softer ? (
           <p className="lead">{rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.text).join(" ")}</p>
         ) : changed ? (
-          <p className="lead">{asks.length ? asks.map((h) => h.text).join(" ") : settledText(view)}</p>
+          <p className="lead">{asks.length ? asks.map((h) => h.text).join(" ") : open.length ? open[0].detail : settledText(view)}</p>
         ) : (
           <p className="lead">{plain(triage.summary)} {open.length !== 1 && outcome !== "quote" && plain(triage.next)}</p>
         )}
@@ -115,7 +115,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
 }
 
 const settledText = (v: CaseView) => {
-  const what = v.state.brokerNamed ? `The insured named ${v.submission.broker.firm}.` : "A value was typed by hand.";
+  const what = v.state.brokerNamed ? `The insured named ${v.submission.broker.firm}.` : v.facts.some((f) => f.by) ? "A value was typed by hand." : "A person settled the question.";
   const goes = v.route ? ` ${v.route.why}.` : "";
   return `${what}${v.outcome === "decline" ? "" : goes}`;
 };
@@ -150,7 +150,7 @@ function Checks({ view, summary }: { view: CaseView; summary: string }) {
             {s === "reader" && <p>Plain code read {state.reader!.facts.filter((f) => f.code).length} of the values from the spreadsheet, with no AI. It also looks up every quote the agent gives, and checks that numbers and dates are in it.</p>}
             {run.toolCalls.map((t, i) => (
               <details key={i}>
-                <summary>{t.name === "search_submissions" ? `Searched our submissions for ${(t.input as { name: string }).name}` : "Read the rules"}</summary>
+                <summary>{t.name === "search_submissions" ? `Searched our submissions for ${(t.input as { name: string }).name}` : run.mode === "live" ? "Read the rules" : "Read the rules, as they were when this answer was saved"}</summary>
                 <pre>{t.result}</pre>
               </details>
             ))}

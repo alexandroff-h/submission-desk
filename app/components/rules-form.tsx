@@ -31,6 +31,7 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy || !changed) return;
     const body: Record<string, unknown> = {};
     for (const k of Object.keys(settingLabel) as Key[]) {
       const raw = values[k].trim();
@@ -83,7 +84,7 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
         </section>
       ))}
       <div className="save" role="status">
-        {editable ? <button className="btn main" disabled={busy || !changed}>Save the rules</button> : <SwitchTo person={chief} />}
+        {editable ? <button className="btn main" aria-disabled={busy || !changed}>Save the rules</button> : <SwitchTo person={chief} />}
         {said.error && !said.at && <p className="error">{said.error}</p>}
         {said.text && <p>{said.text}</p>}
       </div>

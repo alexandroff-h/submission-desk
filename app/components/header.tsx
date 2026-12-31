@@ -24,14 +24,14 @@ const short = { assistant: "assistant", underwriter: "underwriter", senior: "sen
 export function PersonSwitch({ current }: { current: string }) {
   const router = useRouter();
   const [busy, start] = useTransition();
-  const pick = (id: string) => start(async () => { await send("/api/person", { id }); router.refresh(); });
+  const pick = (id: string) => busy || id === current ? undefined : start(async () => { await send("/api/person", { id }); router.refresh(); });
   return (
     <div className="as">
       <span id="as">Working as</span>
       <div className="who" role="group" aria-labelledby="as">
-        {people.map((p) => <button key={p.id} aria-pressed={p.id === current} disabled={busy} title={`${p.name}, ${p.title}`} onClick={() => pick(p.id)}>{p.name.split(" ")[0]}, {short[p.role]}</button>)}
+        {people.map((p) => <button key={p.id} aria-pressed={p.id === current} aria-disabled={busy} title={`${p.name}, ${p.title}`} onClick={() => pick(p.id)}>{p.name.split(" ")[0]}, {short[p.role]}</button>)}
       </div>
-      <select className="who-list" aria-labelledby="as" value={current} disabled={busy} onChange={(e) => pick(e.target.value)}>
+      <select className="who-list" aria-labelledby="as" value={current} aria-disabled={busy} onChange={(e) => pick(e.target.value)}>
         {people.map((p) => <option key={p.id} value={p.id}>{p.name.split(" ")[0]}, {short[p.role]}</option>)}
       </select>
     </div>

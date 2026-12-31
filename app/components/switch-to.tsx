@@ -1,10 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
 import type { Person } from "@/config/client";
-import { focusOn } from "./focus";
+import { focusOn, switched } from "./focus";
 import { send } from "./send";
 
 export function SwitchTo({ person }: { person: Person }) {
   const router = useRouter();
-  return <button className="btn" onClick={async () => { await send("/api/person", { id: person.id }); router.refresh(); focusOn("#main h1", "#next h2"); }}>Work as {person.name}</button>;
+  return <button className="btn" onClick={async () => { switched.now = location.pathname.startsWith("/case/"); await send("/api/person", { id: person.id }); router.refresh(); if (!switched.now) focusOn("#main h1"); }}>Work as {person.name}</button>;
 }

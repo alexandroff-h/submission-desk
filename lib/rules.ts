@@ -1,6 +1,6 @@
 import type { Outcome, Settings } from "../config/guide";
 import { stateNames } from "../config/guide";
-import { disagree, find, isoDate, locationsOf, num } from "./facts";
+import { disagree, find, isoDate, locationsOf, num, stateOf } from "./facts";
 import { fieldNames, fields, locationFields, type CheckedFact, type Doc, type Field, type RuleCheck, type RuleHit, type Submission } from "./types";
 
 /**
@@ -36,7 +36,7 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   const word = limits.redFlags.flatMap((w) => text.match(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*`))?.[0] ?? [])[0];
   if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`);
   for (const l of locations) {
-    const state = values("address", l).map((a) => a.toUpperCase().match(/,\s*([A-Z]{2})\b(?!.*,\s*[A-Z]{2}\b)/)?.[1]).find((c) => c && !limits.states.includes(c));
+    const state = find(facts, "address", l).map((f) => stateOf(f.value) ?? stateOf(f.normalized)).find((c) => c && !limits.states.includes(c));
     if (state) hit("D1", "decline", `${l} is in ${stateNames[state] ?? state}, which is not on the list of states.`, `${l} is in ${stateNames[state] ?? state}, where we don't insure buildings`);
     const type = values("construction", l).find((v) => limits.buildingFlags.some((w) => v.toLowerCase().includes(w)));
     if (type) hit("D1", "decline", `${l} is ${type}, which is not a building type we insure.`, `the building in ${l} is ${type}, a type we don't insure`);
@@ -64,7 +64,8 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
     if ((max("area_sqft", l) ?? 0) > limits.areaNeedingSprinklers && values("sprinklers", l).some((v) => v.trim().toLowerCase() === "no")) hit("R3", "refer", `${l} is large and has no sprinklers on at least one document.`);
     for (const f of locationFields) {
       const readings = find(facts, f, l);
-      if (!readings.length && fields[f].required && f !== "address" && f !== "location_value") gaps.push({ field: f, location: l });
+      // "Partly" or "see the note" is not an answer about sprinklers.
+      if (readings.every((r) => r.normalized === "unclear") && fields[f].required && f !== "address" && f !== "location_value") gaps.push({ field: f, location: l });
       if (disagree(f, readings)) clashes.push({ field: f, location: l });
     }
   }

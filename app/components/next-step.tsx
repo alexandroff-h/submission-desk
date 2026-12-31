@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { nextUp, people, staff, roleTitle, type Role } from "@/config/client";
-import { draftQuote, flagReason, secondLook, whyNoQuote } from "@/lib/advice";
+import { askBroker, draftQuote, flagReason, secondLook, whyNoQuote } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { amount as read } from "@/lib/facts";
 import { money, stamp } from "@/lib/format";
 import { firstName } from "@/lib/headline";
+import { isIn, placeIn, putIn, takeOut, type Mail } from "@/lib/mail";
 import { holder } from "@/lib/types";
 import { focusOn } from "./focus";
 import { Message } from "./message";
@@ -55,7 +56,7 @@ const Panel = ({ children, bar }: { children: React.ReactNode; bar?: React.React
 );
 const Failed = ({ error }: { error: string }) => (error ? <p className="error" role="alert">{error}</p> : null);
 
-export function NextStep({ view, act, busy, next, hot }: Props & { busy: boolean; next: Next; hot: number | null }) {
+export function NextStep({ view, act, busy, next, hot }: Props & { busy: boolean; next: Next; hot: string | null }) {
   const { state, person } = view;
   if (state.stage === "closed") return <Closed view={view} act={act} next={next} />;
   const role = holder[state.stage]!;
@@ -85,29 +86,21 @@ const Handover = ({ view: { state, submission } }: { view: CaseView }) => {
   );
 };
 
-/** Takes one numbered question out of a message and closes the gap in the numbers. */
-const without = (body: string, n: number) => {
-  const left = body.split(/\n\n+/).filter((p) => !p.startsWith(`${n}.`));
-  const numbered = left.filter((p) => /^\d+\.\s/.test(p)).length;
-  return left.map((p) => p.replace(/^(\d+)\.\s+/, (all, k) => (numbered === 1 ? "" : Number(k) > n ? `${Number(k) - 1}. ` : all))).join("\n\n");
-};
-
 /** Assistant: send the questions to the broker, or pass the file on. */
-function Check({ view, act, hot }: Props & { hot: number | null }) {
+function Check({ view, act, hot }: Props & { hot: string | null }) {
   const { state, outcome, open, submission: sub } = view;
   const draft = state.checker?.email;
-  const issues = state.checker?.issues ?? [];
+  const listed = (state.checker?.issues ?? []).map((i) => i.title);
   const [subject, setSubject] = useState(draft?.subject ?? `Question about ${sub.subject}`);
-  const [body, setBody] = useState(draft?.body ?? "");
-  /** Questions already taken out of the message, by their place in the checker's list. */
-  const [gone, setGone] = useState<number[]>([]);
+  const [mail, setMail] = useState<Mail>({ body: draft?.body ?? "", asks: draft ? listed : [], cut: {} });
   // The file decides which panel shows, until the person picks the other one.
   const [choice, setChoice] = useState<{ writing: boolean; when: typeof outcome } | null>(null);
   const writing = choice?.when === outcome ? choice.writing : outcome === "ask";
   const { error, busy, go } = useAct(act);
   const { person: to, why } = view.route!;
-  const place = (i: number) => i + 1 - gone.filter((g) => g < i).length;
-  const answered = issues.map((_, i) => i).filter((i) => !gone.includes(i) && !open.some((o) => o.title === issues[i].title) && body.split(/\n\n+/).some((p) => p.startsWith(`${place(i)}.`)));
+  const answered = mail.asks.find((t) => !open.some((o) => o.title === t) && isIn(mail, t));
+  // A question can come back, or a rule can add one, after the message was written.
+  const absent = open.filter((o) => !mail.asks.includes(o.title));
   const pass = (label: string, main: boolean) => <button className={main ? "btn main" : "btn"} aria-disabled={busy} onClick={() => go("act", { type: "pass" })}>{label}</button>;
   if (writing)
     return (
@@ -115,7 +108,7 @@ function Check({ view, act, hot }: Props & { hot: number | null }) {
         bar={
           <>
             <Failed error={error} />
-            <button className="btn main" aria-disabled={busy} onClick={() => go("act", { type: "ask", subject, body })}>Approve the message</button>
+            <button className="btn main" aria-disabled={busy} onClick={() => go("act", { type: "ask", subject, body: mail.body })}>Approve the message</button>
             {outcome === "ask" ? pass(`Pass to ${to.name} without asking`, false) : <button className="btn" onClick={() => { setChoice({ writing: false, when: outcome }); focusOn("#next h2"); }}>Don&apos;t write</button>}
             <p>The demo saves the message and sends nothing.</p>
           </>
@@ -123,13 +116,16 @@ function Check({ view, act, hot }: Props & { hot: number | null }) {
       >
         <Handover view={view} />
         <h2>Write to {sub.broker.name}</h2>
-        <p className="to">{body ? "Read it and change what you like." : "The agents had no question, so there is no draft."}</p>
-        {answered[0] !== undefined ? (
-          <p className="note" role="status">You answered question {place(answered[0])}. <button className="link" onClick={() => { setBody(without(body, place(answered[0]))); setGone([...gone, answered[0]]); focusOn("#body"); }}>Take it out of the message</button></p>
-        ) : gone.length > 0 && <p className="note" role="status">Check the subject and the first lines too.</p>}
+        <p className="to">{mail.body ? "Read it and change what you like." : "The agents had no question, so there is no draft."}</p>
+        {absent.map((o) => (
+          <p className="note" role="status" key={o.title}>The message doesn&apos;t ask this: {o.title}. <button className="link" onClick={() => { setMail(putIn(mail, o.title, mail.cut[o.title] ?? askBroker(o, view.settings), listed)); focusOn("#body"); }}>Add it</button></p>
+        ))}
+        {answered !== undefined ? (
+          <p className="note" role="status">{mail.asks.length > 1 ? `Question ${mail.asks.indexOf(answered) + 1} is` : "The question in this message is"} already answered. <button className="link" onClick={() => { setMail(takeOut(mail, answered)); focusOn("#body"); }}>Take it out of the message</button></p>
+        ) : Object.keys(mail.cut).length > 0 && !absent.length && <p className="note" role="status">Check the subject and the first lines too.</p>}
         <div className="mail">
           <input aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
-          <Message id="body" label="Message" value={body} onChange={setBody} hot={hot === null || gone.includes(hot) ? null : place(hot) - 1} questions={issues.length - gone.length} />
+          <Message id="body" label="Message" value={mail.body} onChange={(body) => setMail({ ...mail, body })} lit={hot === null ? undefined : (parts) => placeIn(parts, mail.asks, hot)} />
         </div>
       </Panel>
     );
@@ -179,7 +175,7 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
 
 /** Underwriters: the decision is always a person's, with a reason. The quote is drafted, and the price is theirs. */
 function Decide({ view, act }: Props) {
-  const { state, person, totalValue, facts, settings } = view;
+  const { state, person, totalValue, facts, settings, declineMessage } = view;
   const flag = view.flagged;
   // The red flag fills in the reason for a decline. For any other step the person writes their own.
   const filled = flag ? flagReason(view.rules) : "";
@@ -192,10 +188,19 @@ function Decide({ view, act }: Props) {
   };
   const [premium, setPremium] = useState("");
   const [deductible, setDeductible] = useState("");
-  const [message, setMessage] = useState(view.declineMessage);
+  const [message, setMessage] = useState(declineMessage);
+  // A correction can change what the rules say. Text that nobody touched follows it, and a decline that the flag had chosen is no longer chosen.
+  const [was, setWas] = useState({ filled, declineMessage, flag });
+  if (was.filled !== filled || was.declineMessage !== declineMessage || was.flag !== flag) {
+    setWas({ filled, declineMessage, flag });
+    const chosen = was.flag && !flag && decision === "decline" ? "" : decision;
+    if (chosen !== decision) setDecision(chosen);
+    if (was.filled && reason === was.filled) setReason(chosen === "decline" ? filled : "");
+    if (message === was.declineMessage) setMessage(declineMessage);
+  }
   const { error, setError, busy, go } = useAct(act);
   const up = nextUp(person, totalValue, settings);
-  const stop = whyNoQuote(person, view.rules, view.outcome);
+  const stop = whyNoQuote(view);
   const options = [
     { id: "quote", label: "Quote", off: Boolean(stop) },
     { id: "decline", label: "Decline", off: false },

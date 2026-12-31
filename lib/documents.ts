@@ -44,6 +44,25 @@ async function sheetText(data: Uint8Array) {
     .join("\n");
 }
 
+/** A .csv as the same rows a spreadsheet gives. Knows quoted cells, such as "3,000,000". */
+export function csvText(raw: string) {
+  const text = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const first = text.split("\n", 1)[0];
+  const by = [",", ";", "\t"].reduce((a, b) => (first.split(b).length > first.split(a).length ? b : a));
+  const rows: string[][] = [[""]];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    const row = rows.at(-1)!;
+    if (quoted && c === '"' && text[i + 1] === '"') { row[row.length - 1] += '"'; i++; }
+    else if (c === '"' && (quoted || !row.at(-1)!.trim())) quoted = !quoted;
+    else if (!quoted && c === by) row.push("");
+    else if (!quoted && c === "\n") rows.push([""]);
+    else row[row.length - 1] += c === "\n" ? " " : c;
+  }
+  return rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some(Boolean)).map((r) => r.join(" | ")).join("\n");
+}
+
 function guessKind(fileName: string, text: string): DocKind {
   const s = `${fileName}\n${text.slice(0, 400)}`.toLowerCase().replace(/[-_]+/g, " ");
   if (/claims? history|loss run|loss history/.test(s)) return "claims";
@@ -59,7 +78,8 @@ export async function readFile(fileName: string, data: Uint8Array, id: string): 
   try {
     if (ext === "pdf") text = await pdfText(data);
     else if (ext === "xlsx") text = await sheetText(data);
-    else if (ext === "csv" || ext === "txt") text = new TextDecoder().decode(data).replace(/\r/g, "");
+    else if (ext === "csv") text = csvText(new TextDecoder().decode(data));
+    else if (ext === "txt") text = new TextDecoder().decode(data).replace(/\r/g, "");
     else throw new DocumentError(`${fileName}: use a PDF, an .xlsx spreadsheet, a .csv or a .txt file.`);
   } catch (e) {
     if (e instanceof DocumentError) throw e;

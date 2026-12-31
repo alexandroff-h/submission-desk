@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import { rulesNeed, targetsOf } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { evidenceOf, gapOf, readingsOf, type Evidence } from "@/lib/evidence";
 import { fields, type CheckedFact, type Field, type Issue } from "@/lib/types";
@@ -8,18 +9,14 @@ import type { Show } from "./matters";
 import type { Act } from "./send";
 
 /** Each open question with the words that caused it, side by side. */
-export function Questions({ view, mine, show, act, setHot }: { view: CaseView; mine: boolean; show: Show; act: Act; setHot: (n: number | null) => void }) {
-  const all = view.state.checker!.issues;
+export function Questions({ view, mine, show, act, setHot }: { view: CaseView; mine: boolean; show: Show; act: Act; setHot: (title: string | null) => void }) {
   return view.open.map((issue) => {
-    // Null for a question that only the rule check found: the message has no paragraph for it.
-    const at = all.findIndex((i) => i.title === issue.title);
-    const n = at < 0 ? null : at;
     return (
-      <section key={issue.title} className="q" onMouseEnter={() => setHot(n)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(n)} onBlur={() => setHot(null)}>
+      <section key={issue.title} className="q" onMouseEnter={() => setHot(issue.title)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(issue.title)} onBlur={() => setHot(null)}>
         <h2>{issue.title}</h2>
         {issue.kind === "duplicate" ? <Twins view={view} /> : <Pair view={view} issue={issue} show={show} />}
         <p className="why">{issue.detail}</p>
-        {mine && (issue.kind === "duplicate" ? <Named view={view} act={act} /> : <Answer issue={issue} act={act} />)}
+        {mine && (issue.kind === "duplicate" ? <Named view={view} act={act} /> : <Answer view={view} issue={issue} act={act} />)}
       </section>
     );
   });
@@ -69,14 +66,52 @@ function Twins({ view }: { view: CaseView }) {
 }
 
 /** For an answer that came by phone, or that the person knows. */
-function Answer({ issue, act }: { issue: Issue; act: Act }) {
-  const [open, setOpen] = useState(false);
+function Answer({ view, issue, act }: { view: CaseView; issue: Issue; act: Act }) {
+  const [open, setOpen] = useState<number | "settle" | null>(null);
+  const id = useId();
   // A claims history has to be a document, so only building details and values can be typed here.
   const field = issue.fields.find((f) => f !== "claims_count" && f !== "claims_issued" && f !== "operations");
-  if (!field) return null;
-  const id = `know-${field}-${(issue.location ?? "all").replace(/\W+/g, "-")}`;
-  if (!open) return <button className="link" id={id} onClick={() => setOpen(true)}>I know the answer</button>;
-  return <TypeValue field={field} location={issue.location} act={act} onClose={() => { setOpen(false); focusOn(`#${id}`, "#panel-matters h1"); }} />;
+  const typed = (t: { field: Field; location: string | null }) => view.facts.some((f) => f.by && f.field === t.field && (f.location ?? "").toLowerCase() === (t.location ?? "").toLowerCase());
+  const targets = targetsOf(issue, view.state).filter((t) => t.field === field && !typed(t));
+  // A vague statement has no value to type. A person can close it with a reason, unless the rules need the answer.
+  const settle = !targets.length && !rulesNeed(issue, view.state, view.rules!);
+  const close = () => { setOpen(null); focusOn(`[id="${id}"] button`, "#panel-matters h1"); };
+  if (open === "settle") return <Settle title={issue.title} act={act} onClose={close} />;
+  if (open !== null && targets[open]) return <div id={id}><TypeValue {...targets[open]} act={act} onClose={close} /></div>;
+  if (!targets.length && !settle) return null;
+  return (
+    <p className="know" id={id}>
+      {targets.map((t, i) => <button key={t.location} className="link" onClick={() => setOpen(i)}>{targets.length > 1 ? `I know it for ${t.location}` : "I know the answer"}</button>)}
+      {settle && <button className="link" onClick={() => setOpen("settle")}>This is settled</button>}
+    </p>
+  );
+}
+
+function Settle({ title, act, onClose }: { title: string; act: Act; onClose: () => void }) {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+  return (
+    <form
+      className="type"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        setBusy(true);
+        const said = await act("act", { type: "settle", title, reason: String(new FormData(e.currentTarget).get("reason") ?? "") });
+        setBusy(false);
+        setError(said);
+        if (!said) onClose();
+      }}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      <label htmlFor={id}>How do you know?</label>
+      <input id={id} name="reason" autoFocus autoComplete="off" aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
+      <button className="btn main" aria-disabled={busy}>Save</button>
+      <button type="button" className="btn" onClick={onClose}>Cancel</button>
+      {error && <p className="error" role="alert" id={`${id}-error`}>{error}</p>}
+    </form>
+  );
 }
 
 export function TypeValue({ field, location, value, act, onClose }: { field: Field; location: string | null; value?: string; act: Act; onClose: () => void }) {

@@ -1,0 +1,153 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CaseView } from "@/lib/case";
+import { stepNames, type StepName } from "@/lib/types";
+import { Documents, type Mark } from "./documents";
+import { Facts, factCount } from "./facts";
+import { Matters } from "./matters";
+import { NextStep, stepTitle } from "./next-step";
+import { send } from "./send";
+
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+type Tab = "matters" | "docs" | "facts";
+
+/** One submission: the list of files, what matters about this one, and the next step. */
+export function CaseScreen({ first, name, queue, next }: { first: CaseView; name: string; queue: React.ReactNode; next: { id: string; name: string } | null }) {
+  const router = useRouter();
+  const [view, setView] = useState(first);
+  const [step, setStep] = useState<StepName | null>(null);
+  const [runError, setRunError] = useState("");
+  const { submission: sub, state } = view;
+  const docs = [...sub.docs, ...state.replies];
+  const id = sub.id;
+
+  const run = useCallback(
+    async (steps: StepName[], again = false) => {
+      setRunError("");
+      for (const s of steps) {
+        setStep(s);
+        const r = await send<CaseView>(`/api/cases/${id}/run`, { step: s, again });
+        if (r.error !== undefined) {
+          setRunError(r.error);
+          break;
+        }
+        setView(r.data);
+      }
+      setStep(null);
+      router.refresh();
+    },
+    [id, router],
+  );
+
+  // The agents start by themselves on a file that isn't prepared.
+  const started = useRef("");
+  const missing = stepNames.filter((s) => !state[s]);
+  const round = `${state.replies.length}`;
+  const due = (state.stage === "arrived" || state.stage === "assistant") && missing.length > 0;
+  useEffect(() => {
+    if (!due || started.current === round) return;
+    started.current = round;
+    void run(missing);
+  }, [due, round, run]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const act = async (url: "act" | "reply", body: unknown) => {
+    const r = await send<CaseView>(`/api/cases/${id}/${url}`, body);
+    if (r.error !== undefined) return r.error;
+    setView(r.data);
+    setMark(null);
+    router.refresh();
+    return "";
+  };
+
+  /* ---------- the three views of the file ---------- */
+  const [tab, setTab] = useState<Tab>("matters");
+  const [mark, setMark] = useState<Mark | null>(null);
+  const column = useRef<HTMLElement>(null);
+  const origin = useRef<{ tab: Tab; column: number; page: number; from: HTMLElement | null } | null>(null);
+  const returning = useRef(false);
+
+  /** Opens a document at the quoted words, and remembers where the reader was. */
+  const show = (m: Mark) => {
+    origin.current = { tab, column: column.current?.scrollTop ?? 0, page: window.scrollY, from: document.activeElement as HTMLElement | null };
+    setMark(m);
+    setTab("docs");
+  };
+  const back = () => {
+    returning.current = true;
+    setTab(origin.current?.tab ?? "matters");
+    setMark(null);
+  };
+  const pick = (t: Tab) => {
+    setMark(null);
+    setTab(t);
+  };
+  const way = useRef<HTMLButtonElement>(null);
+  const shown = useRef(tab);
+  useBeforePaint(() => {
+    const moved = shown.current !== tab;
+    shown.current = tab;
+    // A view opens at its top. On a phone only when the page is already scrolled past it.
+    if (moved && !returning.current && !mark && column.current) {
+      column.current.scrollTo(0, 0);
+      const top = column.current.getBoundingClientRect().top + window.scrollY;
+      if (window.scrollY > top) window.scrollTo(0, top);
+    }
+    if (!returning.current || !origin.current) return;
+    returning.current = false;
+    column.current?.scrollTo(0, origin.current.column);
+    window.scrollTo(0, origin.current.page);
+    origin.current.from?.focus({ preventScroll: true });
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (mark) way.current?.focus({ preventScroll: true }); }, [mark]);
+
+  const tabs: [Tab, string, number | null][] = [["matters", "What matters", null], ["docs", "Documents", docs.length], ["facts", "All facts", state.reader ? factCount(view) : null]];
+  const move = (e: React.KeyboardEvent) => {
+    const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!by) return;
+    const to = tabs[(tabs.findIndex(([t]) => t === tab) + by + tabs.length) % tabs.length][0];
+    pick(to);
+    document.getElementById(`view-${to}`)?.focus();
+  };
+
+  /** The question under the pointer or the keyboard. Its paragraph in the message lights up. */
+  const [hot, setHot] = useState<number | null>(null);
+
+  return (
+    <div className="desk">
+      <aside className="col queue" aria-label="Your files">{queue}</aside>
+      <section className="col file" ref={column} aria-label="The file">
+        <header className="file-head">
+          <p className="back"><Link href="/">All files</Link></p>
+          <p className="title"><strong>{name}</strong> <span>from {sub.broker.name} at {sub.broker.firm}</span></p>
+          <Link className="record" href={`/case/${id}/record`}>Record</Link>
+          {mark && <button className="link way" ref={way} onClick={back}>Back to where you were</button>}
+          <div className="tabs" role="tablist" aria-label="Views of this file" onKeyDown={move}>
+            {tabs.map(([t, label, n]) => (
+              <button key={t} id={`view-${t}`} role="tab" aria-selected={t === tab} aria-controls={`panel-${t}`} tabIndex={t === tab ? 0 : -1} onClick={() => pick(t)}>{label}{n !== null && <span> {n}</span>}</button>
+            ))}
+          </div>
+        </header>
+        <div id="panel-matters" role="tabpanel" aria-labelledby="view-matters" hidden={tab !== "matters"}><Matters {...{ view, step, runError, show, act, setHot }} run={(steps) => run(steps, true)} /></div>
+        <div id="panel-docs" role="tabpanel" aria-labelledby="view-docs" hidden={tab !== "docs"}><Documents docs={docs} mark={mark} /></div>
+        <div id="panel-facts" role="tabpanel" aria-labelledby="view-facts" hidden={tab !== "facts"}>{state.reader ? <Facts {...{ view, show, act }} /> : <p className="soft">The facts show here once the documents are read.</p>}</div>
+      </section>
+      <section className="col act" id="next" aria-label="Next step"><NextStep view={view} busy={step !== null} act={act} next={next} hot={hot} /></section>
+      <Jump label={stepTitle(view, step !== null)} />
+    </div>
+  );
+}
+
+/** On a phone the next step sits below the file, so this stays in reach until it's on screen. */
+function Jump({ label }: { label: string }) {
+  const [away, setAway] = useState(true);
+  useEffect(() => {
+    const el = document.getElementById("next");
+    if (!el) return;
+    const watch = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { rootMargin: "0px 0px -20% 0px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return away ? <div className="jump"><a className="btn main" href="#next">{label}</a></div> : null;
+}

@@ -1,0 +1,142 @@
+import { z } from "zod";
+import type { Role } from "../config/client";
+import type { Outcome } from "../config/guide";
+export type { Outcome };
+
+/* ---------- documents ---------- */
+
+export const docKinds = ["note", "application", "schedule", "claims", "reply", "other"] as const;
+export type DocKind = (typeof docKinds)[number];
+export const docLabel: Record<DocKind, string> = {
+  note: "Covering note",
+  application: "Application form",
+  schedule: "Locations and values",
+  claims: "Claims history",
+  reply: "Broker's reply",
+  other: "Other document",
+};
+/** One document as text. A spreadsheet row is one line, with cells split by " | ". */
+export type Doc = { id: string; kind: DocKind; fileName: string; text: string; sha256: string; url?: string };
+
+export type Submission = {
+  id: string;
+  received: string;
+  broker: { name: string; firm: string };
+  subject: string;
+  docs: Doc[];
+  sample: boolean;
+  /** A made-up answer the demo can play when the broker is asked. */
+  sampleReply?: Doc;
+};
+
+/* ---------- facts ---------- */
+
+export const fields = {
+  insured_name: { label: "Insured", per: "submission", required: true },
+  operations: { label: "What they do", per: "submission", required: true },
+  start_date: { label: "Cover starts", per: "submission", required: true },
+  building_value: { label: "Building value", per: "submission", required: false },
+  total_value: { label: "Total insured value", per: "submission", required: true },
+  revenue: { label: "Yearly revenue", per: "submission", required: true },
+  liability_limit: { label: "Liability limit, per claim", per: "submission", required: true },
+  claims_count: { label: "Claims in five years", per: "submission", required: true },
+  claims_total: { label: "Claims paid", per: "submission", required: false },
+  claims_issued: { label: "Claims history issued", per: "submission", required: true },
+  address: { label: "Address", per: "location", required: true },
+  year_built: { label: "Year built", per: "location", required: true },
+  area_sqft: { label: "Floor area", per: "location", required: true },
+  construction: { label: "Construction", per: "location", required: true },
+  sprinklers: { label: "Sprinklers", per: "location", required: true },
+  location_value: { label: "Insured value", per: "location", required: true },
+} as const;
+export type Field = keyof typeof fields;
+export const fieldNames = Object.keys(fields) as [Field, ...Field[]];
+export const submissionFields = fieldNames.filter((f) => fields[f].per === "submission");
+export const locationFields = fieldNames.filter((f) => fields[f].per === "location");
+
+export const Fact = z.object({
+  field: z.enum(fieldNames),
+  location: z.string().nullable().describe("The town, for a fact about one location. Null for a fact about the whole submission."),
+  value: z.string().describe("The value as a person would read it, such as '34,000 sq ft' or 'No'."),
+  normalized: z.string().describe("Digits only for years, areas, money and counts. 'yes', 'no' or 'unclear' for sprinklers. ISO date for dates. Otherwise the value in lower case."),
+  doc: z.string().describe("The id of the document it came from."),
+  quote: z.string().describe("The exact words in that document, copied character for character from one line. For a spreadsheet, the whole row."),
+});
+export type Fact = z.infer<typeof Fact>;
+/** found: the code located the quote in the document, with the value in it. by: set when a person corrected the value. round: how many replies had come by then. */
+export type CheckedFact = Fact & { found: boolean; by?: string; round?: number; /** Set when plain code read it from a spreadsheet. */ code?: true };
+
+export const ReaderOutput = z.object({ facts: z.array(Fact) });
+export type ReaderOutput = z.infer<typeof ReaderOutput>;
+
+export const Issue = z.object({
+  kind: z.enum(["missing", "conflict", "duplicate", "unclear"]),
+  fields: z.array(z.enum(fieldNames)),
+  location: z.string().nullable(),
+  title: z.string().describe("Under nine words."),
+  detail: z.string().describe("One or two plain sentences: what was found, and why it matters to the decision."),
+});
+export type Issue = z.infer<typeof Issue>;
+
+export const CheckerOutput = z.object({
+  issues: z.array(Issue),
+  email: z.object({ subject: z.string(), body: z.string() }).nullable().describe("The mail to the broker. Null when there is nothing to ask."),
+});
+export type CheckerOutput = z.infer<typeof CheckerOutput>;
+
+export const TriageOutput = z.object({
+  recommendation: z.enum(["quote", "refer", "ask", "decline"]),
+  summary: z.string().describe("One sentence with the reason. Don't name the recommendation in it."),
+  reasons: z.array(z.object({ guideline: z.string().describe("The guideline's id, such as K1."), text: z.string().describe("One sentence that ties the guideline to a fact of this submission.") })),
+  next: z.string().describe("One sentence: what would change this recommendation, or what happens after it."),
+});
+export type TriageOutput = z.infer<typeof TriageOutput>;
+
+/* ---------- work ---------- */
+
+export type StepName = "reader" | "checker" | "triage";
+export const stepNames: StepName[] = ["reader", "checker", "triage"];
+export type ToolCall = { name: string; input: unknown; result: string };
+export type RunInfo = { mode: "live" | "recorded"; model: string; ms: number; inputTokens: number; outputTokens: number; toolCalls: ToolCall[]; at: string; version: string };
+
+/** broker: the same reason in words for the broker, when it leads to a decline. on: the facts that an open question is about. */
+export type RuleHit = { id: string; outcome: Exclude<Outcome, "quote">; text: string; broker?: string; on?: { field: Field; location: string | null }[] };
+/** total: the value that the limits are checked against. The larger of the stated total and the sum of the locations. */
+export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number };
+
+export type Stage = "arrived" | "assistant" | "broker" | "underwriter" | "senior" | "chief" | "closed";
+/** Who holds the file at each stage. */
+export const holder: Record<Stage, Role | null> = { arrived: "assistant", assistant: "assistant", broker: "assistant", underwriter: "underwriter", senior: "senior", chief: "chief", closed: null };
+/** The offer as the underwriter saved it. */
+export type Quote = { premium: number; deductible: number | null; conditions: string[] };
+export type FinalDecision = { decision: "quote" | "decline"; reason: string; by: string; at: string; quote?: Quote; message?: string; /** The reason is the rule's own text, which the person confirmed without changing it. */ filledIn?: boolean };
+/** What the policy system says about this file. */
+export type PolicyEntry = { submissionNumber: string; status: "Draft" | "Quoted" | "Declined"; quoteNumber?: string; errors: string[] };
+
+export type CaseState = {
+  id: string;
+  stage: Stage;
+  replies: Doc[];
+  corrections: CheckedFact[];
+  reader?: { facts: CheckedFact[]; run: RunInfo };
+  checker?: CheckerOutput & { run: RunInfo };
+  triage?: TriageOutput & { run: RunInfo };
+  /** Set when a person changed a fact after the last run. */
+  stale?: boolean;
+  policy?: PolicyEntry;
+  /** Set when a red flag sent the file straight to a decision. */
+  flagged?: boolean;
+  /** Two brokers sent this business, and the insured has named this one. No document settles that, so a person says it. */
+  brokerNamed?: { by: string; at: string; /** The other brokers' submissions this settles. One that arrives later asks again. */ over: string[] };
+  /** The broker asked for a second look at a decline. */
+  dispute?: { text: string; at: string; earlier: FinalDecision };
+  firstResponseAt?: string;
+  /** The mail to the broker, as a person approved it. */
+  asked?: { subject: string; body: string; by: string; at: string };
+  /** Why the file moved to the person who holds it now. */
+  handover?: { reason: string; by: string; at: string; back: boolean };
+  final?: FinalDecision;
+};
+
+/** One line of the record. Each carries the hash of the line before it. */
+export type RecordEvent = { seq: number; at: string; who: string; role: string; what: string; detail?: unknown; previousHash: string; hash: string };

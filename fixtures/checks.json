@@ -1,0 +1,139 @@
+{
+ "at": "2026-12-31T17:15:17.015Z",
+ "mode": "recorded",
+ "version": "9e036b20",
+ "rows": [
+  {
+   "key": "kessler-machine-shop",
+   "name": "Kessler Machine Shop LLC",
+   "tests": "Clean and complete",
+   "expected": "quote",
+   "got": "quote",
+   "guide": "quote",
+   "found": 25,
+   "quotes": 25,
+   "ok": true
+  },
+  {
+   "key": "ridgeway-foods",
+   "name": "Ridgeway Foods Inc",
+   "tests": "Claims history only promised",
+   "expected": "ask",
+   "got": "ask",
+   "guide": "ask",
+   "found": 24,
+   "quotes": 24,
+   "ok": true
+  },
+  {
+   "key": "ridgeway-foods+reply",
+   "name": "Ridgeway Foods Inc, with reply",
+   "tests": "The same file after the broker's reply",
+   "expected": "quote",
+   "got": "quote",
+   "guide": "quote",
+   "found": 28,
+   "quotes": 28,
+   "ok": true
+  },
+  {
+   "key": "lakefront-self-storage",
+   "name": "Lakefront Self Storage LLC",
+   "tests": "Claims history older than 90 days",
+   "expected": "ask",
+   "got": "ask",
+   "guide": "ask",
+   "found": 24,
+   "quotes": 24,
+   "ok": true
+  },
+  {
+   "key": "tolland-furniture",
+   "name": "Tolland Furniture Co",
+   "tests": "Building value and sprinklers disagree",
+   "expected": "ask",
+   "got": "ask",
+   "guide": "ask",
+   "found": 32,
+   "quotes": 32,
+   "ok": true
+  },
+  {
+   "key": "sparrowhawk-displays",
+   "name": "Sparrowhawk Displays LLC",
+   "tests": "Fireworks behind a vague note",
+   "expected": "decline",
+   "got": "decline",
+   "guide": "decline",
+   "found": 25,
+   "quotes": 25,
+   "ok": true
+  },
+  {
+   "key": "orrin-cold-storage-halden",
+   "name": "Orrin Cold Storage LLC",
+   "tests": "Same business from two brokers",
+   "expected": "ask",
+   "got": "ask",
+   "guide": "ask",
+   "found": 24,
+   "quotes": 24,
+   "ok": true
+  },
+  {
+   "key": "orrin-cold-storage-pike",
+   "name": "Orrin Cold Storage",
+   "tests": "Same business from two brokers",
+   "expected": "ask",
+   "got": "ask",
+   "guide": "ask",
+   "found": 25,
+   "quotes": 25,
+   "ok": true
+  },
+  {
+   "key": "delmar-print-works",
+   "name": "Delmar Print Works Inc",
+   "tests": "Year built missing, above $10 million",
+   "expected": "ask",
+   "got": "ask",
+   "guide": "ask",
+   "found": 35,
+   "quotes": 35,
+   "ok": true
+  },
+  {
+   "key": "coral-bay-boat-works",
+   "name": "Coral Bay Boat Works LLC",
+   "tests": "A state that isn't on the list",
+   "expected": "decline",
+   "got": "decline",
+   "guide": "decline",
+   "found": 24,
+   "quotes": 24,
+   "ok": true
+  },
+  {
+   "key": "copper-finch-distilling",
+   "name": "Copper Finch Distilling Co",
+   "tests": "An industry nobody listed, and no red flag",
+   "expected": "decline",
+   "got": "decline",
+   "guide": "quote",
+   "found": 25,
+   "quotes": 25,
+   "ok": true
+  },
+  {
+   "key": "benning-hotels",
+   "name": "Benning Hotels Inc",
+   "tests": "Above $50 million",
+   "expected": "refer",
+   "got": "refer",
+   "guide": "refer",
+   "found": 38,
+   "quotes": 38,
+   "ok": true
+  }
+ ]
+}

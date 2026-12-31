@@ -1,0 +1,46 @@
+/* Every design decision that repeats lives here. Change a value and the whole product follows. */
+:root {
+  --bg: #f2f4f2;
+  --card: #ffffff;
+  --ink: #17201d;
+  --soft: #56625d;
+  --line: #dde2de;
+  --line-strong: #c6cec9;
+  --field-line: #86918c; /* edges of fields, 3:1 on white */
+  --hover: #e9edea;
+  --accent: #0e5a49; /* the main button, links and focus */
+  --accent-deep: #0a4639;
+  --on-accent: #ffffff;
+  --mark: #ffe07a; /* the highlighter: the words that prove a value */
+  --mark-soft: #fff3c4;
+  --alarm: #a3262a;
+
+  --sans: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+  --t-small: 0.8125rem;
+  --t-body: 0.9375rem;
+  --t-lead: 1rem;
+  --t-section: 1.0625rem;
+  --t-step: 1.1875rem;
+  --t-title: 1.6875rem;
+
+  --r-field: 9px;
+  --r-button: 10px;
+  --r-card: 12px;
+  --edge: 0 0 0 1px rgba(23, 32, 29, 0.07), 0 1px 2px rgba(23, 32, 29, 0.05);
+  --top: 3.25rem;
+
+  /* Motion: quick, and only where something changed. In development, DialKit's Motion panel changes these live. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press: 140ms;
+  --press-scale: 0.98;
+  --quick: 160ms;
+  --enter: 220ms;
+  --rise: 6px;
+}
+/* 16px keeps a phone from zooming into a field. */
+@media (max-width: 56rem) {
+  :root {
+    --t-body: 1rem;
+    --t-title: 1.4375rem;
+  }
+}

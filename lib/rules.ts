@@ -1,0 +1,78 @@
+import type { Outcome, Settings } from "../config/guide";
+import { stateNames } from "../config/guide";
+import { disagree, find, isoDate, locationsOf, num } from "./facts";
+import { fieldNames, fields, locationFields, type CheckedFact, type Doc, type Field, type RuleCheck, type RuleHit, type Submission } from "./types";
+
+/**
+ * The appetite guide again, in plain code. No model is involved. It decides
+ * nothing: it gives the strictest outcome that the guide requires, so the
+ * screen can warn when an agent recommends something softer.
+ */
+const rank: Record<Outcome, number> = { quote: 0, refer: 1, ask: 2, decline: 3 };
+export const isSofter = (a: Outcome, b: Outcome) => rank[a] < rank[b];
+
+/** Facts that no guideline uses, so a disagreement on them doesn't stop the file. */
+const unused = new Set<Field>(["start_date"]);
+
+/** True when the guide sends the file up, or it would be an exception to the appetite. Dana: any exception is referred, whatever its size. */
+export const mustRefer = (r: RuleCheck | null) => Boolean(r?.hits.some((h) => h.outcome === "refer" || h.outcome === "decline"));
+
+/** What the broker still has to answer. Nobody can quote while any of it is open. */
+export const openRules = (r: RuleCheck | null) => r?.hits.filter((h) => h.outcome === "ask") ?? [];
+
+/** True when a rule that the client set, and not an agent, says no. */
+export const redFlagged = (r: RuleCheck | null) => Boolean(r?.hits.some((h) => h.outcome === "decline"));
+
+export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings): RuleCheck {
+  const hits: RuleHit[] = [];
+  const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }) });
+  const history: RuleHit["on"] = [{ field: "claims_issued", location: null }, { field: "claims_count", location: null }];
+  const values = (f: Field, loc: string | null = null) => find(facts, f, loc).map((x) => x.normalized);
+  const max = (f: Field, loc: string | null = null) => values(f, loc).map(num).reduce<number | null>((m, n) => (n === null ? m : Math.max(m ?? 0, n)), null);
+  const locations = locationsOf(facts);
+
+  // The code can judge states, building types and red-flag words. Whether an industry fits is left to the agent and the people.
+  const text = [...docs.map((d) => d.text), ...values("operations")].join("\n").toLowerCase();
+  const word = limits.redFlags.flatMap((w) => text.match(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*`))?.[0] ?? [])[0];
+  if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`);
+  for (const l of locations) {
+    const state = values("address", l).map((a) => a.toUpperCase().match(/,\s*([A-Z]{2})\b(?!.*,\s*[A-Z]{2}\b)/)?.[1]).find((c) => c && !limits.states.includes(c));
+    if (state) hit("D1", "decline", `${l} is in ${stateNames[state] ?? state}, which is not on the list of states.`, `${l} is in ${stateNames[state] ?? state}, where we don't insure buildings`);
+    const type = values("construction", l).find((v) => limits.buildingFlags.some((w) => v.toLowerCase().includes(w)));
+    if (type) hit("D1", "decline", `${l} is ${type}, which is not a building type we insure.`, `the building in ${l} is ${type}, a type we don't insure`);
+  }
+
+  const total = Math.max(max("total_value") ?? 0, locations.reduce((n, l) => n + (max("location_value", l) ?? 0), 0));
+  if (total > limits.underwriterAuthority) hit("R1", "refer", "The total insured value is above an underwriter's authority.");
+  if (total > limits.seniorAuthority) hit("R6", "refer", "The total insured value is above a senior underwriter's authority.");
+
+  const claims = max("claims_count");
+  const paid = max("claims_total") ?? 0;
+  const issued = values("claims_issued").map(isoDate).filter((d) => d !== null).sort().at(-1);
+  if (claims === null || !issued) hit("K1", "ask", "There is no claims history with a date on it.", undefined, history);
+  else if (Date.parse(received) - Date.parse(issued) > limits.claimsHistoryDays * 86_400_000) hit("K1", "ask", `The claims history is more than ${limits.claimsHistoryDays} days old.`, undefined, history.slice(0, 1));
+  if ((claims ?? 0) >= limits.referClaims || paid > limits.referClaimsTotal) hit("R4", "refer", "The claims need a senior underwriter.");
+
+  if ((max("revenue") ?? 0) > limits.maxRevenue || (max("liability_limit") ?? 0) > limits.maxLiabilityLimit) hit("R5", "refer", "The liability side needs a senior underwriter.");
+
+  const gaps: NonNullable<RuleHit["on"]> = [];
+  const clashes: NonNullable<RuleHit["on"]> = [];
+  const name = (x: (typeof gaps)[number]) => (x.field === "total_value" && !locations.length ? "locations and values" : fields[x.field].label.toLowerCase()) + (x.location ? ` for ${x.location}` : "");
+  for (const l of locations) {
+    const year = values("year_built", l).map(num).filter((n) => n !== null);
+    if (year.some((y) => y < limits.oldestYearBuilt)) hit("R2", "refer", `${l} was built before ${limits.oldestYearBuilt}.`);
+    if ((max("area_sqft", l) ?? 0) > limits.areaNeedingSprinklers && values("sprinklers", l).some((v) => v.trim().toLowerCase() === "no")) hit("R3", "refer", `${l} is large and has no sprinklers on at least one document.`);
+    for (const f of locationFields) {
+      const readings = find(facts, f, l);
+      if (!readings.length && fields[f].required && f !== "address" && f !== "location_value") gaps.push({ field: f, location: l });
+      if (disagree(f, readings)) clashes.push({ field: f, location: l });
+    }
+  }
+  for (const f of fieldNames) if (fields[f].per === "submission" && !unused.has(f) && disagree(f, find(facts, f))) clashes.push({ field: f, location: null });
+  if (!locations.length || max("total_value") === null) gaps.push({ field: "total_value", location: null });
+  if (gaps.length) hit("K2", "ask", `Still missing: ${gaps.map(name).join(" and ")}.`, undefined, gaps);
+  if (clashes.length) hit("K3", "ask", `The documents disagree on ${clashes.map((c) => `the ${name(c)}`).join(" and ")}.`, undefined, clashes);
+  if (duplicates.length) hit("K4", "ask", "Another broker has sent the same business.");
+
+  return { floor: hits.reduce<Outcome>((m, h) => (isSofter(m, h.outcome) ? h.outcome : m), "quote"), hits, total };
+}

@@ -1,0 +1,12 @@
+/**
+ * Every version of the agents that was tested, newest first. A test fails when
+ * the model, the instructions or the guide change without a new line here.
+ * approvedBy stays null until the client approves it. ASSUMPTION: the compliance
+ * lead and the Head of Underwriting Operations approve each change together.
+ */
+export type Release = { version: string; date: string; what: string; approvedBy: string | null };
+export const releases: Release[] = [
+  { version: "9e036b20", date: "2026-12-31", what: "A broker's reply counts as newer than the first documents. Two buildings in one town are told apart by their street.", approvedBy: null },
+  { version: "dc9f6126", date: "2026-12-31", what: "The rules moved to a page the Chief Underwriting Officer can edit. Spreadsheets are read by plain code.", approvedBy: null },
+  { version: "1fd7103c", date: "2026-12-31", what: "First version with Dana Whitfield's limits, the 90-day claims rule and the building value check.", approvedBy: null },
+];

@@ -1,0 +1,475 @@
+[
+ {
+  "id": "kessler-machine-shop",
+  "hoursAgo": 2,
+  "broker": {
+   "name": "Lena Fitch",
+   "firm": "Orchard Risk"
+  },
+  "subject": "Kessler Machine Shop, please quote",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hello,\n\nPlease quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996.\n\nOne small claim in 2024, long closed. The application, the schedule and the claims history are attached.\n\nBest regards,\nLena Fitch\nOrchard Risk",
+    "sha256": "460a85e8ab92cf875719f8cba8d8a468635048f794fe3440ebb7d406a834fc1e"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Kessler Machine Shop LLC\nBusiness | Precision machining of steel parts\nCover requested | Property and general liability\nCover starts | 02/15/2027\nNumber of locations | 1\nBuildings, total value | $3,200,000\nTotal insured value | $6,300,000\nYearly revenue | $9,800,000\nEmployees | 52\nLiability limit, per claim | $1,000,000\nClaims in the last five years | 1\nBroker | Lena Fitch, Orchard Risk\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "69760edb2f758b4a2b64cb0e25fab25077801cdcf2061c903dab8b40d7ffc3ff",
+    "url": "/samples/kessler-machine-shop/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nDayton | 640 Harvest Avenue, Dayton, OH | 1996 | 38,000 | Steel frame | Yes | 3,200,000 | 2,400,000 | 700,000 | 6,300,000\nTotal |  |  |  |  |  | 3,200,000 | 2,400,000 | 700,000 | 6,300,000",
+    "sha256": "45a4e2fd554fb141708b2435316bbe6e83786faeec230aaaa86542a676d7cdb4",
+    "url": "/samples/kessler-machine-shop/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Bramwell Mutual\nPolicyholder | Kessler Machine Shop LLC\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 1\nTotal paid | $12,600\nDate | Cause | Paid\n05/11/2024 | Wind damage to roof | $12,600\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "03b7feb17df5856cfe62a1847512dd3b045b64c9ae4ea673914473fa731f6bab",
+    "url": "/samples/kessler-machine-shop/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "ridgeway-foods",
+  "hoursAgo": 5,
+  "broker": {
+   "name": "Paul Denner",
+   "firm": "Carrow Partners"
+  },
+  "subject": "New submission: Ridgeway Foods",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi team,\n\nNew one for you. Ridgeway Foods Inc packs dry goods, mainly oats, rice and flour, at two sites in Ohio. Good management, clean sites. I walked both in November.\n\nApplication and schedule attached. The claims history will follow, as their current insurer is being slow. The owner tells me there's nothing much to worry about.\n\nThey need cover in place for 1 February 2027, so a quick answer would really help.\n\nPaul Denner\nCarrow Partners",
+    "sha256": "b461879e4c863097bfb12f3a9b685288f4fa114a02cc302cbb4d3f0cf968abd4"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Ridgeway Foods Inc\nBusiness | Packing of dry foods\nCover requested | Property and general liability\nCover starts | 02/01/2027\nNumber of locations | 2\nBuildings, total value | $5,300,000\nTotal insured value | $9,100,000\nYearly revenue | $22,000,000\nEmployees | 118\nLiability limit, per claim | $1,000,000\nClaims in the last five years | To follow\nBroker | Paul Denner, Carrow Partners\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "93828f51c2c7b9592aa8ba09993f3023ff5218b06faed28929200d821be7118f",
+    "url": "/samples/ridgeway-foods/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nToledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000\nLima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000\nTotal |  |  |  |  |  | 5,300,000 | 2,800,000 | 1,000,000 | 9,100,000",
+    "sha256": "cd59b1cba19427cd42034930d8e454d89dc47980dc11145a01c1c40575f100cd",
+    "url": "/samples/ridgeway-foods/locations-and-values.xlsx"
+   }
+  ],
+  "sample": true,
+  "sampleReply": {
+   "id": "reply-1",
+   "kind": "reply",
+   "fileName": "reply-claims-history.pdf",
+   "text": "Hi, the claims history from Bramwell Mutual is attached. Two claims in five years, both closed. Paul\n\nClaims history\nIssued by | Bramwell Mutual\nPolicyholder | Ridgeway Foods Inc\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 2\nTotal paid | $31,400\nDate | Cause | Paid\n03/02/2023 | Burst pipe, Toledo | $22,900\n09/19/2025 | Forklift damage to a door, Lima | $8,500\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+   "sha256": "90517e5e9a054ee2c922e4050488d5943d7702dfa93ad1aaa0780a849383173a",
+   "url": "/samples/ridgeway-foods/reply-claims-history.pdf"
+  }
+ },
+ {
+  "id": "tolland-furniture",
+  "hoursAgo": 8,
+  "broker": {
+   "name": "Grace Odum",
+   "firm": "Pike and Lowe"
+  },
+  "subject": "New business: Tolland Furniture",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi,\n\nTolland Furniture Co are unhappy with their renewal and have asked us to go to market. They build dining tables at a plant in Mansfield and keep finished stock in a warehouse in Ashland.\n\nBoth buildings are fully sprinklered and well kept. One water claim in 2023, paid at $18,400, and the pipe has been replaced.\n\nTheir current cover ends on 1 March 2027.\n\nBest,\nGrace Odum\nPike and Lowe",
+    "sha256": "d4cb13c760d788c74ee17bd368d50bd03cc147e84e80bdc49ff697e09ed41d92"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Tolland Furniture Co\nBusiness | Furniture manufacturing and storage\nCover requested | Property and general liability\nCover starts | 03/01/2027\nNumber of locations | 2\nBuildings, total value | $5,400,000\nTotal insured value | $8,000,000\nYearly revenue | $14,500,000\nEmployees | 83\nLiability limit, per claim | $1,000,000\nClaims in the last five years | 1\nBroker | Grace Odum, Pike and Lowe\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "4aceda1d69d4c6a8ea31c430121413d099ebdced90ddde4f7c8ba42cc1bdeee1",
+    "url": "/samples/tolland-furniture/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nMansfield | 27 Mill Street, Mansfield, OH | 1988 | 47,000 | Steel frame | Yes | 2,600,000 | 1,700,000 | 500,000 | 4,800,000\nAshland | 310 Siding Lane, Ashland, OH | 1979 | 36,000 | Steel frame | No | 1,900,000 | 1,100,000 | 200,000 | 3,200,000\nTotal |  |  |  |  |  | 4,500,000 | 2,800,000 | 700,000 | 8,000,000",
+    "sha256": "bdd365fdd220de58b8b40288a0d78654d2cdb64527de773aeffa140c7d119803",
+    "url": "/samples/tolland-furniture/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Northfold Insurance\nPolicyholder | Tolland Furniture Co\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 1\nTotal paid | $18,400\nDate | Cause | Paid\n08/14/2023 | Water damage, Mansfield | $18,400\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "7f5cb14fbcb0173bcf70b0887d595b0710393f3fcde4c8f9ed3583edbf43d0ef",
+    "url": "/samples/tolland-furniture/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "sparrowhawk-displays",
+  "hoursAgo": 22,
+  "broker": {
+   "name": "Dev Marlin",
+   "firm": "Westmere Insurance"
+  },
+  "subject": "Sparrowhawk Displays, small one but easy",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi there,\n\nEasy one for you. Sparrowhawk Displays LLC supplies equipment and consumables for outdoor events and wants property and liability cover for its storage unit from 1 February 2027.\n\nModern building, sprinklers throughout, no claims in five years. The values are modest. Everything is attached.\n\nCheers,\nDev Marlin\nWestmere Insurance",
+    "sha256": "bc77575c147fed6b3393ed8291ecd96447656cc91e5e2bc935de997cb2f941dc"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Sparrowhawk Displays LLC\nBusiness | Event supplies. Storage and packing of display fireworks, April to September\nCover requested | Property and general liability\nCover starts | 02/01/2027\nNumber of locations | 1\nBuildings, total value | $1,100,000\nTotal insured value | $1,770,000\nYearly revenue | $2,100,000\nEmployees | 9\nLiability limit, per claim | $1,000,000\nClaims in the last five years | None\nBroker | Dev Marlin, Westmere Insurance\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "7b161f099fd4034291fde8f9ded0b0ac01751cf6066b639f97f0ef62025d5b44",
+    "url": "/samples/sparrowhawk-displays/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nNewark | 901 Quarry Spur, Newark, OH | 2012 | 7500 | Reinforced concrete | Yes | 1,100,000 | 520,000 | 150,000 | 1,770,000\nTotal |  |  |  |  |  | 1,100,000 | 520,000 | 150,000 | 1,770,000",
+    "sha256": "cea09e56b4f2d2a1b616749b0ad0089dd582d3c8612ea271e6a00c6ce17e773a",
+    "url": "/samples/sparrowhawk-displays/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Northfold Insurance\nPolicyholder | Sparrowhawk Displays LLC\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 0\nTotal paid | $0\nNo claims reported in this period.\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "a2b1b60bfb8cd8ca12297360730c0fd20e1140441ebca78318b0615972698805",
+    "url": "/samples/sparrowhawk-displays/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "orrin-cold-storage-halden",
+  "hoursAgo": 27,
+  "broker": {
+   "name": "Marta Quill",
+   "firm": "Halden Brokerage"
+  },
+  "subject": "New submission: Orrin Cold Storage",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi team,\n\nPlease find a new submission for Orrin Cold Storage LLC, a refrigerated warehouse on the Cleveland docks that serves grocers and restaurants.\n\nNo claims in the last five years. Cover to start on 15 February 2027 please.\n\nThanks,\nMarta Quill\nHalden Brokerage",
+    "sha256": "510a2532fc2210abc460f213ff4ab88076484088f5eff5047cf1ed3eaeb437eb"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Orrin Cold Storage LLC\nBusiness | Refrigerated storage of food\nCover requested | Property and general liability\nCover starts | 02/15/2027\nNumber of locations | 1\nBuildings, total value | $4,600,000\nTotal insured value | $7,600,000\nYearly revenue | $6,400,000\nEmployees | 31\nLiability limit, per claim | $1,000,000\nClaims in the last five years | None\nBroker | Marta Quill, Halden Brokerage\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "8103ccf8bd8d97b7467381fb78f0849853d65046bfb05862ea0479041a5677dc",
+    "url": "/samples/orrin-cold-storage-halden/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nCleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000\nTotal |  |  |  |  |  | 4,600,000 | 2,100,000 | 900,000 | 7,600,000",
+    "sha256": "3637f827830d3e6de584e4fe62c25b0bed12d9518d85d7119e5f6ffb7c94c7d8",
+    "url": "/samples/orrin-cold-storage-halden/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Bramwell Mutual\nPolicyholder | Orrin Cold Storage LLC\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 0\nTotal paid | $0\nNo claims reported in this period.\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "f3e0860247607ffdf864a8fd930dbbe7cd7be699334c4959775e44ad07561b75",
+    "url": "/samples/orrin-cold-storage-halden/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "orrin-cold-storage-pike",
+  "hoursAgo": 3,
+  "broker": {
+   "name": "Grace Odum",
+   "firm": "Pike and Lowe"
+  },
+  "subject": "Orrin Cold Storage, we look after this account now",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi,\n\nWe're now looking after Orrin Cold Storage and would like your best terms from 15 February 2027. It's one refrigerated warehouse on Dock Street in Cleveland, sprinklers throughout.\n\nClean record, no claims in five years.\n\nBest,\nGrace Odum\nPike and Lowe",
+    "sha256": "a27e665e556f00ede6f02434c58c41dd7101cff55d22d12dc6ae558f128f7133"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Orrin Cold Storage\nBusiness | Cold storage warehouse\nCover requested | Property and general liability\nCover starts | 02/15/2027\nNumber of locations | 1\nBuildings, total value | $4,600,000\nTotal insured value | $7,100,000\nYearly revenue | $6,400,000\nEmployees | 31\nLiability limit, per claim | $1,000,000\nClaims in the last five years | None\nBroker | Grace Odum, Pike and Lowe\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "7a8f9bf182ec5cfc367a45960dc255fca82be6b52200e97ae1b3b184acd10139",
+    "url": "/samples/orrin-cold-storage-pike/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nCleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000\nTotal |  |  |  |  |  | 4,600,000 | 1,600,000 | 900,000 | 7,100,000",
+    "sha256": "0e263594cf13ce0107f7d4896ac10acbeb13c2c9d16cae542c2b7267dd95868e",
+    "url": "/samples/orrin-cold-storage-pike/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Bramwell Mutual\nPolicyholder | Orrin Cold Storage\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 0\nTotal paid | $0\nNo claims reported in this period.\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "412c8b1e403ecf942265168f609a14e7187bfee72e29cd580dedad744b3a971f",
+    "url": "/samples/orrin-cold-storage-pike/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "delmar-print-works",
+  "hoursAgo": 30,
+  "broker": {
+   "name": "Marta Quill",
+   "firm": "Halden Brokerage"
+  },
+  "subject": "New submission: Delmar Print Works",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi team,\n\nDelmar Print Works Inc prints packaging and catalogues at three sites in Ohio. They'd like one policy for all three, property and general liability, with cover from 1 March 2027.\n\nOne claim in five years, for water damage. The schedule is their own spreadsheet, so shout if anything is unclear.\n\nThanks,\nMarta Quill\nHalden Brokerage",
+    "sha256": "e29c83b5a140d91cff66c6f30eb042ccb0cfb30967f27cfb5a53ac3439198cae"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Delmar Print Works Inc\nBusiness | Commercial printing\nCover requested | Property and general liability\nCover starts | 03/01/2027\nNumber of locations | 3\nBuildings, total value | $10,500,000\nTotal insured value | $18,400,000\nYearly revenue | $31,000,000\nEmployees | 204\nLiability limit, per claim | $2,000,000\nClaims in the last five years | 1\nBroker | Marta Quill, Halden Brokerage\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "0010043f7ee1177804c26aef6b11e59b4ae27bedb58a7be629479ae9f86c785e",
+    "url": "/samples/delmar-print-works/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nDayton | 1180 Keowee Street, Dayton, OH | 1991 | 88,000 | Masonry | Yes | 4,100,000 | 2,300,000 | 800,000 | 7,200,000\nToledo | 45 Lagrange Road, Toledo, OH | 1987 | 71,000 | Steel frame | Yes | 3,500,000 | 1,900,000 | 700,000 | 6,100,000\nAkron | 702 Furnace Street, Akron, OH |  | 60,000 | Masonry | Yes | 2,900,000 | 1,600,000 | 600,000 | 5,100,000\nTotal |  |  |  |  |  | 10,500,000 | 5,800,000 | 2,100,000 | 18,400,000",
+    "sha256": "6c5b6ffc1d8984c148535275ba50a360463a5576a30b4730cf77cd5f801d4d80",
+    "url": "/samples/delmar-print-works/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Northfold Insurance\nPolicyholder | Delmar Print Works Inc\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 1\nTotal paid | $46,200\nDate | Cause | Paid\n11/03/2022 | Water damage, Toledo | $46,200\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "f62d74c1c7e7c093c370640b17d7830ae90fd016ae2243e154e023a7c86b6ae8",
+    "url": "/samples/delmar-print-works/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "lakefront-self-storage",
+  "hoursAgo": 11,
+  "broker": {
+   "name": "Dev Marlin",
+   "firm": "Westmere Insurance"
+  },
+  "subject": "Submission: Lakefront Self Storage",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi there,\n\nLakefront Self Storage LLC rents out storage units on one site in Sandusky. They'd like property and general liability from 1 March 2027.\n\nOne small claim. I've attached the same claims history we used in the summer, so everything should be there.\n\nCheers,\nDev Marlin\nWestmere Insurance",
+    "sha256": "b9fa478e8c37af77d5da4ff38b8f16b7e35663401c71b8993a492a2d867fb37d"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Lakefront Self Storage LLC\nBusiness | Self storage units\nCover requested | Property and general liability\nCover starts | 03/01/2027\nNumber of locations | 1\nBuildings, total value | $4,300,000\nTotal insured value | $5,200,000\nYearly revenue | $1,900,000\nEmployees | 6\nLiability limit, per claim | $1,000,000\nClaims in the last five years | 1\nBroker | Dev Marlin, Westmere Insurance\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "2d5ad59181a44bca53fae62294f4c8fcab0c0573e699ce3422f19735a4bf1c5d",
+    "url": "/samples/lakefront-self-storage/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nSandusky | 415 Harbor Road, Sandusky, OH | 2003 | 58,000 | Steel frame | Yes | 4,300,000 | 300,000 | 600,000 | 5,200,000\nTotal |  |  |  |  |  | 4,300,000 | 300,000 | 600,000 | 5,200,000",
+    "sha256": "3cecd0f9079e1d2e7ed369e67f4f4fc27911df700d9f6a0023fab4decd5c7915",
+    "url": "/samples/lakefront-self-storage/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Bramwell Mutual\nPolicyholder | Lakefront Self Storage LLC\nIssued on | 07/20/2026\nPeriod | 07/20/2021 to 07/20/2026\nNumber of claims | 1\nTotal paid | $6,900\nDate | Cause | Paid\n02/09/2024 | Vehicle hit a gate | $6,900\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "ef66da3d9f73b9280f60526854612a714e10ac9f3a77ab152d7019606fef33fe",
+    "url": "/samples/lakefront-self-storage/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "benning-hotels",
+  "hoursAgo": 20,
+  "broker": {
+   "name": "Paul Denner",
+   "firm": "Carrow Partners"
+  },
+  "subject": "Fwd: Benning Hotels, property and GL",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi team,\n\nBenning Hotels Inc runs three hotels in Ohio, Kentucky and Michigan. They want property and general liability from 1 April 2027.\n\nIt's a big one, I know. All three are sprinklered and the claims are light. Everything is attached.\n\nPaul Denner\nCarrow Partners",
+    "sha256": "01cb08d39dee84f53b4aa34b35477301d4fb2b65649c2d65bd834ef52dfec8b0"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Benning Hotels Inc\nBusiness | Hotels\nCover requested | Property and general liability\nCover starts | 04/01/2027\nNumber of locations | 3\nBuildings, total value | $47,600,000\nTotal insured value | $62,200,000\nYearly revenue | $41,000,000\nEmployees | 390\nLiability limit, per claim | $2,000,000\nClaims in the last five years | 2\nBroker | Paul Denner, Carrow Partners\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "d5942a74f97ab607d08ee0d54eedfb88cf3ecf0f671f3ec4aa302351d8480bf0",
+    "url": "/samples/benning-hotels/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nColumbus | 200 Summit Street, Columbus, OH | 2006 | 142,000 | Reinforced concrete | Yes | 19,500,000 | 2,800,000 | 3,100,000 | 25,400,000\nLouisville | 75 River Walk, Louisville, KY | 1999 | 118,000 | Masonry | Yes | 15,200,000 | 2,100,000 | 2,400,000 | 19,700,000\nLansing | 1010 Capitol Avenue, Lansing, MI | 2011 | 96,000 | Steel frame | Yes | 12,900,000 | 1,900,000 | 2,300,000 | 17,100,000\nTotal |  |  |  |  |  | 47,600,000 | 6,800,000 | 7,800,000 | 62,200,000",
+    "sha256": "bc695ef878fb879448d5e7a2e7ebaa11677c6a45bb9c8b89890011791a12b4b0",
+    "url": "/samples/benning-hotels/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Northfold Insurance\nPolicyholder | Benning Hotels Inc\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 2\nTotal paid | $59,500\nDate | Cause | Paid\n01/17/2023 | Frozen pipe, Lansing | $38,500\n06/02/2025 | Guest slipped, Columbus | $21,000\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "e05b67389741ac053cfaff0eaaf587eefa609496f6c54cf47f667c997f5a1a37",
+    "url": "/samples/benning-hotels/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "coral-bay-boat-works",
+  "hoursAgo": 14,
+  "broker": {
+   "name": "Lena Fitch",
+   "firm": "Orchard Risk"
+  },
+  "subject": "Coral Bay Boat Works, new business",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hello,\n\nCoral Bay Boat Works LLC assembles small aluminum fishing boats in one building in Tampa. They want property and general liability from 1 March 2027.\n\nI know most of your business is further north, but it's a tidy account with no claims, so I thought I'd try. Everything is attached.\n\nBest regards,\nLena Fitch\nOrchard Risk",
+    "sha256": "5d61b09fa86b1f7841797e6aaafd0ed81d8dff9defffdd47740d79e97871943c"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Coral Bay Boat Works LLC\nBusiness | Assembly of small aluminum boats\nCover requested | Property and general liability\nCover starts | 03/01/2027\nNumber of locations | 1\nBuildings, total value | $3,600,000\nTotal insured value | $5,600,000\nYearly revenue | $7,300,000\nEmployees | 44\nLiability limit, per claim | $1,000,000\nClaims in the last five years | None\nBroker | Lena Fitch, Orchard Risk\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "717d5fefe6435a6a8486a238784346abdf39f4eaa2262681ff43afe7c7200ffd",
+    "url": "/samples/coral-bay-boat-works/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nTampa | 3400 Causeway Boulevard, Tampa, FL | 2008 | 32,000 | Steel frame | Yes | 3,600,000 | 1,500,000 | 500,000 | 5,600,000\nTotal |  |  |  |  |  | 3,600,000 | 1,500,000 | 500,000 | 5,600,000",
+    "sha256": "70c6fb0e31a3aa00865bbc2805d8a95a66d6594563202c35396c1e97fe5b251f",
+    "url": "/samples/coral-bay-boat-works/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Bramwell Mutual\nPolicyholder | Coral Bay Boat Works LLC\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 0\nTotal paid | $0\nNo claims reported in this period.\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "92afc3332ca5f3e075b2285b8fafe3936dfe62b37e2e583245d6e9a0f09b28ff",
+    "url": "/samples/coral-bay-boat-works/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ },
+ {
+  "id": "copper-finch-distilling",
+  "hoursAgo": 17,
+  "broker": {
+   "name": "Grace Odum",
+   "firm": "Pike and Lowe"
+  },
+  "subject": "New submission: Copper Finch Distilling",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hi,\n\nCopper Finch Distilling Co makes small-batch whiskey and gin in Covington. They need property and general liability from 15 March 2027.\n\nThe still house is modern and sprinklered, and there have been no claims in five years. The barrels are kept in the same building. Everything is attached.\n\nBest,\nGrace Odum\nPike and Lowe",
+    "sha256": "4ff857ab9511afe7e2ae8c7433216dfabecd086cd84738845982021859062fc9"
+   },
+   {
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "text": "Commercial insurance application\nInsured | Copper Finch Distilling Co\nBusiness | Distilling and barrel ageing of whiskey and gin\nCover requested | Property and general liability\nCover starts | 03/15/2027\nNumber of locations | 1\nBuildings, total value | $2,700,000\nTotal insured value | $5,200,000\nYearly revenue | $5,200,000\nEmployees | 23\nLiability limit, per claim | $1,000,000\nClaims in the last five years | None\nBroker | Grace Odum, Pike and Lowe\nMade-up document for a demonstration. Not a real business or broker.",
+    "sha256": "157afcc74d55225caeac7f879ca933403f2a33ccfa7f964845a8481f73924037",
+    "url": "/samples/copper-finch-distilling/application.pdf"
+   },
+   {
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nCovington | 58 Cooper Row, Covington, KY | 2014 | 18,500 | Masonry | Yes | 2,700,000 | 1,900,000 | 600,000 | 5,200,000\nTotal |  |  |  |  |  | 2,700,000 | 1,900,000 | 600,000 | 5,200,000",
+    "sha256": "1dfa2667d22c009721a9ccfecb036d4a433767f60a5a0565f6c5fff7a3bcd686",
+    "url": "/samples/copper-finch-distilling/locations-and-values.xlsx"
+   },
+   {
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "text": "Claims history\nIssued by | Northfold Insurance\nPolicyholder | Copper Finch Distilling Co\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 0\nTotal paid | $0\nNo claims reported in this period.\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "sha256": "f445e0df84503e703a3e1e656c447aefe9d241c9de08c8da4fea35e91ddab45f",
+    "url": "/samples/copper-finch-distilling/claims-history.pdf"
+   }
+  ],
+  "sample": true
+ }
+]

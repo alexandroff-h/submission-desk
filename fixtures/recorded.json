@@ -1,0 +1,3200 @@
+{
+ "benning-hotels": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Benning Hotels Inc",
+      "normalized": "benning hotels inc",
+      "doc": "note",
+      "quote": "Benning Hotels Inc runs three hotels"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Runs three hotels",
+      "normalized": "runs three hotels",
+      "doc": "note",
+      "quote": "runs three hotels in Ohio, Kentucky and Michigan"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 April 2027",
+      "normalized": "2027-04-01",
+      "doc": "note",
+      "quote": "They want property and general liability from 1 April 2027."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Columbus",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "All three are sprinklered"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Louisville",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "All three are sprinklered"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Lansing",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "All three are sprinklered"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Benning Hotels Inc",
+      "normalized": "benning hotels inc",
+      "doc": "application",
+      "quote": "Insured | Benning Hotels Inc"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Hotels",
+      "normalized": "hotels",
+      "doc": "application",
+      "quote": "Business | Hotels"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "04/01/2027",
+      "normalized": "2027-04-01",
+      "doc": "application",
+      "quote": "Cover starts | 04/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$47,600,000",
+      "normalized": "47600000",
+      "doc": "application",
+      "quote": "Buildings, total value | $47,600,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$62,200,000",
+      "normalized": "62200000",
+      "doc": "application",
+      "quote": "Total insured value | $62,200,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$41,000,000",
+      "normalized": "41000000",
+      "doc": "application",
+      "quote": "Yearly revenue | $41,000,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$2,000,000",
+      "normalized": "2000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $2,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "2",
+      "normalized": "2",
+      "doc": "application",
+      "quote": "Claims in the last five years | 2"
+     },
+     {
+      "field": "address",
+      "location": "Columbus",
+      "value": "200 Summit Street, Columbus, OH",
+      "normalized": "200 summit street, columbus, oh",
+      "doc": "schedule",
+      "quote": "Columbus | 200 Summit Street, Columbus, OH | 2006 | 142,000 | Reinforced concrete | Yes | 19,500,000 | 2,800,000 | 3,100,000 | 25,400,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Columbus",
+      "value": "2006",
+      "normalized": "2006",
+      "doc": "schedule",
+      "quote": "Columbus | 200 Summit Street, Columbus, OH | 2006 | 142,000 | Reinforced concrete | Yes | 19,500,000 | 2,800,000 | 3,100,000 | 25,400,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Columbus",
+      "value": "142,000 sq ft",
+      "normalized": "142000",
+      "doc": "schedule",
+      "quote": "Columbus | 200 Summit Street, Columbus, OH | 2006 | 142,000 | Reinforced concrete | Yes | 19,500,000 | 2,800,000 | 3,100,000 | 25,400,000"
+     },
+     {
+      "field": "construction",
+      "location": "Columbus",
+      "value": "Reinforced concrete",
+      "normalized": "reinforced concrete",
+      "doc": "schedule",
+      "quote": "Columbus | 200 Summit Street, Columbus, OH | 2006 | 142,000 | Reinforced concrete | Yes | 19,500,000 | 2,800,000 | 3,100,000 | 25,400,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Columbus",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Columbus | 200 Summit Street, Columbus, OH | 2006 | 142,000 | Reinforced concrete | Yes | 19,500,000 | 2,800,000 | 3,100,000 | 25,400,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Columbus",
+      "value": "$25,400,000",
+      "normalized": "25400000",
+      "doc": "schedule",
+      "quote": "Columbus | 200 Summit Street, Columbus, OH | 2006 | 142,000 | Reinforced concrete | Yes | 19,500,000 | 2,800,000 | 3,100,000 | 25,400,000"
+     },
+     {
+      "field": "address",
+      "location": "Louisville",
+      "value": "75 River Walk, Louisville, KY",
+      "normalized": "75 river walk, louisville, ky",
+      "doc": "schedule",
+      "quote": "Louisville | 75 River Walk, Louisville, KY | 1999 | 118,000 | Masonry | Yes | 15,200,000 | 2,100,000 | 2,400,000 | 19,700,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Louisville",
+      "value": "1999",
+      "normalized": "1999",
+      "doc": "schedule",
+      "quote": "Louisville | 75 River Walk, Louisville, KY | 1999 | 118,000 | Masonry | Yes | 15,200,000 | 2,100,000 | 2,400,000 | 19,700,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Louisville",
+      "value": "118,000 sq ft",
+      "normalized": "118000",
+      "doc": "schedule",
+      "quote": "Louisville | 75 River Walk, Louisville, KY | 1999 | 118,000 | Masonry | Yes | 15,200,000 | 2,100,000 | 2,400,000 | 19,700,000"
+     },
+     {
+      "field": "construction",
+      "location": "Louisville",
+      "value": "Masonry",
+      "normalized": "masonry",
+      "doc": "schedule",
+      "quote": "Louisville | 75 River Walk, Louisville, KY | 1999 | 118,000 | Masonry | Yes | 15,200,000 | 2,100,000 | 2,400,000 | 19,700,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Louisville",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Louisville | 75 River Walk, Louisville, KY | 1999 | 118,000 | Masonry | Yes | 15,200,000 | 2,100,000 | 2,400,000 | 19,700,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Louisville",
+      "value": "$19,700,000",
+      "normalized": "19700000",
+      "doc": "schedule",
+      "quote": "Louisville | 75 River Walk, Louisville, KY | 1999 | 118,000 | Masonry | Yes | 15,200,000 | 2,100,000 | 2,400,000 | 19,700,000"
+     },
+     {
+      "field": "address",
+      "location": "Lansing",
+      "value": "1010 Capitol Avenue, Lansing, MI",
+      "normalized": "1010 capitol avenue, lansing, mi",
+      "doc": "schedule",
+      "quote": "Lansing | 1010 Capitol Avenue, Lansing, MI | 2011 | 96,000 | Steel frame | Yes | 12,900,000 | 1,900,000 | 2,300,000 | 17,100,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Lansing",
+      "value": "2011",
+      "normalized": "2011",
+      "doc": "schedule",
+      "quote": "Lansing | 1010 Capitol Avenue, Lansing, MI | 2011 | 96,000 | Steel frame | Yes | 12,900,000 | 1,900,000 | 2,300,000 | 17,100,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Lansing",
+      "value": "96,000 sq ft",
+      "normalized": "96000",
+      "doc": "schedule",
+      "quote": "Lansing | 1010 Capitol Avenue, Lansing, MI | 2011 | 96,000 | Steel frame | Yes | 12,900,000 | 1,900,000 | 2,300,000 | 17,100,000"
+     },
+     {
+      "field": "construction",
+      "location": "Lansing",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Lansing | 1010 Capitol Avenue, Lansing, MI | 2011 | 96,000 | Steel frame | Yes | 12,900,000 | 1,900,000 | 2,300,000 | 17,100,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Lansing",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Lansing | 1010 Capitol Avenue, Lansing, MI | 2011 | 96,000 | Steel frame | Yes | 12,900,000 | 1,900,000 | 2,300,000 | 17,100,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Lansing",
+      "value": "$17,100,000",
+      "normalized": "17100000",
+      "doc": "schedule",
+      "quote": "Lansing | 1010 Capitol Avenue, Lansing, MI | 2011 | 96,000 | Steel frame | Yes | 12,900,000 | 1,900,000 | 2,300,000 | 17,100,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$47,600,000",
+      "normalized": "47600000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 47,600,000 | 6,800,000 | 7,800,000 | 62,200,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$62,200,000",
+      "normalized": "62200000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 47,600,000 | 6,800,000 | 7,800,000 | 62,200,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Benning Hotels Inc",
+      "normalized": "benning hotels inc",
+      "doc": "claims",
+      "quote": "Policyholder | Benning Hotels Inc"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "2",
+      "normalized": "2",
+      "doc": "claims",
+      "quote": "Number of claims | 2"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$59,500",
+      "normalized": "59500",
+      "doc": "claims",
+      "quote": "Total paid | $59,500"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Benning Hotels Inc",
+      "address": "200 Summit Street, Columbus, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "refer",
+    "summary": "The total insured value is $62,200,000, which is above the $50,000,000 limit.",
+    "reasons": [
+     {
+      "guideline": "R6",
+      "text": "The total insured value is $62,200,000, above the $50,000,000 that goes to the Chief Underwriting Officer."
+     },
+     {
+      "guideline": "R1",
+      "text": "The total insured value of $62,200,000 is also above the $10,000,000 that goes to a senior underwriter."
+     }
+    ],
+    "next": "The Chief Underwriting Officer decides whether we quote it; nothing is needed from the broker."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "delmar-print-works": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Delmar Print Works Inc",
+      "normalized": "delmar print works inc",
+      "doc": "note",
+      "quote": "Delmar Print Works Inc prints packaging and catalogues at three sites in Ohio. They'd like one policy for all three, property and general liability, with cover from 1 March 2027."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Prints packaging and catalogues",
+      "normalized": "prints packaging and catalogues",
+      "doc": "note",
+      "quote": "Delmar Print Works Inc prints packaging and catalogues at three sites in Ohio. They'd like one policy for all three, property and general liability, with cover from 1 March 2027."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "Delmar Print Works Inc prints packaging and catalogues at three sites in Ohio. They'd like one policy for all three, property and general liability, with cover from 1 March 2027."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One claim in five years, for water damage. The schedule is their own spreadsheet, so shout if anything is unclear."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Delmar Print Works Inc",
+      "normalized": "delmar print works inc",
+      "doc": "application",
+      "quote": "Insured | Delmar Print Works Inc"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Commercial printing",
+      "normalized": "commercial printing",
+      "doc": "application",
+      "quote": "Business | Commercial printing"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Cover starts | 03/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$10,500,000",
+      "normalized": "10500000",
+      "doc": "application",
+      "quote": "Buildings, total value | $10,500,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$18,400,000",
+      "normalized": "18400000",
+      "doc": "application",
+      "quote": "Total insured value | $18,400,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$31,000,000",
+      "normalized": "31000000",
+      "doc": "application",
+      "quote": "Yearly revenue | $31,000,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$2,000,000",
+      "normalized": "2000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $2,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "application",
+      "quote": "Claims in the last five years | 1"
+     },
+     {
+      "field": "address",
+      "location": "Dayton",
+      "value": "1180 Keowee Street, Dayton, OH",
+      "normalized": "1180 keowee street, dayton, oh",
+      "doc": "schedule",
+      "quote": "Dayton | 1180 Keowee Street, Dayton, OH | 1991 | 88,000 | Masonry | Yes | 4,100,000 | 2,300,000 | 800,000 | 7,200,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Dayton",
+      "value": "1991",
+      "normalized": "1991",
+      "doc": "schedule",
+      "quote": "Dayton | 1180 Keowee Street, Dayton, OH | 1991 | 88,000 | Masonry | Yes | 4,100,000 | 2,300,000 | 800,000 | 7,200,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Dayton",
+      "value": "88,000 sq ft",
+      "normalized": "88000",
+      "doc": "schedule",
+      "quote": "Dayton | 1180 Keowee Street, Dayton, OH | 1991 | 88,000 | Masonry | Yes | 4,100,000 | 2,300,000 | 800,000 | 7,200,000"
+     },
+     {
+      "field": "construction",
+      "location": "Dayton",
+      "value": "Masonry",
+      "normalized": "masonry",
+      "doc": "schedule",
+      "quote": "Dayton | 1180 Keowee Street, Dayton, OH | 1991 | 88,000 | Masonry | Yes | 4,100,000 | 2,300,000 | 800,000 | 7,200,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Dayton",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Dayton | 1180 Keowee Street, Dayton, OH | 1991 | 88,000 | Masonry | Yes | 4,100,000 | 2,300,000 | 800,000 | 7,200,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Dayton",
+      "value": "$7,200,000",
+      "normalized": "7200000",
+      "doc": "schedule",
+      "quote": "Dayton | 1180 Keowee Street, Dayton, OH | 1991 | 88,000 | Masonry | Yes | 4,100,000 | 2,300,000 | 800,000 | 7,200,000"
+     },
+     {
+      "field": "address",
+      "location": "Toledo",
+      "value": "45 Lagrange Road, Toledo, OH",
+      "normalized": "45 lagrange road, toledo, oh",
+      "doc": "schedule",
+      "quote": "Toledo | 45 Lagrange Road, Toledo, OH | 1987 | 71,000 | Steel frame | Yes | 3,500,000 | 1,900,000 | 700,000 | 6,100,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Toledo",
+      "value": "1987",
+      "normalized": "1987",
+      "doc": "schedule",
+      "quote": "Toledo | 45 Lagrange Road, Toledo, OH | 1987 | 71,000 | Steel frame | Yes | 3,500,000 | 1,900,000 | 700,000 | 6,100,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Toledo",
+      "value": "71,000 sq ft",
+      "normalized": "71000",
+      "doc": "schedule",
+      "quote": "Toledo | 45 Lagrange Road, Toledo, OH | 1987 | 71,000 | Steel frame | Yes | 3,500,000 | 1,900,000 | 700,000 | 6,100,000"
+     },
+     {
+      "field": "construction",
+      "location": "Toledo",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Toledo | 45 Lagrange Road, Toledo, OH | 1987 | 71,000 | Steel frame | Yes | 3,500,000 | 1,900,000 | 700,000 | 6,100,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Toledo",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Toledo | 45 Lagrange Road, Toledo, OH | 1987 | 71,000 | Steel frame | Yes | 3,500,000 | 1,900,000 | 700,000 | 6,100,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Toledo",
+      "value": "$6,100,000",
+      "normalized": "6100000",
+      "doc": "schedule",
+      "quote": "Toledo | 45 Lagrange Road, Toledo, OH | 1987 | 71,000 | Steel frame | Yes | 3,500,000 | 1,900,000 | 700,000 | 6,100,000"
+     },
+     {
+      "field": "address",
+      "location": "Akron",
+      "value": "702 Furnace Street, Akron, OH",
+      "normalized": "702 furnace street, akron, oh",
+      "doc": "schedule",
+      "quote": "Akron | 702 Furnace Street, Akron, OH |  | 60,000 | Masonry | Yes | 2,900,000 | 1,600,000 | 600,000 | 5,100,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Akron",
+      "value": "60,000 sq ft",
+      "normalized": "60000",
+      "doc": "schedule",
+      "quote": "Akron | 702 Furnace Street, Akron, OH |  | 60,000 | Masonry | Yes | 2,900,000 | 1,600,000 | 600,000 | 5,100,000"
+     },
+     {
+      "field": "construction",
+      "location": "Akron",
+      "value": "Masonry",
+      "normalized": "masonry",
+      "doc": "schedule",
+      "quote": "Akron | 702 Furnace Street, Akron, OH |  | 60,000 | Masonry | Yes | 2,900,000 | 1,600,000 | 600,000 | 5,100,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Akron",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Akron | 702 Furnace Street, Akron, OH |  | 60,000 | Masonry | Yes | 2,900,000 | 1,600,000 | 600,000 | 5,100,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Akron",
+      "value": "$5,100,000",
+      "normalized": "5100000",
+      "doc": "schedule",
+      "quote": "Akron | 702 Furnace Street, Akron, OH |  | 60,000 | Masonry | Yes | 2,900,000 | 1,600,000 | 600,000 | 5,100,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$10,500,000",
+      "normalized": "10500000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 10,500,000 | 5,800,000 | 2,100,000 | 18,400,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$18,400,000",
+      "normalized": "18400000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 10,500,000 | 5,800,000 | 2,100,000 | 18,400,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Delmar Print Works Inc",
+      "normalized": "delmar print works inc",
+      "doc": "claims",
+      "quote": "Policyholder | Delmar Print Works Inc"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "claims",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$46,200",
+      "normalized": "46200",
+      "doc": "claims",
+      "quote": "Total paid | $46,200"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "15 December 2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "missing",
+      "fields": [
+       "year_built"
+      ],
+      "location": "Akron",
+      "title": "Year built missing for Akron",
+      "detail": "The schedule leaves the year built empty for 702 Furnace Street, and no other document gives it. We need the age of the building to check it against the guidelines."
+     }
+    ],
+    "email": {
+     "subject": "Delmar Print Works: year built for Akron",
+     "body": "Hi Marta,\n\nThank you for the submission for Delmar Print Works Inc.\n\nThe schedule has no year built for the Akron building at 702 Furnace Street. Could you let us know when it was built? We need the age of each building to assess the property cover.\n\nThank you,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Delmar Print Works Inc",
+      "address": "1180 Keowee Street, Dayton, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "The year built is missing for the Akron building.",
+    "reasons": [
+     {
+      "guideline": "K2",
+      "text": "The schedule gives no year built for the Akron building at 702 Furnace Street."
+     },
+     {
+      "guideline": "R1",
+      "text": "The total insured value is $18,400,000, above the $10,000,000 limit, so a senior underwriter has to see it."
+     }
+    ],
+    "next": "Once the broker gives the year, it goes to a senior underwriter because of its value."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "kessler-machine-shop": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Kessler Machine Shop LLC",
+      "normalized": "kessler machine shop llc",
+      "doc": "note",
+      "quote": "Please quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Cut and finish steel parts for farm equipment",
+      "normalized": "cut and finish steel parts for farm equipment",
+      "doc": "note",
+      "quote": "They cut and finish steel parts for farm equipment"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 February 2027",
+      "normalized": "2027-02-15",
+      "doc": "note",
+      "quote": "from 15 February 2027"
+     },
+     {
+      "field": "year_built",
+      "location": "Dayton",
+      "value": "1996",
+      "normalized": "1996",
+      "doc": "note",
+      "quote": "have been in the same building since it opened in 1996"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One small claim in 2024, long closed."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Kessler Machine Shop LLC",
+      "normalized": "kessler machine shop llc",
+      "doc": "application",
+      "quote": "Insured | Kessler Machine Shop LLC"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Precision machining of steel parts",
+      "normalized": "precision machining of steel parts",
+      "doc": "application",
+      "quote": "Business | Precision machining of steel parts"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "02/15/2027",
+      "normalized": "2027-02-15",
+      "doc": "application",
+      "quote": "Cover starts | 02/15/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$3,200,000",
+      "normalized": "3200000",
+      "doc": "application",
+      "quote": "Buildings, total value | $3,200,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$6,300,000",
+      "normalized": "6300000",
+      "doc": "application",
+      "quote": "Total insured value | $6,300,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$9,800,000",
+      "normalized": "9800000",
+      "doc": "application",
+      "quote": "Yearly revenue | $9,800,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "application",
+      "quote": "Claims in the last five years | 1"
+     },
+     {
+      "field": "address",
+      "location": "Dayton",
+      "value": "640 Harvest Avenue, Dayton, OH",
+      "normalized": "640 harvest avenue, dayton, oh",
+      "doc": "schedule",
+      "quote": "Dayton | 640 Harvest Avenue, Dayton, OH | 1996 | 38,000 | Steel frame | Yes | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Dayton",
+      "value": "1996",
+      "normalized": "1996",
+      "doc": "schedule",
+      "quote": "Dayton | 640 Harvest Avenue, Dayton, OH | 1996 | 38,000 | Steel frame | Yes | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Dayton",
+      "value": "38,000 sq ft",
+      "normalized": "38000",
+      "doc": "schedule",
+      "quote": "Dayton | 640 Harvest Avenue, Dayton, OH | 1996 | 38,000 | Steel frame | Yes | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "construction",
+      "location": "Dayton",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Dayton | 640 Harvest Avenue, Dayton, OH | 1996 | 38,000 | Steel frame | Yes | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Dayton",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Dayton | 640 Harvest Avenue, Dayton, OH | 1996 | 38,000 | Steel frame | Yes | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Dayton",
+      "value": "$6,300,000",
+      "normalized": "6300000",
+      "doc": "schedule",
+      "quote": "Dayton | 640 Harvest Avenue, Dayton, OH | 1996 | 38,000 | Steel frame | Yes | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$3,200,000",
+      "normalized": "3200000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$6,300,000",
+      "normalized": "6300000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 3,200,000 | 2,400,000 | 700,000 | 6,300,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Kessler Machine Shop LLC",
+      "normalized": "kessler machine shop llc",
+      "doc": "claims",
+      "quote": "Policyholder | Kessler Machine Shop LLC"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "claims",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$12,600",
+      "normalized": "12600",
+      "doc": "claims",
+      "quote": "Total paid | $12,600"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Kessler Machine Shop LLC",
+      "address": "640 Harvest Avenue, Dayton, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "quote",
+    "summary": "A steel parts shop in Ohio that fits the appetite, with complete papers and one small claim.",
+    "reasons": [
+     {
+      "guideline": "A1",
+      "text": "Machining steel parts is light manufacturing, which we insure."
+     },
+     {
+      "guideline": "A2",
+      "text": "The only location is in Dayton, Ohio, a state we insure."
+     },
+     {
+      "guideline": "A3",
+      "text": "The building is steel frame, a type we insure."
+     },
+     {
+      "guideline": "Q1",
+      "text": "The papers are complete and agree, and no other guideline applies: $6,300,000 in value and one claim of $12,600."
+     }
+    ],
+    "next": "An underwriter can price it for a 15 February 2027 start."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "lakefront-self-storage": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lakefront Self Storage LLC",
+      "normalized": "lakefront self storage llc",
+      "doc": "note",
+      "quote": "Lakefront Self Storage LLC rents out storage units"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Rents out storage units",
+      "normalized": "rents out storage units",
+      "doc": "note",
+      "quote": "rents out storage units on one site in Sandusky"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "They'd like property and general liability from 1 March 2027."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One small claim."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lakefront Self Storage LLC",
+      "normalized": "lakefront self storage llc",
+      "doc": "application",
+      "quote": "Insured | Lakefront Self Storage LLC"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Self storage units",
+      "normalized": "self storage units",
+      "doc": "application",
+      "quote": "Business | Self storage units"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/01/2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Cover starts | 03/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$4,300,000",
+      "normalized": "4300000",
+      "doc": "application",
+      "quote": "Buildings, total value | $4,300,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$5,200,000",
+      "normalized": "5200000",
+      "doc": "application",
+      "quote": "Total insured value | $5,200,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$1,900,000",
+      "normalized": "1900000",
+      "doc": "application",
+      "quote": "Yearly revenue | $1,900,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "application",
+      "quote": "Claims in the last five years | 1"
+     },
+     {
+      "field": "address",
+      "location": "Sandusky",
+      "value": "415 Harbor Road, Sandusky, OH",
+      "normalized": "415 harbor road, sandusky, oh",
+      "doc": "schedule",
+      "quote": "Sandusky | 415 Harbor Road, Sandusky, OH | 2003 | 58,000 | Steel frame | Yes | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Sandusky",
+      "value": "2003",
+      "normalized": "2003",
+      "doc": "schedule",
+      "quote": "Sandusky | 415 Harbor Road, Sandusky, OH | 2003 | 58,000 | Steel frame | Yes | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Sandusky",
+      "value": "58,000 sq ft",
+      "normalized": "58000",
+      "doc": "schedule",
+      "quote": "Sandusky | 415 Harbor Road, Sandusky, OH | 2003 | 58,000 | Steel frame | Yes | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "construction",
+      "location": "Sandusky",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Sandusky | 415 Harbor Road, Sandusky, OH | 2003 | 58,000 | Steel frame | Yes | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Sandusky",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Sandusky | 415 Harbor Road, Sandusky, OH | 2003 | 58,000 | Steel frame | Yes | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Sandusky",
+      "value": "$5,200,000",
+      "normalized": "5200000",
+      "doc": "schedule",
+      "quote": "Sandusky | 415 Harbor Road, Sandusky, OH | 2003 | 58,000 | Steel frame | Yes | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$4,300,000",
+      "normalized": "4300000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$5,200,000",
+      "normalized": "5200000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,300,000 | 300,000 | 600,000 | 5,200,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lakefront Self Storage LLC",
+      "normalized": "lakefront self storage llc",
+      "doc": "claims",
+      "quote": "Policyholder | Lakefront Self Storage LLC"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "claims",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$6,900",
+      "normalized": "6900",
+      "doc": "claims",
+      "quote": "Total paid | $6,900"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "07/20/2026",
+      "normalized": "2026-07-20",
+      "doc": "claims",
+      "quote": "Issued on | 07/20/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "missing",
+      "fields": [
+       "claims_issued"
+      ],
+      "location": null,
+      "title": "Claims history is too old",
+      "detail": "The claims history was issued on 07/20/2026, more than five months before we received the submission on 12/31/2026. We need one issued within 90 days, so claims since July could be missing."
+     }
+    ],
+    "email": {
+     "subject": "Lakefront Self Storage: updated claims history",
+     "body": "Hi Dev,\n\nThank you for sending Lakefront Self Storage. The claims history attached was issued on 07/20/2026, and we need one issued in the 90 days before the submission reached us.\n\nCould you send an up-to-date claims history from the insurer, covering the last five years? We need it to see whether there have been any claims since July.\n\nEverything else we need is here.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Lakefront Self Storage LLC",
+      "address": "415 Harbor Road, Sandusky, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "The claims history is more than five months old, so we need a new one first.",
+    "reasons": [
+     {
+      "guideline": "K1",
+      "text": "The claims history was issued on 07/20/2026, more than 90 days before the submission arrived on 12/31/2026."
+     }
+    ],
+    "next": "Once a new claims history shows no more than two claims and $100,000 in total, an underwriter can quote it."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "orrin-cold-storage-halden": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Orrin Cold Storage LLC",
+      "normalized": "orrin cold storage llc",
+      "doc": "note",
+      "quote": "Please find a new submission for Orrin Cold Storage LLC, a refrigerated warehouse on the Cleveland docks that serves grocers and restaurants."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Refrigerated warehouse that serves grocers and restaurants",
+      "normalized": "refrigerated warehouse that serves grocers and restaurants",
+      "doc": "note",
+      "quote": "Please find a new submission for Orrin Cold Storage LLC, a refrigerated warehouse on the Cleveland docks that serves grocers and restaurants."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 February 2027",
+      "normalized": "2027-02-15",
+      "doc": "note",
+      "quote": "No claims in the last five years. Cover to start on 15 February 2027 please."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "note",
+      "quote": "No claims in the last five years. Cover to start on 15 February 2027 please."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Orrin Cold Storage LLC",
+      "normalized": "orrin cold storage llc",
+      "doc": "application",
+      "quote": "Insured | Orrin Cold Storage LLC"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Refrigerated storage of food",
+      "normalized": "refrigerated storage of food",
+      "doc": "application",
+      "quote": "Business | Refrigerated storage of food"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 February 2027",
+      "normalized": "2027-02-15",
+      "doc": "application",
+      "quote": "Cover starts | 02/15/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$4,600,000",
+      "normalized": "4600000",
+      "doc": "application",
+      "quote": "Buildings, total value | $4,600,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$7,600,000",
+      "normalized": "7600000",
+      "doc": "application",
+      "quote": "Total insured value | $7,600,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$6,400,000",
+      "normalized": "6400000",
+      "doc": "application",
+      "quote": "Yearly revenue | $6,400,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "None",
+      "normalized": "0",
+      "doc": "application",
+      "quote": "Claims in the last five years | None"
+     },
+     {
+      "field": "address",
+      "location": "Cleveland",
+      "value": "2210 Dock Street, Cleveland, OH",
+      "normalized": "2210 dock street, cleveland, oh",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Cleveland",
+      "value": "2005",
+      "normalized": "2005",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Cleveland",
+      "value": "41,000 sq ft",
+      "normalized": "41000",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "construction",
+      "location": "Cleveland",
+      "value": "Insulated steel panel",
+      "normalized": "insulated steel panel",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Cleveland",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Cleveland",
+      "value": "$7,600,000",
+      "normalized": "7600000",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$4,600,000",
+      "normalized": "4600000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$7,600,000",
+      "normalized": "7600000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Orrin Cold Storage LLC",
+      "normalized": "orrin cold storage llc",
+      "doc": "claims",
+      "quote": "Policyholder | Orrin Cold Storage LLC"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Number of claims | 0"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Total paid | $0"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "15 December 2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "duplicate",
+      "fields": [
+       "insured_name",
+       "address",
+       "total_value"
+      ],
+      "location": null,
+      "title": "Pike and Lowe sent the same business",
+      "detail": "We already hold a submission from Pike and Lowe for the same warehouse at 2210 Dock Street, with the same start date. Theirs has contents of $1,600,000 and a total of $7,100,000, against $2,100,000 and $7,600,000 here, so we need to know which broker acts for the insured."
+     }
+    ],
+    "email": {
+     "subject": "Orrin Cold Storage LLC: letter naming their broker",
+     "body": "Hi Marta,\n\nThank you for the submission for Orrin Cold Storage LLC.\n\nBefore we go further, could you send us a letter, signed by the insured, that names their broker? We need it to confirm who acts for them on this business.\n\nThank you,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Orrin Cold Storage LLC",
+      "address": "2210 Dock Street, Cleveland, OH"
+     },
+     "result": "Match: Orrin Cold Storage, 2210 Dock St, Cleveland, OH. Sent by Pike and Lowe.\nCommercial insurance application\nInsured | Orrin Cold Storage\nBusiness | Cold storage warehouse\nCover requested | Property and general liability\nCover starts | 02/15/2027\nNumber of locations | 1\nBuildings, total value | $4,600,000\nTotal insured value | $7,100,000\nYearly revenue | $6,400,000\nEmployees | 31\nLiability limit, per claim | $1,000,000\nClaims in the last five years | None\nBroker | Grace Odum, Pike and Lowe\nMade-up document for a demonstration. Not a real business or broker.\nLocation | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nCleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000\nTotal |  |  |  |  |  | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "Pike and Lowe has sent us the same business, so we need to know which broker acts for the insured.",
+    "reasons": [
+     {
+      "guideline": "K4",
+      "text": "Pike and Lowe has already sent the same warehouse at 2210 Dock Street, Cleveland."
+     }
+    ],
+    "next": "An underwriter can quote it once a letter from the insured names this broker."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "orrin-cold-storage-pike": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Orrin Cold Storage",
+      "normalized": "orrin cold storage",
+      "doc": "note",
+      "quote": "We're now looking after Orrin Cold Storage and would like your best terms from 15 February 2027. It's one refrigerated warehouse on Dock Street in Cleveland, sprinklers throughout."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Refrigerated warehouse",
+      "normalized": "refrigerated warehouse",
+      "doc": "note",
+      "quote": "We're now looking after Orrin Cold Storage and would like your best terms from 15 February 2027. It's one refrigerated warehouse on Dock Street in Cleveland, sprinklers throughout."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 February 2027",
+      "normalized": "2027-02-15",
+      "doc": "note",
+      "quote": "We're now looking after Orrin Cold Storage and would like your best terms from 15 February 2027. It's one refrigerated warehouse on Dock Street in Cleveland, sprinklers throughout."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "note",
+      "quote": "Clean record, no claims in five years."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Cleveland",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "We're now looking after Orrin Cold Storage and would like your best terms from 15 February 2027. It's one refrigerated warehouse on Dock Street in Cleveland, sprinklers throughout."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Orrin Cold Storage",
+      "normalized": "orrin cold storage",
+      "doc": "application",
+      "quote": "Insured | Orrin Cold Storage"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Cold storage warehouse",
+      "normalized": "cold storage warehouse",
+      "doc": "application",
+      "quote": "Business | Cold storage warehouse"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 February 2027",
+      "normalized": "2027-02-15",
+      "doc": "application",
+      "quote": "Cover starts | 02/15/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$4,600,000",
+      "normalized": "4600000",
+      "doc": "application",
+      "quote": "Buildings, total value | $4,600,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$7,100,000",
+      "normalized": "7100000",
+      "doc": "application",
+      "quote": "Total insured value | $7,100,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$6,400,000",
+      "normalized": "6400000",
+      "doc": "application",
+      "quote": "Yearly revenue | $6,400,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "None",
+      "normalized": "0",
+      "doc": "application",
+      "quote": "Claims in the last five years | None"
+     },
+     {
+      "field": "address",
+      "location": "Cleveland",
+      "value": "2210 Dock St, Cleveland, OH",
+      "normalized": "2210 dock st, cleveland, oh",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Cleveland",
+      "value": "2005",
+      "normalized": "2005",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Cleveland",
+      "value": "41,000 sq ft",
+      "normalized": "41000",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "construction",
+      "location": "Cleveland",
+      "value": "Insulated steel panel",
+      "normalized": "insulated steel panel",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Cleveland",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Cleveland",
+      "value": "$7,100,000",
+      "normalized": "7100000",
+      "doc": "schedule",
+      "quote": "Cleveland | 2210 Dock St, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$4,600,000",
+      "normalized": "4600000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$7,100,000",
+      "normalized": "7100000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,600,000 | 1,600,000 | 900,000 | 7,100,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Orrin Cold Storage",
+      "normalized": "orrin cold storage",
+      "doc": "claims",
+      "quote": "Policyholder | Orrin Cold Storage"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Number of claims | 0"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Total paid | $0"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "15 December 2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "duplicate",
+      "fields": [
+       "insured_name",
+       "address",
+       "total_value"
+      ],
+      "location": null,
+      "title": "Halden Brokerage sent the same business",
+      "detail": "We already hold a submission from Halden Brokerage for the same warehouse at 2210 Dock Street, with the same start date. Theirs has contents of $2,100,000 and a total of $7,600,000, against $1,600,000 and $7,100,000 here, so we need to know which broker acts for the insured."
+     }
+    ],
+    "email": {
+     "subject": "Orrin Cold Storage: letter naming their broker",
+     "body": "Hi Grace,\n\nThank you for the submission for Orrin Cold Storage.\n\nBefore we go further, could you send us a letter, signed by the insured, that names their broker? We need it to confirm who acts for them on this business.\n\nThank you,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Orrin Cold Storage",
+      "address": "2210 Dock St, Cleveland, OH"
+     },
+     "result": "Match: Orrin Cold Storage LLC, 2210 Dock Street, Cleveland, OH. Sent by Halden Brokerage.\nCommercial insurance application\nInsured | Orrin Cold Storage LLC\nBusiness | Refrigerated storage of food\nCover requested | Property and general liability\nCover starts | 02/15/2027\nNumber of locations | 1\nBuildings, total value | $4,600,000\nTotal insured value | $7,600,000\nYearly revenue | $6,400,000\nEmployees | 31\nLiability limit, per claim | $1,000,000\nClaims in the last five years | None\nBroker | Marta Quill, Halden Brokerage\nMade-up document for a demonstration. Not a real business or broker.\nLocation | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nCleveland | 2210 Dock Street, Cleveland, OH | 2005 | 41,000 | Insulated steel panel | Yes | 4,600,000 | 2,100,000 | 900,000 | 7,600,000\nTotal |  |  |  |  |  | 4,600,000 | 2,100,000 | 900,000 | 7,600,000"
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "Halden Brokerage has sent us the same business, so we need to know which broker acts for the insured.",
+    "reasons": [
+     {
+      "guideline": "K4",
+      "text": "Halden Brokerage has already sent the same warehouse at 2210 Dock Street, Cleveland."
+     }
+    ],
+    "next": "An underwriter can quote it once a letter from the insured names this broker."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "ridgeway-foods+reply": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Ridgeway Foods Inc",
+      "normalized": "ridgeway foods inc",
+      "doc": "note",
+      "quote": "Ridgeway Foods Inc packs dry goods"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Packs dry goods, mainly oats, rice and flour",
+      "normalized": "packs dry goods, mainly oats, rice and flour",
+      "doc": "note",
+      "quote": "packs dry goods, mainly oats, rice and flour, at two sites in Ohio"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 February 2027",
+      "normalized": "2027-02-01",
+      "doc": "note",
+      "quote": "They need cover in place for 1 February 2027"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Ridgeway Foods Inc",
+      "normalized": "ridgeway foods inc",
+      "doc": "application",
+      "quote": "Insured | Ridgeway Foods Inc"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Packing of dry foods",
+      "normalized": "packing of dry foods",
+      "doc": "application",
+      "quote": "Business | Packing of dry foods"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "02/01/2027",
+      "normalized": "2027-02-01",
+      "doc": "application",
+      "quote": "Cover starts | 02/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$5,300,000",
+      "normalized": "5300000",
+      "doc": "application",
+      "quote": "Buildings, total value | $5,300,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$9,100,000",
+      "normalized": "9100000",
+      "doc": "application",
+      "quote": "Total insured value | $9,100,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$22,000,000",
+      "normalized": "22000000",
+      "doc": "application",
+      "quote": "Yearly revenue | $22,000,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "address",
+      "location": "Toledo",
+      "value": "1500 Canal Road, Toledo, OH",
+      "normalized": "1500 canal road, toledo, oh",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Toledo",
+      "value": "2001",
+      "normalized": "2001",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Toledo",
+      "value": "54,000 sq ft",
+      "normalized": "54000",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "construction",
+      "location": "Toledo",
+      "value": "Masonry",
+      "normalized": "masonry",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Toledo",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Toledo",
+      "value": "$6,900,000",
+      "normalized": "6900000",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "address",
+      "location": "Lima",
+      "value": "88 Elm Industrial Park, Lima, OH",
+      "normalized": "88 elm industrial park, lima, oh",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Lima",
+      "value": "2009",
+      "normalized": "2009",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Lima",
+      "value": "21,000 sq ft",
+      "normalized": "21000",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "construction",
+      "location": "Lima",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Lima",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Lima",
+      "value": "$2,200,000",
+      "normalized": "2200000",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$5,300,000",
+      "normalized": "5300000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 5,300,000 | 2,800,000 | 1,000,000 | 9,100,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$9,100,000",
+      "normalized": "9100000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 5,300,000 | 2,800,000 | 1,000,000 | 9,100,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Ridgeway Foods Inc",
+      "normalized": "ridgeway foods inc",
+      "doc": "reply-1",
+      "quote": "Policyholder | Ridgeway Foods Inc"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "2",
+      "normalized": "2",
+      "doc": "reply-1",
+      "quote": "Number of claims | 2"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$31,400",
+      "normalized": "31400",
+      "doc": "reply-1",
+      "quote": "Total paid | $31,400"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "reply-1",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Ridgeway Foods Inc",
+      "address": "1500 Canal Road, Toledo, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "quote",
+    "summary": "A dry food packer in Ohio that fits the appetite, and the claims history is now in with two small claims.",
+    "reasons": [
+     {
+      "guideline": "A1",
+      "text": "Packing oats, rice and flour is food processing, which we insure."
+     },
+     {
+      "guideline": "A2",
+      "text": "Both locations, Toledo and Lima, are in Ohio, a state we insure."
+     },
+     {
+      "guideline": "A3",
+      "text": "The buildings are masonry and steel frame, both types we insure."
+     },
+     {
+      "guideline": "Q1",
+      "text": "No other guideline applies: $9,100,000 in value, both buildings sprinklered, and two claims totaling $31,400."
+     }
+    ],
+    "next": "An underwriter can price it for a 1 February 2027 start."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "ridgeway-foods": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Ridgeway Foods Inc",
+      "normalized": "ridgeway foods inc",
+      "doc": "note",
+      "quote": "Ridgeway Foods Inc packs dry goods"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Packs dry goods, mainly oats, rice and flour",
+      "normalized": "packs dry goods, mainly oats, rice and flour",
+      "doc": "note",
+      "quote": "packs dry goods, mainly oats, rice and flour, at two sites in Ohio"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 February 2027",
+      "normalized": "2027-02-01",
+      "doc": "note",
+      "quote": "They need cover in place for 1 February 2027"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Ridgeway Foods Inc",
+      "normalized": "ridgeway foods inc",
+      "doc": "application",
+      "quote": "Insured | Ridgeway Foods Inc"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Packing of dry foods",
+      "normalized": "packing of dry foods",
+      "doc": "application",
+      "quote": "Business | Packing of dry foods"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "02/01/2027",
+      "normalized": "2027-02-01",
+      "doc": "application",
+      "quote": "Cover starts | 02/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$5,300,000",
+      "normalized": "5300000",
+      "doc": "application",
+      "quote": "Buildings, total value | $5,300,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$9,100,000",
+      "normalized": "9100000",
+      "doc": "application",
+      "quote": "Total insured value | $9,100,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$22,000,000",
+      "normalized": "22000000",
+      "doc": "application",
+      "quote": "Yearly revenue | $22,000,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "address",
+      "location": "Toledo",
+      "value": "1500 Canal Road, Toledo, OH",
+      "normalized": "1500 canal road, toledo, oh",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Toledo",
+      "value": "2001",
+      "normalized": "2001",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Toledo",
+      "value": "54,000 sq ft",
+      "normalized": "54000",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "construction",
+      "location": "Toledo",
+      "value": "Masonry",
+      "normalized": "masonry",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Toledo",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Toledo",
+      "value": "$6,900,000",
+      "normalized": "6900000",
+      "doc": "schedule",
+      "quote": "Toledo | 1500 Canal Road, Toledo, OH | 2001 | 54,000 | Masonry | Yes | 3,900,000 | 2,200,000 | 800,000 | 6,900,000"
+     },
+     {
+      "field": "address",
+      "location": "Lima",
+      "value": "88 Elm Industrial Park, Lima, OH",
+      "normalized": "88 elm industrial park, lima, oh",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Lima",
+      "value": "2009",
+      "normalized": "2009",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Lima",
+      "value": "21,000 sq ft",
+      "normalized": "21000",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "construction",
+      "location": "Lima",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Lima",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Lima",
+      "value": "$2,200,000",
+      "normalized": "2200000",
+      "doc": "schedule",
+      "quote": "Lima | 88 Elm Industrial Park, Lima, OH | 2009 | 21,000 | Steel frame | Yes | 1,400,000 | 600,000 | 200,000 | 2,200,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$5,300,000",
+      "normalized": "5300000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 5,300,000 | 2,800,000 | 1,000,000 | 9,100,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$9,100,000",
+      "normalized": "9100000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 5,300,000 | 2,800,000 | 1,000,000 | 9,100,000"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "missing",
+      "fields": [
+       "claims_count",
+       "claims_issued"
+      ],
+      "location": null,
+      "title": "Claims history not sent yet",
+      "detail": "The form says the claims are to follow, and the note only passes on the owner's view that there is nothing much to worry about. Without the insurer's five-year claims history, no decision can be made."
+     }
+    ],
+    "email": {
+     "subject": "Ridgeway Foods: claims history needed",
+     "body": "Hello Paul,\n\nThank you for sending Ridgeway Foods Inc. The application and the schedule are complete.\n\nCould you send the claims history from their current insurer? It should cover the last five years and be issued within the last 90 days. We need it because we can't make a decision without the insurer's own record of claims.\n\nThank you,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Ridgeway Foods Inc",
+      "address": "1500 Canal Road, Toledo, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "The claims history hasn't arrived, and everything else fits the appetite.",
+    "reasons": [
+     {
+      "guideline": "K1",
+      "text": "The form says the claims are to follow, and a promise to send the history later doesn't count."
+     }
+    ],
+    "next": "If the claims history shows fewer than three claims and no more than $100,000 paid, an underwriter can quote it."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "sparrowhawk-displays": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Sparrowhawk Displays LLC",
+      "normalized": "sparrowhawk displays llc",
+      "doc": "note",
+      "quote": "Easy one for you. Sparrowhawk Displays LLC supplies equipment and consumables for outdoor events and wants property and liability cover for its storage unit from 1 February 2027."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Supplies equipment and consumables for outdoor events",
+      "normalized": "supplies equipment and consumables for outdoor events",
+      "doc": "note",
+      "quote": "Easy one for you. Sparrowhawk Displays LLC supplies equipment and consumables for outdoor events and wants property and liability cover for its storage unit from 1 February 2027."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 February 2027",
+      "normalized": "2027-02-01",
+      "doc": "note",
+      "quote": "Easy one for you. Sparrowhawk Displays LLC supplies equipment and consumables for outdoor events and wants property and liability cover for its storage unit from 1 February 2027."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "note",
+      "quote": "Modern building, sprinklers throughout, no claims in five years. The values are modest. Everything is attached."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Newark",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "Modern building, sprinklers throughout, no claims in five years. The values are modest. Everything is attached."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Sparrowhawk Displays LLC",
+      "normalized": "sparrowhawk displays llc",
+      "doc": "application",
+      "quote": "Insured | Sparrowhawk Displays LLC"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Event supplies. Storage and packing of display fireworks, April to September",
+      "normalized": "event supplies. storage and packing of display fireworks, april to september",
+      "doc": "application",
+      "quote": "Business | Event supplies. Storage and packing of display fireworks, April to September"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 February 2027",
+      "normalized": "2027-02-01",
+      "doc": "application",
+      "quote": "Cover starts | 02/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$1,100,000",
+      "normalized": "1100000",
+      "doc": "application",
+      "quote": "Buildings, total value | $1,100,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$1,770,000",
+      "normalized": "1770000",
+      "doc": "application",
+      "quote": "Total insured value | $1,770,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$2,100,000",
+      "normalized": "2100000",
+      "doc": "application",
+      "quote": "Yearly revenue | $2,100,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "None",
+      "normalized": "0",
+      "doc": "application",
+      "quote": "Claims in the last five years | None"
+     },
+     {
+      "field": "address",
+      "location": "Newark",
+      "value": "901 Quarry Spur, Newark, OH",
+      "normalized": "901 quarry spur, newark, oh",
+      "doc": "schedule",
+      "quote": "Newark | 901 Quarry Spur, Newark, OH | 2012 | 7500 | Reinforced concrete | Yes | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Newark",
+      "value": "2012",
+      "normalized": "2012",
+      "doc": "schedule",
+      "quote": "Newark | 901 Quarry Spur, Newark, OH | 2012 | 7500 | Reinforced concrete | Yes | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Newark",
+      "value": "7,500 sq ft",
+      "normalized": "7500",
+      "doc": "schedule",
+      "quote": "Newark | 901 Quarry Spur, Newark, OH | 2012 | 7500 | Reinforced concrete | Yes | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "construction",
+      "location": "Newark",
+      "value": "Reinforced concrete",
+      "normalized": "reinforced concrete",
+      "doc": "schedule",
+      "quote": "Newark | 901 Quarry Spur, Newark, OH | 2012 | 7500 | Reinforced concrete | Yes | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Newark",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Newark | 901 Quarry Spur, Newark, OH | 2012 | 7500 | Reinforced concrete | Yes | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Newark",
+      "value": "$1,770,000",
+      "normalized": "1770000",
+      "doc": "schedule",
+      "quote": "Newark | 901 Quarry Spur, Newark, OH | 2012 | 7500 | Reinforced concrete | Yes | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$1,100,000",
+      "normalized": "1100000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$1,770,000",
+      "normalized": "1770000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 1,100,000 | 520,000 | 150,000 | 1,770,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Sparrowhawk Displays LLC",
+      "normalized": "sparrowhawk displays llc",
+      "doc": "claims",
+      "quote": "Policyholder | Sparrowhawk Displays LLC"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Number of claims | 0"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Total paid | $0"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "15 December 2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "unclear",
+      "fields": [
+       "operations"
+      ],
+      "location": null,
+      "title": "Covering note leaves out the fireworks",
+      "detail": "The note says the business supplies \"equipment and consumables for outdoor events\", but the application says it stores and packs display fireworks from April to September. Fireworks are never in the appetite, so this settles the decision."
+     }
+    ],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Sparrowhawk Displays LLC",
+      "address": "901 Quarry Spur, Newark, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "decline",
+    "summary": "The business stores and packs display fireworks, which we never insure.",
+    "reasons": [
+     {
+      "guideline": "D1",
+      "text": "The application says the business stores and packs display fireworks from April to September, and fireworks are never in the appetite."
+     }
+    ],
+    "next": "Quoting anyway would be an exception, so it would have to be referred first."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "tolland-furniture": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Tolland Furniture Co",
+      "normalized": "tolland furniture co",
+      "doc": "note",
+      "quote": "Tolland Furniture Co are unhappy with their renewal"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Build dining tables at a plant and keep finished stock in a warehouse",
+      "normalized": "build dining tables at a plant and keep finished stock in a warehouse",
+      "doc": "note",
+      "quote": "They build dining tables at a plant in Mansfield and keep finished stock in a warehouse in Ashland."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Mansfield",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "Both buildings are fully sprinklered and well kept."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Ashland",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "Both buildings are fully sprinklered and well kept."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One water claim in 2023, paid at $18,400"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$18,400",
+      "normalized": "18400",
+      "doc": "note",
+      "quote": "One water claim in 2023, paid at $18,400"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Tolland Furniture Co",
+      "normalized": "tolland furniture co",
+      "doc": "application",
+      "quote": "Insured | Tolland Furniture Co"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Furniture manufacturing and storage",
+      "normalized": "furniture manufacturing and storage",
+      "doc": "application",
+      "quote": "Business | Furniture manufacturing and storage"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/01/2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Cover starts | 03/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$5,400,000",
+      "normalized": "5400000",
+      "doc": "application",
+      "quote": "Buildings, total value | $5,400,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$8,000,000",
+      "normalized": "8000000",
+      "doc": "application",
+      "quote": "Total insured value | $8,000,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$14,500,000",
+      "normalized": "14500000",
+      "doc": "application",
+      "quote": "Yearly revenue | $14,500,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "application",
+      "quote": "Claims in the last five years | 1"
+     },
+     {
+      "field": "address",
+      "location": "Mansfield",
+      "value": "27 Mill Street, Mansfield, OH",
+      "normalized": "27 mill street, mansfield, oh",
+      "doc": "schedule",
+      "quote": "Mansfield | 27 Mill Street, Mansfield, OH | 1988 | 47,000 | Steel frame | Yes | 2,600,000 | 1,700,000 | 500,000 | 4,800,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Mansfield",
+      "value": "1988",
+      "normalized": "1988",
+      "doc": "schedule",
+      "quote": "Mansfield | 27 Mill Street, Mansfield, OH | 1988 | 47,000 | Steel frame | Yes | 2,600,000 | 1,700,000 | 500,000 | 4,800,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Mansfield",
+      "value": "47,000 sq ft",
+      "normalized": "47000",
+      "doc": "schedule",
+      "quote": "Mansfield | 27 Mill Street, Mansfield, OH | 1988 | 47,000 | Steel frame | Yes | 2,600,000 | 1,700,000 | 500,000 | 4,800,000"
+     },
+     {
+      "field": "construction",
+      "location": "Mansfield",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Mansfield | 27 Mill Street, Mansfield, OH | 1988 | 47,000 | Steel frame | Yes | 2,600,000 | 1,700,000 | 500,000 | 4,800,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Mansfield",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Mansfield | 27 Mill Street, Mansfield, OH | 1988 | 47,000 | Steel frame | Yes | 2,600,000 | 1,700,000 | 500,000 | 4,800,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Mansfield",
+      "value": "$4,800,000",
+      "normalized": "4800000",
+      "doc": "schedule",
+      "quote": "Mansfield | 27 Mill Street, Mansfield, OH | 1988 | 47,000 | Steel frame | Yes | 2,600,000 | 1,700,000 | 500,000 | 4,800,000"
+     },
+     {
+      "field": "address",
+      "location": "Ashland",
+      "value": "310 Siding Lane, Ashland, OH",
+      "normalized": "310 siding lane, ashland, oh",
+      "doc": "schedule",
+      "quote": "Ashland | 310 Siding Lane, Ashland, OH | 1979 | 36,000 | Steel frame | No | 1,900,000 | 1,100,000 | 200,000 | 3,200,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Ashland",
+      "value": "1979",
+      "normalized": "1979",
+      "doc": "schedule",
+      "quote": "Ashland | 310 Siding Lane, Ashland, OH | 1979 | 36,000 | Steel frame | No | 1,900,000 | 1,100,000 | 200,000 | 3,200,000"
+     },
+     {
+      "field": "area_sqft",
+      "location": "Ashland",
+      "value": "36,000 sq ft",
+      "normalized": "36000",
+      "doc": "schedule",
+      "quote": "Ashland | 310 Siding Lane, Ashland, OH | 1979 | 36,000 | Steel frame | No | 1,900,000 | 1,100,000 | 200,000 | 3,200,000"
+     },
+     {
+      "field": "construction",
+      "location": "Ashland",
+      "value": "Steel frame",
+      "normalized": "steel frame",
+      "doc": "schedule",
+      "quote": "Ashland | 310 Siding Lane, Ashland, OH | 1979 | 36,000 | Steel frame | No | 1,900,000 | 1,100,000 | 200,000 | 3,200,000"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Ashland",
+      "value": "No",
+      "normalized": "no",
+      "doc": "schedule",
+      "quote": "Ashland | 310 Siding Lane, Ashland, OH | 1979 | 36,000 | Steel frame | No | 1,900,000 | 1,100,000 | 200,000 | 3,200,000"
+     },
+     {
+      "field": "location_value",
+      "location": "Ashland",
+      "value": "$3,200,000",
+      "normalized": "3200000",
+      "doc": "schedule",
+      "quote": "Ashland | 310 Siding Lane, Ashland, OH | 1979 | 36,000 | Steel frame | No | 1,900,000 | 1,100,000 | 200,000 | 3,200,000"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$4,500,000",
+      "normalized": "4500000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,500,000 | 2,800,000 | 700,000 | 8,000,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$8,000,000",
+      "normalized": "8000000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 4,500,000 | 2,800,000 | 700,000 | 8,000,000"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Tolland Furniture Co",
+      "normalized": "tolland furniture co",
+      "doc": "claims",
+      "quote": "Policyholder | Tolland Furniture Co"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "claims",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$18,400",
+      "normalized": "18400",
+      "doc": "claims",
+      "quote": "Total paid | $18,400"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "conflict",
+      "fields": [
+       "sprinklers"
+      ],
+      "location": "Ashland",
+      "title": "Ashland sprinklers: note and schedule disagree",
+      "detail": "The covering note says both buildings are fully sprinklered, but the schedule says No for Ashland. Sprinklers change the fire risk of a 1979 warehouse full of finished furniture."
+     },
+     {
+      "kind": "conflict",
+      "fields": [
+       "building_value"
+      ],
+      "location": null,
+      "title": "Building values differ by $900,000",
+      "detail": "The application gives $5,400,000 for all buildings and the schedule totals $4,500,000. The amount to insure isn't clear until the broker confirms which is right."
+     }
+    ],
+    "email": {
+     "subject": "Tolland Furniture: two questions",
+     "body": "Hello Grace,\n\nThank you for sending Tolland Furniture Co. Two points need clearing up before we can go further:\n\n1. Is the Ashland warehouse sprinklered? Your note says both buildings are, but the schedule says No for Ashland. It affects the fire risk there.\n\n2. What is the correct total for the buildings? The application says $5,400,000 and the schedule adds up to $4,500,000. We need the right amount to insure.\n\nThank you,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Tolland Furniture Co",
+      "address": "27 Mill Street, Mansfield, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "The documents disagree on the Ashland sprinklers and on the value of the buildings.",
+    "reasons": [
+     {
+      "guideline": "K3",
+      "text": "The note says Ashland has sprinklers and the schedule says No, and the buildings are $5,400,000 on the form but $4,500,000 on the schedule."
+     }
+    ],
+    "next": "If Ashland has no sprinklers, it goes to a senior underwriter under R3, because the warehouse is 36,000 sq ft; if it has them, an underwriter can quote once the building value is settled."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "coral-bay-boat-works": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Coral Bay Boat Works LLC",
+      "normalized": "coral bay boat works llc",
+      "doc": "note",
+      "quote": "Coral Bay Boat Works LLC assembles small aluminum fishing boats in one building in Tampa."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Coral Bay Boat Works LLC",
+      "normalized": "coral bay boat works llc",
+      "doc": "application",
+      "quote": "Insured | Coral Bay Boat Works LLC"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Coral Bay Boat Works LLC",
+      "normalized": "coral bay boat works llc",
+      "doc": "claims",
+      "quote": "Policyholder | Coral Bay Boat Works LLC"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Assembles small aluminum fishing boats",
+      "normalized": "assembles small aluminum fishing boats",
+      "doc": "note",
+      "quote": "Coral Bay Boat Works LLC assembles small aluminum fishing boats in one building in Tampa."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Assembly of small aluminum boats",
+      "normalized": "assembly of small aluminum boats",
+      "doc": "application",
+      "quote": "Business | Assembly of small aluminum boats"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "property and general liability from 1 March 2027."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/01/2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Cover starts | 03/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$3,600,000",
+      "normalized": "3600000",
+      "doc": "application",
+      "quote": "Buildings, total value | $3,600,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$5,600,000",
+      "normalized": "5600000",
+      "doc": "application",
+      "quote": "Total insured value | $5,600,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$7,300,000",
+      "normalized": "7300000",
+      "doc": "application",
+      "quote": "Yearly revenue | $7,300,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "None",
+      "normalized": "0",
+      "doc": "note",
+      "quote": "it's a tidy account with no claims"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "None",
+      "normalized": "0",
+      "doc": "application",
+      "quote": "Claims in the last five years | None"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Number of claims | 0"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Total paid | $0"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Coral Bay Boat Works LLC",
+      "address": "3400 Causeway Boulevard, Tampa, FL"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "decline",
+    "summary": "The only building is in Tampa, Florida, and we don't insure Florida.",
+    "reasons": [
+     {
+      "guideline": "D1",
+      "text": "The only address is 3400 Causeway Boulevard, Tampa, FL, and Florida is not on our list of states."
+     }
+    ],
+    "next": "Quoting anyway would be an exception, so someone with higher authority would have to approve it."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {},
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these words is never in the appetite, in any season and any quantity: firework, pyrotechnic and explosive. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "copper-finch-distilling": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Copper Finch Distilling Co",
+      "normalized": "copper finch distilling co",
+      "doc": "note",
+      "quote": "Copper Finch Distilling Co makes small-batch whiskey and gin in Covington."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Copper Finch Distilling Co",
+      "normalized": "copper finch distilling co",
+      "doc": "application",
+      "quote": "Insured | Copper Finch Distilling Co"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Copper Finch Distilling Co",
+      "normalized": "copper finch distilling co",
+      "doc": "claims",
+      "quote": "Policyholder | Copper Finch Distilling Co"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Makes small-batch whiskey and gin",
+      "normalized": "makes small-batch whiskey and gin",
+      "doc": "note",
+      "quote": "Copper Finch Distilling Co makes small-batch whiskey and gin in Covington."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Distilling and barrel ageing of whiskey and gin",
+      "normalized": "distilling and barrel ageing of whiskey and gin",
+      "doc": "application",
+      "quote": "Business | Distilling and barrel ageing of whiskey and gin"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 March 2027",
+      "normalized": "2027-03-15",
+      "doc": "note",
+      "quote": "property and general liability from 15 March 2027."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/15/2027",
+      "normalized": "2027-03-15",
+      "doc": "application",
+      "quote": "Cover starts | 03/15/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$2,700,000",
+      "normalized": "2700000",
+      "doc": "application",
+      "quote": "Buildings, total value | $2,700,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$5,200,000",
+      "normalized": "5200000",
+      "doc": "application",
+      "quote": "Total insured value | $5,200,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$5,200,000",
+      "normalized": "5200000",
+      "doc": "application",
+      "quote": "Yearly revenue | $5,200,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "None",
+      "normalized": "0",
+      "doc": "note",
+      "quote": "there have been no claims in five years"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "None",
+      "normalized": "0",
+      "doc": "application",
+      "quote": "Claims in the last five years | None"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Number of claims | 0"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$0",
+      "normalized": "0",
+      "doc": "claims",
+      "quote": "Total paid | $0"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Covington",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "The still house is modern and sprinklered"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Copper Finch Distilling Co",
+      "address": "58 Cooper Row, Covington, KY"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "decline",
+    "summary": "The business distills and ages whiskey and gin, and distilling is not on our list of industries.",
+    "reasons": [
+     {
+      "guideline": "D1",
+      "text": "The application gives the business as distilling and barrel ageing of whiskey and gin, which is not an industry listed in A1."
+     }
+    ],
+    "next": "If someone sees distilling as food processing, or wants to quote anyway, that is an exception and has to be referred."
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {},
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these words is never in the appetite, in any season and any quantity: firework, pyrotechnic and explosive. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ }
+}

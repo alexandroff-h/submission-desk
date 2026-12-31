@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { act, ActionError } from "@/lib/actions";
+import { flagReason } from "@/lib/advice";
+import { viewOf } from "@/lib/case";
+import { fail, guarded } from "@/lib/http";
+import { currentPerson } from "@/lib/person";
+import { getSettings, loadAll } from "@/lib/store";
+import { workspace } from "@/lib/workspace";
+
+const Input = z.object({ ids: z.array(z.string()).min(1).max(40) });
+
+/** One press by an underwriter confirms several red-flag declines. Each still gets its own record, with that person's name. */
+export const POST = (request: Request) =>
+  guarded(async () => {
+    const input = Input.safeParse(await request.json().catch(() => null));
+    if (!input.success) return fail("Nothing to confirm.");
+    const [ws, person] = await Promise.all([workspace(), currentPerson()]);
+    const [all, { settings }] = await Promise.all([loadAll(ws), getSettings(ws)]);
+    let done = 0;
+    for (const id of input.data.ids) {
+      const self = all.find((h) => h.submission.id === id);
+      const view = self && viewOf(self, all, person, settings);
+      if (!self || !view?.flagged) continue;
+      await act(ws, self, all, person, { type: "decide", decision: "decline", reason: flagReason(view.rules) }, settings, true);
+      done++;
+    }
+    if (!done) throw new ActionError("These files have changed. Open them one by one.");
+    return NextResponse.json({ done });
+  });

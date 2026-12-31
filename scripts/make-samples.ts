@@ -25,7 +25,7 @@ const specs: Spec[] = [
 
 Please quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996.
 
-One small claim in 2024, long closed. The application, the schedule and the claims history are attached.
+There are no fireworks or explosives on site, only cutting oil. One small claim in 2024, long closed. The application, the schedule and the claims history are attached.
 
 Best regards,
 Lena Fitch

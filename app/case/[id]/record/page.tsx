@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/app/components/print-button";
 import { docsOf } from "@/lib/agents";
-import { loadCase } from "@/lib/case";
+import { people } from "@/config/client";
+import { loadCase, viewOf } from "@/lib/case";
 import { between, outcomeLabel, stamp } from "@/lib/format";
 import { identity } from "@/lib/policy-system";
 import { describe, factRows } from "@/lib/record-text";
@@ -15,9 +16,12 @@ export const metadata: Metadata = { title: "Record" };
 
 export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   const ws = await workspace();
-  const { self } = await loadCase(ws, (await params).id);
+  const { all, self, settings } = await loadCase(ws, (await params).id);
   if (!self) notFound();
   const { submission: sub, state } = self;
+  // A decided file keeps the suggestion as it was at that moment.
+  const view = viewOf(self, all, people[0], settings);
+  const said = state.final?.suggested ?? (state.triage && view.suggested && view.confidence ? { outcome: state.triage.recommendation, now: view.suggested === state.triage.recommendation ? undefined : view.suggested, sure: view.confidence.score } : null);
   const events = await getEvents(ws, sub);
   const intact = recordIntact(events);
   return (
@@ -40,7 +44,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         <h2>In short</h2>
         <dl className="sum">
           <div><dt>Information used</dt><dd>{docsOf(self).map((d) => (d.kind === "other" ? d.fileName : docLabel[d.kind])).join(", ")}{state.corrections.length > 0 && `. ${state.corrections.length} ${state.corrections.length === 1 ? "value" : "values"} corrected by a person`}</dd></div>
-          <div><dt>What the agents suggested</dt><dd>{state.triage ? `${outcomeLabel[state.triage.recommendation]}. ${state.triage.summary}` : "Not prepared yet"}</dd></div>
+          <div><dt>What the agents suggested</dt><dd>{state.triage ? `${outcomeLabel[said?.outcome ?? state.triage.recommendation]}${said && !said.now ? `, ${said.sure}% sure` : ""}. ${state.triage.summary}${said?.now ? ` After a person's changes: ${outcomeLabel[said.now].toLowerCase()}, ${said.sure}% sure.` : ""}` : "Not prepared yet"}</dd></div>
           <div><dt>Who decided</dt><dd>{state.final ? `${state.final.by}, ${stamp(state.final.at)}` : "Nobody yet"}</dd></div>
           <div><dt>Decision and why</dt><dd>{state.final ? `${state.final.decision === "quote" ? "Quote" : "Decline"}. ${state.final.reason}${state.final.filledIn ? " The rule filled in this reason, and the person confirmed it." : ""}` : "Not decided yet"}</dd></div>
         </dl>

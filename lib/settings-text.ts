@@ -25,5 +25,14 @@ const show = (k: keyof Settings, v: Settings[keyof Settings]) => {
   const unit = settingUnit[k];
   return unit === "$" ? money(v) : unit === "%" ? `${v}%` : unit ? `${v.toLocaleString("en-US")} ${unit}` : String(v);
 };
+/** A list says what came and went. A number says from what to what. */
+const change = (k: keyof Settings, a: Settings[keyof Settings], b: Settings[keyof Settings]) => {
+  if (!Array.isArray(a) || !Array.isArray(b)) return `${show(k, a)} to ${show(k, b)}`;
+  const [now, was]: string[][] = [b.map(String), a.map(String)];
+  const [plus, minus] = [now.filter((x) => !was.includes(x)), was.filter((x) => !now.includes(x))];
+  return [plus.length && `added ${plus.join(", ")}`, minus.length && `removed ${minus.join(", ")}`].filter(Boolean).join(", ");
+};
+const sameSet = (a: unknown, b: unknown) => JSON.stringify(Array.isArray(a) ? [...a].sort() : a) === JSON.stringify(Array.isArray(b) ? [...b].sort() : b);
+/** The order of a list means nothing, so it isn't a change. */
 export const describeChanges = (a: Settings, b: Settings) =>
-  (Object.keys(settingLabel) as (keyof Settings)[]).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => `${settingLabel[k]}: ${show(k, a[k])} to ${show(k, b[k])}`);
+  (Object.keys(settingLabel) as (keyof Settings)[]).filter((k) => !sameSet(a[k], b[k])).map((k) => `${settingLabel[k]}: ${change(k, a[k], b[k])}`);

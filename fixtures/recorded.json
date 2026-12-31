@@ -341,7 +341,8 @@
       "text": "The total insured value of $62,200,000 is also above the $10,000,000 that goes to a senior underwriter."
      }
     ],
-    "next": "The Chief Underwriting Officer decides whether we quote it; nothing is needed from the broker."
+    "next": "The Chief Underwriting Officer decides whether we quote it; nothing is needed from the broker.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -685,7 +686,8 @@
       "text": "The total insured value is $18,400,000, above the $10,000,000 limit, so a senior underwriter has to see it."
      }
     ],
-    "next": "Once the broker gives the year, it goes to a senior underwriter because of its value."
+    "next": "Once the broker gives the year, it goes to a senior underwriter because of its value.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -944,7 +946,19 @@
       "text": "The papers are complete and agree, and no other guideline applies: $6,300,000 in value and one claim of $12,600."
      }
     ],
-    "next": "An underwriter can price it for a 15 February 2027 start."
+    "next": "An underwriter can price it for a 15 February 2027 start.",
+    "flags": [
+     {
+      "word": "firework",
+      "applies": false,
+      "why": "The note says there are no fireworks on site."
+     },
+     {
+      "word": "explosive",
+      "applies": false,
+      "why": "The note says there are no explosives on site."
+     }
+    ]
    },
    "toolCalls": [
     {
@@ -1196,7 +1210,8 @@
       "text": "The claims history was issued on 07/20/2026, more than 90 days before the submission arrived on 12/31/2026."
      }
     ],
-    "next": "Once a new claims history shows no more than two claims and $100,000 in total, an underwriter can quote it."
+    "next": "Once a new claims history shows no more than two claims and $100,000 in total, an underwriter can quote it.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -1450,7 +1465,8 @@
       "text": "Pike and Lowe has already sent the same warehouse at 2210 Dock Street, Cleveland."
      }
     ],
-    "next": "An underwriter can quote it once a letter from the insured names this broker."
+    "next": "An underwriter can quote it once a letter from the insured names this broker.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -1712,7 +1728,8 @@
       "text": "Halden Brokerage has already sent the same warehouse at 2210 Dock Street, Cleveland."
      }
     ],
-    "next": "An underwriter can quote it once a letter from the insured names this broker."
+    "next": "An underwriter can quote it once a letter from the insured names this broker.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -1995,7 +2012,8 @@
       "text": "No other guideline applies: $9,100,000 in value, both buildings sprinklered, and two claims totaling $31,400."
      }
     ],
-    "next": "An underwriter can price it for a 1 February 2027 start."
+    "next": "An underwriter can price it for a 1 February 2027 start.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -2248,7 +2266,8 @@
       "text": "The form says the claims are to follow, and a promise to send the history later doesn't count."
      }
     ],
-    "next": "If the claims history shows fewer than three claims and no more than $100,000 paid, an underwriter can quote it."
+    "next": "If the claims history shows fewer than three claims and no more than $100,000 paid, an underwriter can quote it.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -2505,7 +2524,14 @@
       "text": "The application says the business stores and packs display fireworks from April to September, and fireworks are never in the appetite."
      }
     ],
-    "next": "Quoting anyway would be an exception, so it would have to be referred first."
+    "next": "Quoting anyway would be an exception, so it would have to be referred first.",
+    "flags": [
+     {
+      "word": "firework",
+      "applies": true,
+      "why": "The application says they store and pack display fireworks from April to September."
+     }
+    ]
    },
    "toolCalls": [
     {
@@ -2830,7 +2856,8 @@
       "text": "The note says Ashland has sprinklers and the schedule says No, and the buildings are $5,400,000 on the form but $4,500,000 on the schedule."
      }
     ],
-    "next": "If Ashland has no sprinklers, it goes to a senior underwriter under R3, because the warehouse is 36,000 sq ft; if it has them, an underwriter can quote once the building value is settled."
+    "next": "If Ashland has no sprinklers, it goes to a senior underwriter under R3, because the warehouse is 36,000 sq ft; if it has them, an underwriter can quote once the building value is settled.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -3005,7 +3032,8 @@
       "text": "The only address is 3400 Causeway Boulevard, Tampa, FL, and Florida is not on our list of states."
      }
     ],
-    "next": "Quoting anyway would be an exception, so someone with higher authority would have to approve it."
+    "next": "Quoting anyway would be an exception, so someone with higher authority would have to approve it.",
+    "flags": []
    },
    "toolCalls": [
     {
@@ -3186,7 +3214,8 @@
       "text": "The application gives the business as distilling and barrel ageing of whiskey and gin, which is not an industry listed in A1."
      }
     ],
-    "next": "If someone sees distilling as food processing, or wants to quote anyway, that is an exception and has to be referred."
+    "next": "If someone sees distilling as food processing, or wants to quote anyway, that is an exception and has to be referred.",
+    "flags": []
    },
    "toolCalls": [
     {

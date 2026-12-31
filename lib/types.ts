@@ -84,11 +84,20 @@ export const CheckerOutput = z.object({
 });
 export type CheckerOutput = z.infer<typeof CheckerOutput>;
 
+/** How the agent reads one red-flag word in its context. */
+export const FlagRead = z.object({
+  word: z.string().describe("The red-flag word, spelled as in the list."),
+  applies: z.boolean().describe("True when the business has anything to do with it, or when you can't tell. False when the documents only say there is none, or use the word for something else."),
+  why: z.string().describe("One short sentence that says what the documents say about it."),
+});
+export type FlagRead = z.infer<typeof FlagRead>;
+
 export const TriageOutput = z.object({
   recommendation: z.enum(["quote", "refer", "ask", "decline"]),
   summary: z.string().describe("One sentence with the reason. Don't name the recommendation in it."),
   reasons: z.array(z.object({ guideline: z.string().describe("The guideline's id, such as K1."), text: z.string().describe("One sentence that ties the guideline to a fact of this submission.") })),
   next: z.string().describe("One sentence: what would change this recommendation, or what happens after it."),
+  flags: z.array(FlagRead).describe("One entry for each red-flag word in the list. Empty when the list is empty."),
 });
 export type TriageOutput = z.infer<typeof TriageOutput>;
 
@@ -102,14 +111,14 @@ export type RunInfo = { mode: "live" | "recorded"; model: string; ms: number; in
 /** broker: the same reason in words for the broker, when it leads to a decline. on: the facts that an open question is about. */
 export type RuleHit = { id: string; outcome: Exclude<Outcome, "quote">; text: string; broker?: string; on?: { field: Field; location: string | null }[] };
 /** total: the value that the limits are checked against. The larger of the stated total and the sum of the locations. */
-export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number };
+export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number; /** Red-flag words that the agent read as not about this business. A person still sees each one. */ cleared: { word: string; why: string; lines: { doc: string; line: string }[] }[]; /** The word behind the decline, when no agent has read it in its context. */ unread?: string };
 
 export type Stage = "arrived" | "assistant" | "broker" | "underwriter" | "senior" | "chief" | "closed";
 /** Who holds the file at each stage. */
 export const holder: Record<Stage, Role | null> = { arrived: "assistant", assistant: "assistant", broker: "assistant", underwriter: "underwriter", senior: "senior", chief: "chief", closed: null };
 /** The offer as the underwriter saved it. */
 export type Quote = { premium: number; deductible: number | null; conditions: string[] };
-export type FinalDecision = { decision: "quote" | "decline"; reason: string; by: string; at: string; quote?: Quote; message?: string; /** The reason is the rule's own text, which the person confirmed without changing it. */ filledIn?: boolean };
+export type FinalDecision = { decision: "quote" | "decline"; reason: string; by: string; at: string; quote?: Quote; message?: string; /** What the agents suggested at that moment, and how sure that was. */ suggested?: { outcome: Outcome; /** What it became after a person typed or settled something. */ now?: Outcome; sure: number }; /** The reason is the rule's own text, which the person confirmed without changing it. */ filledIn?: boolean };
 /** What the policy system says about this file. */
 export type PolicyEntry = { submissionNumber: string; status: "Draft" | "Quoted" | "Declined"; quoteNumber?: string; errors: string[] };
 
@@ -120,7 +129,8 @@ export type CaseState = {
   corrections: CheckedFact[];
   reader?: { facts: CheckedFact[]; run: RunInfo };
   checker?: CheckerOutput & { run: RunInfo };
-  triage?: TriageOutput & { run: RunInfo };
+  /** seen: the red-flag lines the agent was shown. */
+  triage?: TriageOutput & { run: RunInfo; seen?: string[] };
   /** Set when a person changed a fact after the last run. */
   stale?: boolean;
   policy?: PolicyEntry;

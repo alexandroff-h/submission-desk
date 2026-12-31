@@ -146,14 +146,16 @@ export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: Rule
   const unfound = facts.filter((f) => !f.found).length;
   const vague = openIssues(state, rules).filter((i) => i.kind === "unclear").length;
   if (says === "decline" && !redFlagged(rules)) minus(32, "No red flag matches. The agent judged on its own that this isn't something you insure.");
-  else if (says !== rules.floor) minus(isSofter(says, rules.floor) ? 45 : 25, "The rule check, which uses no AI, came to a different answer.");
+  else if (says !== rules.floor) minus(isSofter(says, rules.floor) ? 45 : 25, "The rule check came to a different answer.");
   if (says === "quote") minus(6, "Only the agent judged that the industry fits.");
+  if (rules.cleared.length) minus(10, `Only the agent judged that ${rules.cleared.map((c) => `“${c.word}”`).join(" and ")} ${rules.cleared.length > 1 ? "aren't" : "isn't"} about this business.`);
+  if (rules.unread) minus(15, `No agent has read “${rules.unread}” in its context yet.`);
   if (unfound) minus(Math.min(40, unfound * 10), `${unfound} ${unfound === 1 ? "value was" : "values were"} not found in the documents.`);
   if (vague && says !== "decline") minus(vague * 8, "A document is vague on something.");
   if (state.stale) minus(15, "A value was corrected after the agents finished.");
   if (state.settled?.length) minus(5, "A person settled a question without a document.");
   if (state.dispute) minus(30, "The broker says the first decline was wrong.");
-  if (!reasons.length) reasons.push("The rule check agrees, and every quote was found in the documents.");
+  if (!reasons.length) reasons.push(`The rule check agrees${rules.hits.some((h) => h.id === "D1" && / is a red flag/.test(h.text)) ? ", the agent read the red-flag word in its context" : ""}, and every quote was found in the documents.`);
   score = Math.max(5, score);
   // Being sure isn't the same as being safe: a file that can end in a quote always gets its key facts checked.
   const risky = says === "quote" || says === "refer";
@@ -187,7 +189,7 @@ export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, s
   const place = flags.find((h) => / is in /.test(h.text));
   const flag = flags.find((h) => h !== place);
   const out: Anchor[] = [
-    { label: "Business", fact: operations, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) },
+    { label: "Business", fact: operations, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : rules.cleared.length ? (rules.cleared.length > 1 ? "The red-flag words aren't about them" : "The red-flag word isn't about them") : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) },
     { label: "Where", fact: locations.length ? find(facts, "address", locations[0])[0] : undefined, value: `${locations.length} ${locations.length === 1 ? "location" : "locations"} in ${states.map((c) => stateNames[c] ?? c).join(", ") || "an unknown state"}`, note: place?.text ?? (!locations.length ? "No location in the documents" : lost.length ? `No state in the address for ${lost.join(" and ")}` : "On your list of states"), stops: Boolean(place) || lost.length > 0, asks: !place && lost.length > 0 },
     { label: "Total insured value", fact: total, value: total?.value ?? "Missing", note: (more ? `The locations add up to ${money(value)}. ` : "") + (value > s.seniorAuthority ? `Above a senior's ${money(s.seniorAuthority)}` : value > s.underwriterAuthority ? `Above an underwriter's ${money(s.underwriterAuthority)}` : `Within an underwriter's ${money(s.underwriterAuthority)}`), stops: value > s.underwriterAuthority },
     { label: "Claims in five years", fact: claims, value: claims ? `${num(claims.normalized) === 0 ? "None" : `${claims.value} ${claims.normalized === "1" ? "claim" : "claims"}`}${paid && num(paid.normalized) ? `, ${paid.value} paid` : ""}` : "Missing", note: history?.text ?? hit("R4")[0]?.text ?? "History is recent enough", stops: Boolean(history ?? hit("R4")[0]), asks: Boolean(history) },

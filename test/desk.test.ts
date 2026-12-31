@@ -89,7 +89,7 @@ test("live: the agent uses its tool, and a suggestion softer than the guide is c
   process.env.ANTHROPIC_API_KEY = "test-key";
   answers = [
     message("tool_use", [{ type: "tool_use", id: "toolu_1", name: "read_appetite_guide", input: { group: "claims" } }]),
-    message("end_turn", [{ type: "text", text: JSON.stringify({ recommendation: "quote", summary: "Looks fine.", reasons: [], next: "Nothing." }) }]),
+    message("end_turn", [{ type: "text", text: JSON.stringify({ recommendation: "quote", summary: "Looks fine.", reasons: [], flags: [], next: "Nothing." }) }]),
   ];
   self = { ...self, state: await agents.runStep("triage", self, all, defaults) };
   delete process.env.ANTHROPIC_API_KEY;
@@ -277,7 +277,7 @@ test("the rules can change: a new red flag, a lower limit and a new state all co
     const self = await prepare(all.find((h) => h.submission.id === id)!, all);
     return viewOf(self, all, nora, settings);
   };
-  assert.equal((await look("copper-finch-distilling", { redFlags: ["distilling"] })).confidence!.level, "quick");
+  assert.equal((await look("copper-finch-distilling", { redFlags: ["distilling"] })).confidence!.level, "check", "no agent has read the new word in its context yet");
   assert.equal((await look("kessler-machine-shop", { underwriterAuthority: 5_000_000 })).route!.person.name, "Ruth Calder");
   assert.equal((await look("coral-bay-boat-works", { states: ["OH", "FL"] })).rules!.floor, "quote");
   assert.notEqual(versionOf({ ...defaults, readAt: 60 }), versionOf(defaults), "a changed rule is a new version");
@@ -390,6 +390,111 @@ test("the record says which rules applied and when a rule filled in the reason",
   assert.equal(lines["Rules in force"], `Version ${versionOf(defaults)}`);
   assert.match(lines["Where the reason comes from"], /rule filled it in/);
   assert.equal(self.state.final!.filledIn, true);
+});
+
+test("a red-flag word is read in context, and only a reading of every line takes the flag away", async () => {
+  const { readingOf, mentionsOf, keyOf } = await import("../lib/flags");
+  const id = "kessler-machine-shop";
+  await run("c", id);
+  const now = await look("c", id);
+  assert.deepEqual([now.outcome, now.rules!.floor, now.rules!.cleared.map((c) => c.word)], ["quote", "quote", ["fireworks", "explosives"]]);
+  assert.ok(now.rules!.cleared.every((c) => c.why && c.lines.every((l) => /no fireworks or explosives/i.test(l.line))), "the reason and the line stay on the screen");
+  assert.equal(now.confidence!.level, "check", "a person still checks it");
+  assert.equal((await look("c", id, nora, { ...defaults, redFlags: [...defaults.redFlags, "cutting oil"] })).outcome, "decline", "a word the agent never read counts");
+  const self = await find("c", id);
+  const said = self.state.triage!;
+  await store.saveState("c", { ...self.state, triage: { ...said, flags: said.flags.map((f) => ({ ...f, applies: true })) } });
+  assert.equal((await look("c", id)).rules!.floor, "decline", "a word the agent confirms counts");
+  await store.saveState("c", { ...self.state, triage: { ...said, flags: [] } });
+  assert.equal((await look("c", id)).rules!.floor, "decline", "a word the agent skipped counts");
+  await store.saveState("c", { ...self.state, replies: [reply("They also store fireworks for a neighbour.")] });
+  assert.equal((await look("c", id)).rules!.floor, "decline", "a line that came after the reading counts");
+  const docs = [reply("No fireworks on site.\nFireworks are sold in July.")];
+  const lines = mentionsOf([], docs, ["firework"]);
+  const read = (flags: { word: string; applies: boolean; why: string }[]) => readingOf("firework", lines, { flags, seen: lines.map(keyOf) });
+  assert.equal(lines.length, 2);
+  assert.equal(read([{ word: "firework", applies: false, why: "None" }, { word: "“Fireworks”", applies: true, why: "Sold" }])!.applies, true, "the word as the document has it counts too");
+  assert.equal(mentionsOf([], [reply("No lithium battery storage.\nWe recycle lithium\nbattery packs.")], ["lithium battery"]).length, 2, "a word that a PDF broke over two lines is found as well");
+  assert.equal(read([{ word: "Firework", applies: false, why: "None" }, { word: "firework", applies: true, why: "Sold" }])!.applies, true, "the stricter of two answers wins");
+});
+
+test("a saved answer never clears a red-flag word that a person typed", async () => {
+  const id = "kessler-machine-shop";
+  await run("t", id);
+  await act("t", id, nora, { type: "correct", field: "operations", location: null, value: "Machine shop. Also stores fireworks in summer" } as never);
+  assert.equal((await look("t", id)).rules!.floor, "decline");
+  const all = await store.loadAll("t");
+  await store.saveState("t", await agents.runStep("triage", all.find((h) => h.submission.id === id)!, all, defaults));
+  assert.equal((await look("t", id)).rules!.floor, "decline");
+});
+
+test("a red-flag word that no agent has read can't be confirmed in one press", async () => {
+  const id = "sparrowhawk-displays";
+  await run("u", id);
+  assert.equal((await look("u", id, owen)).flagged, true);
+  const now = await look("u", id, owen, { ...defaults, redFlags: ["packing"] });
+  assert.deepEqual([now.flagged, now.outcome, now.confidence!.level], [false, "decline", "check"]);
+  assert.match(now.confidence!.reasons.join(" "), /No agent has read “packing”/);
+});
+
+test("a file leaves the one-press list when a value changes, and one rule word never answers for another", async () => {
+  const id = "sparrowhawk-displays";
+  await run("v", id);
+  await act("v", id, owen, { type: "correct", field: "revenue", location: null, value: "9,000,000" });
+  assert.equal((await look("v", id, owen)).flagged, false);
+  const { readingOf, mentionsOf, keyOf } = await import("../lib/flags");
+  const { queueOf } = await import("../lib/queue");
+  const words = ["fire", "firework"];
+  const all = mentionsOf([], [reply("No fireworks on site.\nThe troupe performs with open fire.")], words);
+  const read = { flags: [{ word: "fireworks", applies: false, why: "None on site" }], seen: all.map(keyOf) };
+  const of = (w: string) => readingOf(w, all.filter((m) => m.word === w), read, words)?.applies;
+  assert.deepEqual([of("firework"), of("fire")], [false, undefined]);
+  const self = await find("v", id);
+  await store.saveState("v", { ...self.state, triage: undefined });
+  const row = queueOf(await store.loadAll("v"), owen, defaults).flatMap((g) => g.rows).find((r) => r.id === id)!;
+  assert.match(row.why, /^The agents haven't finished\. .*red flag/);
+});
+
+test("two changes to the rules at the same moment both stay", async () => {
+  await Promise.all(["a", "b", "c", "d"].map((who) => store.changeSettings("y", async (now) => store.saveSettings("y", { ...now, log: [{ at: who, who, version: "", changes: [] }, ...now.log] }))));
+  assert.equal((await store.getSettings("y")).log.length, 4);
+  const { describeChanges } = await import("../lib/settings-text");
+  assert.deepEqual(describeChanges(defaults, { ...defaults, states: [...defaults.states].reverse() }), [], "order isn't a change");
+  assert.deepEqual(describeChanges(defaults, { ...defaults, redFlags: [...defaults.redFlags.slice(1), "distilling"] }), ["Red-flag words: added distilling, removed firework"]);
+});
+
+test("every prepared file shows a reason and how sure the suggestion is, to everyone", async () => {
+  const { queueOf } = await import("../lib/queue");
+  for (const h of inbox()) await run("e", h.submission.id);
+  await act("e", "sparrowhawk-displays", owen, { type: "decide", decision: "decline", reason: "Fireworks" });
+  const all = await store.loadAll("e");
+  for (const who of people) {
+    const rows = queueOf(all, who, defaults).flatMap((g) => g.rows);
+    assert.equal(rows.length, all.length);
+    assert.deepEqual(rows.filter((r) => !r.why.trim() || !/^\d+% sure$/.test(r.sure)).map((r) => r.id), []);
+  }
+  for (const h of all) assert.ok(viewOf(h, all, nora, defaults).confidence!.reasons.length, `${h.submission.id} says why`);
+});
+
+test("the record keeps how sure the suggestion was, with the reasons", async () => {
+  const { describe } = await import("../lib/record-text");
+  const id = "kessler-machine-shop";
+  await run("k", id);
+  await act("k", id, nora, { type: "pass" } as never);
+  const self = await act("k", id, owen, { type: "decide", decision: "decline", reason: "Not for us this year" });
+  assert.deepEqual([self.state.final!.suggested!.outcome, typeof self.state.final!.suggested!.sure], ["quote", "number"]);
+  assert.match(JSON.stringify((await store.getEvents("k", self.submission)).map((e) => describe(e))), /"How sure","\d+%\. /);
+});
+
+test("a decided file says what the agents suggested, apart from what a person changed", async () => {
+  const id = "tolland-furniture";
+  await run("z", id);
+  await act("z", id, nora, { type: "correct", field: "sprinklers", location: "Ashland", value: "Yes" });
+  await act("z", id, nora, { type: "correct", field: "building_value", location: null, value: "$4,500,000" });
+  assert.equal((await look("z", id)).outcome, "quote");
+  await act("z", id, nora, { type: "pass" });
+  const self = await act("z", id, owen, { type: "decide", decision: "quote", reason: "Fine now", premium: 9000 });
+  assert.deepEqual([self.state.final!.suggested!.outcome, self.state.final!.suggested!.now], ["ask", "quote"]);
 });
 
 test("a changed rule moves a prepared file with a new red flag to an underwriter", async () => {

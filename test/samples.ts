@@ -5,7 +5,7 @@ import type { Submission } from "../lib/types";
 
 /** What each sample tests, what it should lead to, and the guidelines the guide check should name. */
 export const expected: Record<string, { tests: string; outcome: Outcome; rules: string[]; /** When plain code alone would say something else. */ guide?: Outcome }> = {
-  "kessler-machine-shop": { tests: "Clean and complete", outcome: "quote", rules: [] },
+  "kessler-machine-shop": { tests: "Complete, and says “no fireworks”", outcome: "quote", rules: [] },
   "ridgeway-foods": { tests: "Claims history only promised", outcome: "ask", rules: ["K1"] },
   "ridgeway-foods+reply": { tests: "The same file after the broker's reply", outcome: "quote", rules: [] },
   "lakefront-self-storage": { tests: "Claims history older than 90 days", outcome: "ask", rules: ["K1"] },

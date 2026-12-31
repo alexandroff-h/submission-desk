@@ -41,7 +41,7 @@ function Files({ group: g }: { group: Group }) {
       {g.rows.map((r) => (
         <li className="entry" key={r.id}>
           <div><Link href={`/case/${r.id}`}>{r.name}</Link><p>{r.from}</p></div>
-          <RowStatus id={r.id}>{r.why}</RowStatus>
+          <RowStatus id={r.id}><span className="why">{r.why}</span></RowStatus>
           <p className="num">{r.value}</p>
           <p className="num">{r.look || r.when}{r.sure && <small>{r.sure}</small>}</p>
         </li>

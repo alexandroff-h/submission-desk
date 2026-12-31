@@ -12,8 +12,8 @@
     "id": "note",
     "kind": "note",
     "fileName": "Email",
-    "text": "Hello,\n\nPlease quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996.\n\nOne small claim in 2024, long closed. The application, the schedule and the claims history are attached.\n\nBest regards,\nLena Fitch\nOrchard Risk",
-    "sha256": "460a85e8ab92cf875719f8cba8d8a468635048f794fe3440ebb7d406a834fc1e"
+    "text": "Hello,\n\nPlease quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996.\n\nThere are no fireworks or explosives on site, only cutting oil. One small claim in 2024, long closed. The application, the schedule and the claims history are attached.\n\nBest regards,\nLena Fitch\nOrchard Risk",
+    "sha256": "1f51426153a83899cfd5fe191ebcb44e43a17fab00772c35eb9aa71c24a1ec94"
    },
    {
     "id": "application",

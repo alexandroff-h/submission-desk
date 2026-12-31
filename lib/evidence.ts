@@ -26,6 +26,14 @@ export function evidenceOf(docs: Doc[], f: CheckedFact): Evidence | null {
   return { ...base, text: sentence(doc.text, f.quote) };
 }
 
+/** A line that holds a red-flag word. */
+export function lineOf(docs: Doc[], { doc: id, line }: { doc: string; line: string }): Evidence | null {
+  const doc = docs.find((d) => d.id === id);
+  if (!doc) return null;
+  const cells = line.split(" | ").filter(Boolean);
+  return { doc: id, from: docName(doc), quote: line, field: "operations", ...(cells.length > 1 ? { lines: [{ label: cells[0], value: cells.slice(1).join(", "), hit: true }] } : { text: ["", line, ""] }) };
+}
+
 /** A gap has no words to quote, so this shows the row with the empty cell. */
 export function gapOf(docs: Doc[], field: Field, location: string | null): Evidence | null {
   for (const doc of docs) {

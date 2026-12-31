@@ -115,7 +115,8 @@ summary > span { color: var(--soft); font-weight: 400; }
 
 .file h1 { margin-top: 1.75rem; }
 .lead { font-size: var(--t-lead); color: var(--soft); margin-top: 0.4rem; }
-.sure { margin-top: 0.75rem; }
+.sure { margin-top: 0.9rem; }
+.sure ul { margin-top: 0.2rem; }
 .sure ul, .checks ul, .in details ul { list-style: disc; padding-left: 1.15rem; color: var(--soft); }
 .warn { background: var(--card); border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--field-line); padding: 0.85rem 1rem; margin-top: 1.25rem; }
 .file > div > .note { margin-top: 0.75rem; }
@@ -278,6 +279,7 @@ summary > span { color: var(--soft); font-weight: 400; }
 .entry:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-card); }
 .entry div > p, .entry small { font-size: var(--t-small); color: var(--soft); }
 .entry small { display: block; }
+.why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .entry .num { text-align: right; color: var(--soft); }
 @media (hover: hover) and (pointer: fine) { .entry:hover { background: color-mix(in srgb, var(--hover) 55%, transparent); } }
 @media (max-width: 56rem) {
@@ -324,6 +326,13 @@ summary > span { color: var(--soft); font-weight: 400; }
 .words li { background: var(--bg); border-radius: 7px; padding: 0.2rem 0.6rem; }
 .rules .save { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
 .rules .save > p { flex: 1 1 18rem; }
+.rules fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.approval { box-shadow: inset 0 0 0 1px var(--field-line); }
+.approval ul { list-style: disc; padding-left: 1.15rem; margin-bottom: 0.6rem; }
+.approval .sum { margin-top: 1rem; }
+.approval .actions { margin-top: 1.25rem; }
+.block.approval > .actions > .btn { margin-top: 0; }
+.tests .date { white-space: nowrap; }
 
 /* ---------- motion ---------- */
 @keyframes mark { from { background-color: transparent; } }

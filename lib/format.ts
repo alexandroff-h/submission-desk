@@ -1,6 +1,8 @@
 import type { Outcome } from "../config/guide";
 import type { Stage } from "./types";
 
+/** A person may leave the full stop out. The next sentence needs it. */
+export const sentence = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 export const money = (n: number) => "$" + n.toLocaleString("en-US");
 export const outcomeLabel: Record<Outcome, string> = { quote: "Quote", refer: "Refer", ask: "Ask the broker", decline: "Decline" };
 export const stageLabel: Record<Stage, string> = {

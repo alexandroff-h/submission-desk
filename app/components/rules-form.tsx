@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { client, type Person } from "@/config/client";
 import { stateNames, type Settings } from "@/config/guide";
 import { settingLabel, settingUnit } from "@/lib/settings-text";
@@ -12,7 +12,7 @@ type Key = keyof Settings;
 /** Values that Dana Whitfield confirmed. The rest are assumptions. */
 const confirmed = new Set<Key>(["underwriterAuthority", "seniorAuthority", "claimsHistoryDays"]);
 const sections: { title: string; text: string; keys: Key[]; then?: string }[] = [
-  { title: "Red flags", text: "Always a no. These files skip the assistant and go straight to an underwriter, who confirms the decline.", keys: ["redFlags", "states", "buildingFlags"] },
+  { title: "Red flags", text: "Always a no. These files skip the assistant and go straight to an underwriter, who confirms the decline. A word is read in its context first, so “no fireworks” doesn't count.", keys: ["redFlags", "states", "buildingFlags"] },
   { title: "Who may quote what", text: "Every file goes straight to the first person whose limit covers it. Above both limits it goes to the Chief Underwriting Officer.", keys: ["underwriterAuthority", "seniorAuthority"] },
   { title: "Straight to a senior underwriter", text: "Whatever the size, when a file has any of these.", keys: ["oldestYearBuilt", "areaNeedingSprinklers", "referClaims", "referClaimsTotal", "maxRevenue", "maxLiabilityLimit"] },
   { title: "Ask the broker first", text: "Also when a document is missing, a building detail is missing, or two documents disagree.", keys: ["claimsHistoryDays"] },
@@ -24,14 +24,31 @@ const typed = (s: Settings) => Object.fromEntries((Object.keys(settingLabel) as 
 
 export function RulesForm({ saved, editable, chief }: { saved: Settings; editable: boolean; chief: Person }) {
   const router = useRouter();
-  const [values, setValues] = useState(() => typed(saved));
+  /** Only what the person changed, so a rule that someone else approved meanwhile isn't undone. */
+  const [edits, setEdits] = useState<Partial<Record<Key, string>>>({});
+  const values = { ...typed(saved), ...edits };
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ error?: string; text?: string; at?: Key }>({});
+  /** What the change would do. Nothing counts until the person approves it. */
+  const [review, setReview] = useState<{ body: Record<string, unknown>; changes: string[]; moved: string[] } | null>(null);
+  const edit = (k: Key, v: string) => { setEdits({ ...edits, [k]: v }); setSaid({}); };
   const changed = JSON.stringify(values) !== JSON.stringify(typed(saved));
 
-  const save = async (e: React.FormEvent) => {
+  const post = async (body: Record<string, unknown>) => {
+    setBusy(true);
+    const r = await send<{ changes: string[]; moved: string[]; saved: boolean }>("/api/settings", body);
+    setBusy(false);
+    if (r.error === undefined) return r.data;
+    setReview(null);
+    setSaid({ error: r.error, at: r.field as Key | undefined });
+    if (r.field) focusOn(`#${r.field}`);
+    else router.refresh();
+    return null;
+  };
+  const look = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy || !changed) return;
+    if (busy || !changed || review) return;
+    setSaid({});
     const body: Record<string, unknown> = {};
     for (const k of Object.keys(settingLabel) as Key[]) {
       const raw = values[k].trim();
@@ -42,20 +59,26 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
         body[k] = n;
       }
     }
-    setBusy(true);
-    const r = await send<{ changes: string[]; moved: string[] }>("/api/settings", body);
-    setBusy(false);
-    if (r.error !== undefined) {
-      setSaid({ error: r.error, at: r.field as Key | undefined });
-      return r.field ? focusOn(`#${r.field}`) : undefined;
-    }
-    const n = r.data.moved.length;
-    setSaid({ text: n ? `Saved. ${n} open ${n === 1 ? "file reads" : "files read"} differently now: ${r.data.moved.join("; ")}.` : "Saved. No open file changes." });
-    router.refresh();
+    const would = await post(body);
+    if (!would) return;
+    if (!would.changes.length) { setEdits({}); return setSaid({ text: "These are the rules already in use." }); }
+    setReview({ body, ...would });
+    focusOn("#review h2");
+  };
+  const approve = async () => {
+    if (busy || !review) return;
+    const done = await post({ ...review.body, approve: review.changes });
+    if (!done) return;
+    setReview(null);
+    setSaid({ text: `Approved. The new rules count from now on.${done.moved.length ? ` Now different: ${done.moved.join("; ")}.` : ""}` });
+    startTransition(() => { router.refresh(); setEdits({}); });
+    focusOn("#said");
   };
 
   return (
-    <form onSubmit={save} className="rules">
+    <form onSubmit={look} className="rules">
+      <fieldset disabled={review !== null}>
+      <legend className="sr">Rules</legend>
       {sections.map((s) => (
         <section className="block" key={s.title}>
           <h2>{s.title}</h2>
@@ -68,11 +91,11 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
                   <label htmlFor={k}>{settingLabel[k]} <span className="note">{confirmed.has(k) ? client.short : "assumed"}</span></label>
                   {k === "redFlags" || k === "states" || k === "buildingFlags" ? (
                     <>
-                      {editable ? <textarea id={k} rows={2} aria-invalid={said.at === k} aria-describedby={said.at === k ? `${k}-error` : undefined} value={values[k]} onChange={(e) => setValues({ ...values, [k]: e.target.value })} /> : <ul className="words" id={k}>{saved[k].map((w) => <li key={w}>{k === "states" ? (stateNames[w] ?? w) : w}</li>)}</ul>}
+                      {editable ? <textarea id={k} rows={2} aria-invalid={said.at === k} aria-describedby={said.at === k ? `${k}-error` : undefined} value={values[k]} onChange={(e) => edit(k, e.target.value)} /> : <ul className="words" id={k}>{saved[k].map((w) => <li key={w}>{k === "states" ? (stateNames[w] ?? w) : w}</li>)}</ul>}
                       {editable && <p className="note">{hint[k]}</p>}
                     </>
                   ) : editable ? (
-                    <span className="unit">{unit === "$" && "$"}<input id={k} inputMode="numeric" autoComplete="off" aria-invalid={said.at === k} aria-describedby={said.at === k ? `${k}-error` : undefined} value={values[k]} onChange={(e) => setValues({ ...values, [k]: e.target.value })} />{unit && unit !== "$" && unit}</span>
+                    <span className="unit">{unit === "$" && "$"}<input id={k} inputMode="numeric" autoComplete="off" aria-invalid={said.at === k} aria-describedby={said.at === k ? `${k}-error` : undefined} value={values[k]} onChange={(e) => edit(k, e.target.value)} />{unit && unit !== "$" && unit}</span>
                   ) : (
                     <b id={k}>{unit === "$" && "$"}{values[k]}{unit === "%" ? "%" : unit && unit !== "$" ? ` ${unit}` : ""}</b>
                   )}
@@ -83,11 +106,24 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
           </div>
         </section>
       ))}
-      <div className="save" role="status">
-        {editable ? <button className="btn main" aria-disabled={busy || !changed}>Save the rules</button> : <SwitchTo person={chief} />}
-        {said.error && !said.at && <p className="error">{said.error}</p>}
-        {said.text && <p>{said.text}</p>}
-      </div>
+      </fieldset>
+      {review ? (
+        <section className="block approval" id="review">
+          <h2>Approve this change?</h2>
+          <ul>{review.changes.map((c) => <li key={c}>{c}</li>)}</ul>
+          <p>{review.moved.length ? `${review.moved.length} open ${review.moved.length === 1 ? "file reads" : "files read"} differently with it: ${review.moved.join("; ")}.` : "No open file changes."} Your approval is kept with your name.</p>
+          <div className="actions">
+            <button type="button" className="btn main" aria-disabled={busy} onClick={approve}>Approve and use it</button>
+            <button type="button" className="btn" onClick={() => { setReview(null); focusOn("#redFlags"); }}>Keep editing</button>
+          </div>
+        </section>
+      ) : (
+        <div className="save" role="status">
+          {editable ? <button className="btn main" aria-disabled={busy || !changed}>Review the change</button> : <SwitchTo person={chief} />}
+          {said.error && !said.at && <p className="error">{said.error}</p>}
+          {said.text && <p id="said" tabIndex={-1}>{said.text}</p>}
+        </div>
+      )}
     </form>
   );
 }

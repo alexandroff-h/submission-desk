@@ -1,12 +1,12 @@
 {
- "at": "2026-12-31T17:55:52.632Z",
+ "at": "2026-12-31T21:08:23.234Z",
  "mode": "recorded",
- "version": "d8437136",
+ "version": "d290e253",
  "rows": [
   {
    "key": "kessler-machine-shop",
    "name": "Kessler Machine Shop LLC",
-   "tests": "Clean and complete",
+   "tests": "Complete, and says “no fireworks”",
    "expected": "quote",
    "got": "quote",
    "guide": "quote",

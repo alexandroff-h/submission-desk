@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { rulesNeed, targetsOf, toType } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
-import { evidenceOf, gapOf, readingsOf, type Evidence } from "@/lib/evidence";
+import { evidenceOf, gapOf, lineOf, readingsOf, type Evidence } from "@/lib/evidence";
 import { isClear } from "@/lib/facts";
 import { fields, type CheckedFact, type Field, type Issue } from "@/lib/types";
 import { focusOn } from "./focus";
@@ -46,12 +46,13 @@ const Typed = ({ fact }: { fact: CheckedFact }) => (
 );
 
 /** One finding with its source, for facts that decide the file. */
-export function Card({ view, fact, title, show }: { view: CaseView; fact?: CheckedFact; title: string; show: Show }) {
-  const e = fact && evidenceOf([...view.submission.docs, ...view.state.replies], fact);
+export function Card({ view, fact, title, show, said }: { view: CaseView; fact?: CheckedFact; title: string; show: Show; /** A line of a document, or one that a person typed. */ said?: { doc: string; line: string } }) {
+  const docs = [...view.submission.docs, ...view.state.replies];
+  const e = said ? lineOf(docs, said) : fact && evidenceOf(docs, fact);
   return (
     <div className="card">
       <h3>{title}</h3>
-      {e ? <Piece e={e} show={show} /> : fact && <div className="src"><p>{fact.value}{fact.by && `, typed by ${fact.by}`}</p></div>}
+      {e ? <Piece e={e} show={show} /> : said ? <div className="src"><p>“{said.line}”, typed by a person</p></div> : fact && <div className="src"><p>{fact.value}{fact.by && `, typed by ${fact.by}`}</p></div>}
     </div>
   );
 }

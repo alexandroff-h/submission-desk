@@ -3,12 +3,12 @@ import { nextUp, people, roleTitle, type Person } from "../config/client";
 import type { Settings } from "../config/guide";
 import { draftQuote, flagReason, rulesNeed, secondLook, whyNoQuote } from "./advice";
 import { docsOf } from "./agents";
-import { viewOf } from "./case";
+import { canPress, viewOf } from "./case";
 import { find, readTyped } from "./facts";
 import { outcomeLabel } from "./format";
 import { createSubmission, declineSubmission, requestQuote, toPolicySystem, type Held } from "./policy-system";
 import { isSofter, redFlagged } from "./rules";
-import { addEvent, nextEntryNumber, saveState } from "./store";
+import { addEvent, getState, nextEntryNumber, saveState } from "./store";
 import { fieldNames, fields, holder, type CaseState, type Doc } from "./types";
 import { versionOf } from "./version";
 
@@ -41,6 +41,8 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
   if (action.type === "dispute") return dispute(ws, self, all, person, action.text, settings);
   if (holder[state.stage] !== person.role) throw new ActionError(state.stage === "closed" ? "This submission is already decided." : `This submission is with the ${roleTitle[holder[state.stage]!]} now.`);
   const view = viewOf(self, all, person, settings);
+  // What the suggestion became once a person typed or settled something.
+  const moved = view.suggested && view.suggested !== self.state.triage?.recommendation ? view.suggested : undefined;
   person = view.person;
   const payload = toPolicySystem(self, view.facts);
   const at = new Date().toISOString();
@@ -85,17 +87,17 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (state.stage !== "assistant") throw new ActionError("This submission isn't ready for a mail to the broker.");
       const edited = action.body !== state.checker?.email?.body || action.subject !== state.checker?.email?.subject;
       const asked = { subject: action.subject, body: action.body, by: person.name, at };
-      return save({ ...state, stage: "broker", asked, handover: undefined, firstResponseAt: state.firstResponseAt ?? at }, "Approved the mail to the broker", { ...asked, changedByPerson: edited });
+      return save({ ...state, stage: "broker", asked, handover: undefined, firstResponseAt: state.firstResponseAt ?? at }, "Approved the mail to the broker", { ...asked, changedByPerson: edited, confidence: view.confidence, suggestionNow: moved });
     }
     case "pass": {
       if (!state.triage) throw new ActionError("Wait until the agents finish.");
       const { person: to, why } = view.route!;
       const policy = state.policy ?? createSubmission(await nextEntryNumber(ws), payload);
-      return save({ ...state, stage: to.role as CaseState["stage"], policy, handover: undefined, flagged: false }, `Passed to ${to.name}`, { route: why, rulesVersion: versionOf(settings), policySystem: policy, sent: payload, facts: snapshot(view.facts), openQuestions: view.open.map((i) => i.title) });
+      return save({ ...state, stage: to.role as CaseState["stage"], policy, handover: undefined, flagged: false }, `Passed to ${to.name}`, { route: why, confidence: view.confidence, suggestionNow: moved, rulesVersion: versionOf(settings), policySystem: policy, sent: payload, facts: snapshot(view.facts), openQuestions: view.open.map((i) => i.title) });
     }
     case "decide": {
       if (person.role === "assistant") throw new ActionError("An underwriter decides. Pass the file on.");
-      const basis = { reason: action.reason, agentSuggestion: state.triage?.recommendation, confidence: view.confidence, guideCheck: view.rules, rulesVersion: versionOf(settings), rules: settings, agentVersion: state.triage?.run.version, facts: snapshot(view.facts), documents: docsOf(self).map((d) => ({ name: d.fileName, sha256: d.sha256 })) };
+      const basis = { reason: action.reason, agentSuggestion: state.triage?.recommendation, confidence: view.confidence, suggestionNow: moved, guideCheck: view.rules, rulesVersion: versionOf(settings), rules: settings, agentVersion: state.triage?.run.version, facts: snapshot(view.facts), documents: docsOf(self).map((d) => ({ name: d.fileName, sha256: d.sha256 })) };
       if (action.decision === "return") return save({ ...state, stage: "assistant", handover: { reason: action.reason, by: person.name, at, back: true } }, "Sent back to the assistant", { reason: action.reason });
       if (action.decision === "refer") {
         const to = nextUp(person, view.totalValue, settings);
@@ -112,7 +114,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (quote && policy.status !== "Quoted") throw new ActionError(`The policy system can't quote this yet. ${policy.errors.join(" ")}`);
       const message = action.decision === "decline" ? action.message || view.declineMessage : undefined;
       const filledIn = action.decision === "decline" && redFlagged(view.rules) && action.reason === flagReason(view.rules);
-      const final = { decision: action.decision, reason: action.reason, by: person.name, at, ...(filledIn && { filledIn }), ...(quote && { quote }), ...(message && { message }) };
+      const final = { decision: action.decision, reason: action.reason, by: person.name, at, ...(filledIn && { filledIn }), ...(view.suggested && view.confidence && { suggested: { outcome: state.triage!.recommendation, ...(moved && { now: moved }), sure: view.confidence.score } }), ...(quote && { quote }), ...(message && { message }) };
       return save({ ...state, stage: "closed", final, policy, firstResponseAt: state.firstResponseAt ?? at }, `Decided: ${outcomeLabel[action.decision].toLowerCase()}`, { ...basis, reasonFilledIn: filledIn, confirmedFromList: fromList || undefined, authority: person.authority, quote, declineMessage: message, policySystem: policy, differsFromSuggestionOrGuide: Boolean(against) });
     }
   }
@@ -140,7 +142,10 @@ async function sendFlagged(ws: string, self: Held, all: Held[], settings: Settin
   if (state.stage !== "assistant" || !state.triage || state.dispute || state.handover) return state;
   const view = viewOf(self, all, people[0], settings);
   if (!redFlagged(view.rules)) return state;
-  const clear = press && state.triage.recommendation === "decline" && view.confidence?.level === "quick";
+  // Someone may have changed the file since it was loaded. Then this starts again from what is there now.
+  const latest = await getState(ws, submission.id);
+  if (JSON.stringify(latest) !== JSON.stringify(state)) return sendFlagged(ws, { submission, state: latest }, all, settings, what, press);
+  const clear = press && canPress(state, view.rules, view.confidence);
   const to = view.route!.person;
   const next: CaseState = { ...state, stage: to.role as CaseState["stage"], flagged: clear };
   await saveState(ws, next);
@@ -150,8 +155,9 @@ async function sendFlagged(ws: string, self: Held, all: Held[], settings: Settin
 export const routeFlagged = (ws: string, self: Held, all: Held[], settings: Settings) => sendFlagged(ws, self, all, settings, (name, clear) => (clear ? `Sent to ${name} to confirm a decline` : `Sent to ${name} to decide`), true);
 
 /** A changed rule can put a red flag on a file that was already prepared. An underwriter opens it, because the agents hadn't seen that rule. */
+export const routeNewFlag = (ws: string, self: Held, all: Held[], settings: Settings) => sendFlagged(ws, self, all, settings, (name) => `A changed rule sent it to ${name}`, false);
 export async function routeNewFlags(ws: string, all: Held[], settings: Settings) {
-  for (const self of all) await sendFlagged(ws, self, all, settings, (name) => `A changed rule sent it to ${name}`, false);
+  for (const self of all) await routeNewFlag(ws, self, all, settings);
 }
 
 const snapshot = (facts: ReturnType<typeof viewOf>["facts"]) => facts.map((f) => ({ fact: fields[f.field].label, location: f.location, value: f.value, source: f.by ? `corrected by ${f.by}` : `${f.doc}: "${f.quote}"`, foundInDocument: f.by ? null : f.found }));

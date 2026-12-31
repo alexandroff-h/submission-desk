@@ -9,7 +9,7 @@ export function Queue({ groups, current }: { groups: Group[]; current: string })
   const list = (g: Group) => (
     <section key={g.key}>
       <h2>{g.title} <span>{g.rows.length}</span></h2>
-      <ul>{g.rows.map((r) => <li key={r.id}><Link href={`/case/${r.id}`} aria-current={r.id === current ? "page" : undefined}><b>{r.name}</b><small>{g.key === "pass" && r.value ? `${r.value}. ` : ""}{r.why}</small></Link></li>)}</ul>
+      <ul>{g.rows.map((r) => <li key={r.id}><Link href={`/case/${r.id}`} aria-current={r.id === current ? "page" : undefined}><b>{r.name}</b><small>{r.sure && `${r.sure}. `}{r.why}</small></Link></li>)}</ul>
     </section>
   );
   return (

@@ -122,6 +122,7 @@ const key = {
   state: (ws: string, id: string) => `ws:${ws}:case:${id}`,
   events: (ws: string, id: string) => `ws:${ws}:events:${id}`,
   settings: (ws: string) => `ws:${ws}:settings`,
+  rulesLock: (ws: string) => `ws:${ws}:settings-lock`,
   entries: (ws: string) => `ws:${ws}:entries`,
   lock: (ws: string, id: string) => `ws:${ws}:lock:${id}`,
   steps: () => `steps:${new Date().toISOString().slice(0, 10)}`,
@@ -158,12 +159,29 @@ export async function loadAll(ws: string): Promise<Held[]> {
 }
 
 export type SettingsChange = { at: string; who: string; version: string; changes: string[] };
-export type SavedSettings = { settings: Settings; log: SettingsChange[] };
+/** A person's yes to the agents: the model and the instructions. A rule change has its own, in the log. */
+export type Approval = { version: string; who: string; at: string };
+export type SavedSettings = { settings: Settings; log: SettingsChange[]; approvals?: Approval[] };
 export async function getSettings(ws: string): Promise<SavedSettings> {
   const found = await db.get(key.settings(ws));
   return found ? (JSON.parse(found) as SavedSettings) : { settings: defaults, log: [] };
 }
 export const saveSettings = (ws: string, saved: SavedSettings) => db.set(key.settings(ws), JSON.stringify(saved));
+
+/** One change to the rules or approvals at a time, so two can't undo each other. */
+export async function changeSettings<T>(ws: string, job: (now: SavedSettings) => Promise<T>): Promise<T> {
+  for (let i = 0; i < 50; i++) {
+    if (await db.claim(key.rulesLock(ws), 15)) {
+      try {
+        return await job(await getSettings(ws));
+      } finally {
+        await db.drop([key.rulesLock(ws)]);
+      }
+    }
+    await new Promise((r) => setTimeout(r, 60 + Math.random() * 100));
+  }
+  throw new Error("The rules are busy.");
+}
 
 export const nextEntryNumber = (ws: string) => db.count(key.entries(ws));
 /** One agent run at a time on a file. */

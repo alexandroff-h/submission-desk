@@ -3,6 +3,7 @@ import { z } from "zod";
 import recorded from "../../fixtures/recorded.json";
 import type { Settings } from "../../config/guide";
 import { current } from "../facts";
+import { keyOf, mentionsOf } from "../flags";
 import { checkQuotes } from "../grounding";
 import { readSchedule } from "../schedule";
 import { versionOf } from "../version";
@@ -100,6 +101,8 @@ export async function runStep(step: StepName, self: Held, all: Held[], settings:
     inputSchema: z.object({ group: z.enum(["all", "appetite", "value", "buildings", "claims", "liability", "documents"]) }),
     run: async (input) => note("read_appetite_guide", input, guideText(settings, input.group)),
   });
-  const r = live ? await callAgent({ system: triageSystem, prompt: triagePrompt(sub, docs, facts, state.checker), schema: TriageOutput, tools: [read], toolLog: log, version }) : replay(self, step, TriageOutput);
-  return { ...state, triage: { ...r.output, run: r.run }, stale: r.run.mode === "recorded" && state.corrections.length > 0, stage: state.stage === "arrived" || state.stage === "broker" ? "assistant" : state.stage };
+  const mentions = mentionsOf(facts, docs, settings.redFlags);
+  const r = live ? await callAgent({ system: triageSystem, prompt: triagePrompt(sub, docs, facts, state.checker, mentions), schema: TriageOutput, tools: [read], toolLog: log, version }) : replay(self, step, TriageOutput);
+  // A saved answer never saw what a person typed, so those lines still count.
+  return { ...state, triage: { ...r.output, run: r.run, seen: (r.run.mode === "live" ? mentions : mentions.filter((m) => m.doc)).map(keyOf) }, stale: r.run.mode === "recorded" && state.corrections.length > 0, stage: state.stage === "arrived" || state.stage === "broker" ? "assistant" : state.stage };
 }

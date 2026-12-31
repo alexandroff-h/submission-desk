@@ -2,7 +2,7 @@
 import { levelText } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { docName } from "@/lib/evidence";
-import { money, outcomeLabel, stamp } from "@/lib/format";
+import { money, outcomeLabel, stamp, sentence } from "@/lib/format";
 import { headline, plain } from "@/lib/headline";
 import { isSofter, openRules } from "@/lib/rules";
 import { holder, stepNames, type CheckedFact, type StepName } from "@/lib/types";
@@ -45,6 +45,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
   const alone = !state.final && ((outcome === "quote" && "A1") || (outcome === "decline" && rules?.floor !== "decline" && "D1"));
   const judged = alone ? triage.reasons.find((r) => r.guideline === alone) : undefined;
   const fits = anchors.filter((a) => !a.stops && !a.asks && !(judged && a.label === "Business"));
+  const cleared = state.final ? [] : clearedLines(view);
   const business = anchors.find((a) => a.label === "Business")?.fact;
   const questions = !state.final && open.length > 0 && <Questions {...{ view, mine, show, act, setHot }} />;
   // Live is on, yet a step used its saved answer: the model was out of reach or the limit was used up.
@@ -57,7 +58,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
       <div className="arrive" key={triage.run.at + String(state.final?.at)}>
         <h1>{headline(view)}</h1>
         {state.final ? (
-          <p className="lead">{state.final.by}, {stamp(state.final.at)}. {state.final.reason}</p>
+          <p className="lead">{state.final.by}, {stamp(state.final.at)}. {sentence(state.final.reason)}{state.final.suggested && <> The agents suggested “{outcomeLabel[state.final.suggested.outcome].toLowerCase()}”{state.final.suggested.now && `. After a person's changes it was “${outcomeLabel[state.final.suggested.now].toLowerCase()}”`}, {state.final.suggested.sure}% sure.</>}</p>
         ) : softer ? (
           <p className="lead">{rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.text).join(" ")}</p>
         ) : changed ? (
@@ -66,16 +67,16 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
           <p className="lead">{plain(triage.summary)} {open.length !== 1 && outcome !== "quote" && plain(triage.next)}</p>
         )}
         {view.confidence && !state.final && (
-          <details className="sure" data-level={view.confidence.level}>
-            <summary><b>{levelText[view.confidence.level]}.</b> <span>The suggestion is {view.confidence.score}% sure</span></summary>
+          <div className="sure" data-level={view.confidence.level}>
+            <p><b>{outcomeLabel[suggested!]}, {view.confidence.score}% sure.</b> {levelText[view.confidence.level]}.</p>
             <ul>{view.confidence.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
-          </details>
+          </div>
         )}
       </div>
 
       {spare && !state.final && <p className="note">The live model isn't available right now, so this shows a saved answer.</p>}
       {runError && <div className="warn" role="alert"><p>{runError}</p>{again && <button className="link" onClick={() => run(["checker", "triage"])}>Run the agents again</button>}</div>}
-      {softer && <div className="warn"><p><b>The agents suggested something else: {outcomeLabel[suggested].toLowerCase()}.</b> The rules are stricter, so the rules count.</p></div>}
+      {softer && <div className="warn"><p><b>The agents suggested something else: {outcomeLabel[suggested].toLowerCase()}.</b> The rules are stricter, so the rules count.</p>{!changed && again && <button className="link" onClick={() => run(["triage"])}>Let the agents read it again</button>}</div>}
       {changed && !state.final && again && <p className="note"><button className="link" onClick={() => run(["checker", "triage"])}>Run the agents again with your change</button></p>}
 
       {outcome !== "decline" && questions}
@@ -89,11 +90,12 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
 
       {outcome === "decline" && questions}
 
-      {judged && outcome === "quote" && (
+      {((judged && outcome === "quote") || cleared.length > 0) && (
         <section className="rest">
-          <h2>Check this one yourself</h2>
-          <p className="note">Only the agent judged it. No rule can.</p>
-          <Card view={view} fact={business} title={plain(judged.text)} show={show} />
+          <h2>Check {(judged && outcome === "quote" ? 1 : 0) + cleared.length > 1 ? "these" : "this one"} yourself</h2>
+          <p className="note">Only the agent judged {(judged && outcome === "quote" ? 1 : 0) + cleared.length > 1 ? "them" : "it"}. No rule can.</p>
+          {cleared.map((c) => <Card key={c.line.doc + c.line.line} view={view} title={`${c.words.map((w) => `“${w}”`).join(" and ")} ${c.words.length > 1 ? "are red-flag words" : "is a red-flag word"}. ${c.why.join(" ")}`} show={show} said={c.line} />)}
+          {judged && outcome === "quote" && <Card view={view} fact={business} title={plain(judged.text)} show={show} />}
         </section>
       )}
 
@@ -118,6 +120,18 @@ const settledText = (v: CaseView) => {
   const what = v.state.brokerNamed ? `The insured named ${v.submission.broker.firm}.` : v.facts.some((f) => f.by) ? "A value was typed by hand." : "A person settled the question.";
   const goes = v.route ? ` ${v.route.why}.` : "";
   return `${what}${v.outcome === "decline" ? "" : goes}`;
+};
+
+/** Red-flag words that the agent read as not about this business. Words on one line share a card. */
+const clearedLines = (v: CaseView) => {
+  const cards: { line: { doc: string; line: string }; words: string[]; why: string[] }[] = [];
+  for (const c of v.rules?.cleared ?? [])
+    for (const line of c.lines) {
+      const same = cards.find((x) => x.line.doc === line.doc && x.line.line === line.line);
+      if (same) { same.words.push(c.word); if (!same.why.includes(c.why)) same.why.push(c.why); }
+      else cards.push({ line, words: [c.word], why: [c.why] });
+    }
+  return cards;
 };
 
 /** The address that breaks the list of states, when there are several. */
@@ -158,7 +172,7 @@ function Checks({ view, summary }: { view: CaseView; summary: string }) {
         );
       })}
       <div>
-        <b>Rule check</b> <span className="soft">plain code, no AI</span>
+        <b>Rule check</b> <span className="soft">plain code{rules?.cleared.length ? `, with the agent's reading of ${rules.cleared.map((c) => `“${c.word}”`).join(" and ")}` : ", no AI"}</span>
         <p>{rules?.hits.length ? rules.hits.map((h) => h.text).join(" ") : `Nothing stops a quote. ${money(view.totalValue)} is within an underwriter's limit.`}</p>
       </div>
     </details>

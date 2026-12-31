@@ -1,7 +1,8 @@
 import type { Outcome, Settings } from "../config/guide";
 import { stateNames } from "../config/guide";
+import { mentionsOf, readingOf } from "./flags";
 import { disagree, find, isClear, isoDate, locationsOf, num, stateOf } from "./facts";
-import { fieldNames, fields, locationFields, type CheckedFact, type Doc, type Field, type RuleCheck, type RuleHit, type Submission } from "./types";
+import { fieldNames, fields, locationFields, type CheckedFact, type Doc, type Field, type RuleCheck, type RuleHit, type CaseState, type Submission } from "./types";
 
 /**
  * The appetite guide again, in plain code. No model is involved. It decides
@@ -23,7 +24,7 @@ export const openRules = (r: RuleCheck | null) => r?.hits.filter((h) => h.outcom
 /** True when a rule that the client set, and not an agent, says no. */
 export const redFlagged = (r: RuleCheck | null) => Boolean(r?.hits.some((h) => h.outcome === "decline"));
 
-export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings): RuleCheck {
+export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings, read?: CaseState["triage"]): RuleCheck {
   const hits: RuleHit[] = [];
   const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }) });
   const history: RuleHit["on"] = [{ field: "claims_issued", location: null }, { field: "claims_count", location: null }];
@@ -32,8 +33,20 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   const locations = locationsOf(facts);
 
   // The code can judge states, building types and red-flag words. Whether an industry fits is left to the agent and the people.
-  const text = [...docs.map((d) => d.text), ...values("operations")].join("\n").toLowerCase();
-  const word = limits.redFlags.flatMap((w) => text.match(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*`))?.[0] ?? [])[0];
+  // A word can mislead: "no fireworks on site". So the agent reads it in context, and only a clear "not about them" takes the flag away.
+  const cleared: RuleCheck["cleared"] = [];
+  let [word, unread] = ["", ""];
+  const mentions = mentionsOf(facts, docs, limits.redFlags);
+  for (const w of limits.redFlags) {
+    const here = mentions.filter((m) => m.word === w);
+    if (!here.length) continue;
+    const says = readingOf(w, here, read, limits.redFlags);
+    if (says && !says.applies) cleared.push({ word: here[0].found, why: says.why, lines: here.map(({ doc, line }) => ({ doc, line })) });
+    else if (says) word ||= here[0].found;
+    else unread ||= here[0].found;
+  }
+  if (word) unread = "";
+  word ||= unread;
   if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`);
   for (const l of locations) {
     const state = find(facts, "address", l).map((f) => stateOf(f.value) ?? stateOf(f.normalized)).find((c) => c && !limits.states.includes(c));
@@ -77,5 +90,5 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   if (clashes.length) hit("K3", "ask", `The documents disagree on ${clashes.map((c) => `the ${name(c)}`).join(" and ")}.`, undefined, clashes);
   if (duplicates.length) hit("K4", "ask", "Another broker has sent the same business.");
 
-  return { floor: hits.reduce<Outcome>((m, h) => (isSofter(m, h.outcome) ? h.outcome : m), "quote"), hits, total };
+  return { floor: hits.reduce<Outcome>((m, h) => (isSofter(m, h.outcome) ? h.outcome : m), "quote"), hits, total, cleared, ...(unread && { unread }) };
 }

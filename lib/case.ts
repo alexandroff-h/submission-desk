@@ -38,12 +38,16 @@ export type CaseView = {
   mode: "live" | "recorded";
 };
 
+/** One press is enough only while the agents agree with the rule, have read the word, and a quick look is enough. */
+export const canPress = (state: CaseState, rules: RuleCheck | null, confidence: Confidence | null) => redFlagged(rules) && !rules?.unread && state.triage?.recommendation === "decline" && confidence?.level === "quick";
+
 export function viewOf(self: Held, all: Held[], person: Person, settings: Settings): CaseView {
   const facts = current(self.state.reader?.facts ?? [], self.state.corrections);
   const twins = self.state.reader ? findDuplicates(all, self) : [];
   const over = self.state.brokerNamed?.over ?? [];
-  const rules = self.state.reader ? checkRules(facts, docsOf(self), twins.filter((t) => !over.includes(t.id)), self.submission.received, settings) : null;
+  const rules = self.state.reader ? checkRules(facts, docsOf(self), twins.filter((t) => !over.includes(t.id)), self.submission.received, settings, self.state.triage) : null;
   const totalValue = rules?.total ?? 0;
+  const confidence = rules && confidenceIn(self.state, facts, rules, settings);
   return {
     submission: self.submission,
     state: self.state,
@@ -53,14 +57,14 @@ export function viewOf(self: Held, all: Held[], person: Person, settings: Settin
     totalValue,
     suggested: rules && suggestedBy(self.state, rules),
     outcome: rules && outcomeOf(self.state, rules),
-    flagged: Boolean(self.state.flagged && !self.state.final && !self.state.handover && redFlagged(rules)),
+    flagged: Boolean(self.state.flagged && !self.state.final && !self.state.handover && canPress(self.state, rules, confidence)),
     open: rules ? openIssues(self.state, rules) : [],
     twins: twins.map((s) => {
       const held = all.find((h) => h.submission.id === s.id)!;
       const read = find(current(held.state.reader?.facts ?? [], held.state.corrections), "total_value").at(-1)?.value;
       return { id: s.id, firm: s.broker.firm, broker: s.broker.name, total: read ?? s.docs.map((d) => d.text.match(/^Total insured value[ |:]+(.+)$/im)?.[1]).find(Boolean) ?? "Not read yet", settled: over.includes(s.id), named: held.state.brokerNamed?.over?.includes(self.submission.id) ? { by: held.state.brokerNamed.by } : undefined, quoted: held.state.final?.decision === "quote" };
     }),
-    confidence: rules && confidenceIn(self.state, facts, rules, settings),
+    confidence,
     anchors: rules ? anchorsOf(facts, rules, settings, self.state.triage?.recommendation) : [],
     route: rules && (self.state.dispute ? { person: secondLook(self.state.dispute.earlier.by, totalValue, settings), why: "The broker asked for a second look at the decline" } : routeTo(rules, totalValue, settings)),
     declineMessage: draftDecline(self.submission, identity(self).name, rules),

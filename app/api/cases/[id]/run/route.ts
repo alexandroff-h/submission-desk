@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runStepOrSaved } from "@/lib/agents";
 import type { Person } from "@/config/client";
-import { routeFlagged } from "@/lib/actions";
+import { routeFlagged, routeNewFlag } from "@/lib/actions";
 import { loadCase, viewOf } from "@/lib/case";
 import { fail, guarded } from "@/lib/http";
 import { currentPerson } from "@/lib/person";
-import { addEvent, claimRun, endRun, getState, saveState, stepAllowed } from "@/lib/store";
+import { addEvent, claimRun, endRun, getSettings, getState, saveState, stepAllowed } from "@/lib/store";
 import { stepNames, type CaseState, type StepName } from "@/lib/types";
+import { versionOf } from "@/lib/version";
 import { workspace } from "@/lib/workspace";
 
 export const maxDuration = 300;
@@ -45,15 +46,20 @@ async function run(ws: string, id: string, person: Person, step: StepName, again
   const next = await runStepOrSaved(step, self, all, settings, stepAllowed);
   if (inputs(await getState(ws, self.submission.id)) !== inputs(self.state)) return fail("Someone changed this file while the agents worked. Run them again.", 409);
   await saveState(ws, next);
+  const after = { submission: self.submission, state: next };
+  // The record keeps how sure the suggestion was at the moment it was made.
+  const sure = step === "triage" ? viewOf(after, all.map((h) => (h === self ? after : h)), person, settings).confidence : undefined;
   const result = next[step]!;
   const { run, ...output } = result;
   await addEvent(ws, self.submission, {
     who: run.mode === "live" ? run.model : "Saved agent answer",
     role: "agent",
     what: did[step],
-    detail: { ...output, tools: run.toolCalls.map((t) => ({ name: t.name, input: t.input })), version: run.version, seconds: Math.round(run.ms / 1000), tokens: { input: run.inputTokens, output: run.outputTokens } },
+    detail: { ...output, ...(sure && { confidence: sure }), tools: run.toolCalls.map((t) => ({ name: t.name, input: t.input })), version: run.version, seconds: Math.round(run.ms / 1000), tokens: { input: run.inputTokens, output: run.outputTokens } },
   });
-  let self2 = { submission: self.submission, state: next };
-  if (step === "triage") self2 = { ...self2, state: await routeFlagged(ws, self2, all, settings) };
-  return NextResponse.json(viewOf(self2, all.map((h) => (h === self ? self2 : h)), person, settings));
+  // A rule may have changed while the agents worked. The file goes where the rules in force now send it.
+  const now = (await getSettings(ws)).settings;
+  const route = versionOf(now) === versionOf(settings) ? routeFlagged : routeNewFlag;
+  const self2 = step === "triage" ? { ...after, state: await route(ws, after, all, now) } : after;
+  return NextResponse.json(viewOf(self2, all.map((h) => (h === self ? self2 : h)), person, now));
 }

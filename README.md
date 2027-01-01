@@ -30,7 +30,7 @@ The agents start with **Prepare all**, or when someone opens a file. Switch betw
 | The three agents | Real calls to Claude Haiku 5.5, once `ANTHROPIC_API_KEY` is set. All three together take 20 to 30 seconds and cost about half a cent for each submission |
 | Agent tools (search, rules) | Real tool calls, answered by this app |
 | Reading PDFs, forms and spreadsheets | Real code. Tested on our own samples and on blank ACORD 125, 126 and 140 forms that we filled in with made-up answers, both fillable and printed to a PDF. Those forms are copyrighted, so they aren't in this repository |
-| Reading scans and photos | A real call to the model, so it needs the key. Not tried on a real scan yet. The upload doesn't wait for it. Up to 10 scans a day for each visitor |
+| Reading scans and photos | A real call to the model, so it needs the key. Tried live on one typed form, scanned at a slight angle: all seven facts came out right. Handwriting and poor photos are untested. The upload doesn't wait for it. Up to 10 scans a day for each visitor |
 | Spreadsheet reading, rule check, routing, how sure, limits, record | Real code |
 | Shared inbox | Made up: samples, plus **Send a test email** for your own files. The page stands in for the mailbox and starts the agents |
 | Policy system | A stand-in: `lib/policy-system.ts` follows the steps in Guidewire's public documentation (submission, quote, decline) and refuses a quote when a building detail is missing. The spreadsheet download is real |
@@ -88,7 +88,7 @@ npm run dev
 The key comes from the Claude Console. It stays on the server and never reaches the browser.
 
 ```bash
-npm test                     # 119 tests, no key needed
+npm test                     # 120 tests, no key needed
 npm run agents               # runs the agents on every sample and updates the Agents page
 npm run agents -- --save     # also saves the answers for the recorded mode
 npm run samples              # makes the sample files again

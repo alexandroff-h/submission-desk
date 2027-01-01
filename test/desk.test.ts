@@ -763,3 +763,16 @@ test("the record: every change is in it, an edit or a removal shows, and workspa
   await store.resetWorkspace("a");
   assert.equal((await store.getState("a", sub.id)).stage, "arrived");
 });
+
+test("a red-flag card shows the line with the word, not just what the broker says they do", async () => {
+  const all = inbox();
+  const self = await prepare(all.find((h) => h.submission.id === "sparrowhawk-displays")!, all);
+  // The reader gives the vague covering note last, as it did in a live run.
+  const facts = self.state.reader!.facts;
+  const vague = { ...facts.find((f) => f.field === "operations")!, doc: "note", value: "outdoor events", normalized: "outdoor events", quote: "outdoor events" };
+  const view = viewOf({ ...self, state: { ...self.state, reader: { ...self.state.reader!, facts: [...facts, vague] } } }, all, nora, defaults);
+  const card = view.anchors.find((a) => a.label === "Business")!;
+  assert.match(card.note, /fireworks/);
+  assert.equal(card.said!.doc, "application");
+  assert.match(card.said!.line, /fireworks/);
+});

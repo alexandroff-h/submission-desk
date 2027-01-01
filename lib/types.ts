@@ -111,7 +111,7 @@ export type ToolCall = { name: string; input: unknown; result: string };
 export type RunInfo = { mode: "live" | "recorded"; model: string; ms: number; inputTokens: number; outputTokens: number; toolCalls: ToolCall[]; at: string; version: string };
 
 /** broker: the same reason in words for the broker, when it leads to a decline. on: the facts that an open question is about. flag: what a red flag is about, in pieces that are safe to put in our own mail. */
-export type RuleHit = { id: string; outcome: Exclude<Outcome, "quote">; text: string; broker?: string; on?: { field: Field; location: string | null }[]; flag?: { kind: "word" | "state" | "building"; name: string; location: string | null } };
+export type RuleHit = { id: string; outcome: Exclude<Outcome, "quote">; text: string; broker?: string; on?: { field: Field; location: string | null }[]; flag?: { kind: "word" | "state" | "building"; name: string; location: string | null }; /** The line with the red-flag word. */ line?: { doc: string; line: string } };
 /** total: the value that the limits are checked against. The larger of the stated total and the sum of the locations. */
 export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number; /** Red-flag words that the agent read as not about this business. A person still sees each one. */ cleared: { word: string; why: string; lines: { doc: string; line: string }[] }[]; /** The word behind the decline, when no agent has read it in its context. */ unread?: string; /** Files and pages that nobody could read. */ unopened: string[] };
 

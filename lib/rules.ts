@@ -27,7 +27,7 @@ export const redFlagged = (r: RuleCheck | null) => Boolean(r?.hits.some((h) => h
 
 export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings, read?: CaseState["triage"], waived?: string[]): RuleCheck {
   const hits: RuleHit[] = [];
-  const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"], flag?: RuleHit["flag"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }), ...(flag && { flag }) });
+  const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"], flag?: RuleHit["flag"], line?: RuleHit["line"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }), ...(flag && { flag }), ...(line && { line }) });
   const history: RuleHit["on"] = [{ field: "claims_issued", location: null }, { field: "claims_count", location: null }];
   const values = (f: Field, loc: string | null = null) => find(facts, f, loc).map((x) => x.normalized);
   const max = (f: Field, loc: string | null = null) => values(f, loc).map(num).reduce<number | null>((m, n) => (n === null ? m : Math.max(m ?? 0, n)), null);
@@ -38,6 +38,7 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   const cleared: RuleCheck["cleared"] = [];
   let [word, unread, listed] = ["", "", ""];
   const mentions = mentionsOf(facts, docs, limits.redFlags);
+  const where = (w: string) => mentions.filter((m) => m.found === w).map(({ doc, line }) => ({ doc, line }))[0];
   for (const w of limits.redFlags) {
     const here = mentions.filter((m) => m.word === w);
     if (!here.length) continue;
@@ -52,7 +53,7 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   }
   if (word) unread = "";
   word ||= unread;
-  if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`, undefined, listed ? { kind: "word", name: listed, location: null } : undefined);
+  if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`, undefined, listed ? { kind: "word", name: listed, location: null } : undefined, where(word));
   for (const l of locations) {
     const state = find(facts, "address", l).map((f) => stateOf(f.value) ?? stateOf(f.normalized)).find((c) => c && !limits.states.includes(c));
     if (state) hit("D1", "decline", `${l} is in ${stateNames[state] ?? state}, which is not on the list of states.`, `${l} is in ${stateNames[state] ?? state}, where we don't insure buildings`, undefined, { kind: "state", name: stateNames[state] ?? state, location: l });

@@ -86,7 +86,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
       {stops.length > 0 && (
         <section className="rest">
           <h2>{outcome === "decline" ? "Why it doesn't fit" : "Why it goes higher"}</h2>
-          {stops.map((a) => <Card key={a.label} view={view} fact={a.label === "Where" ? placeOutside(view) ?? a.fact : a.fact} title={a.label === "Business" && !rules?.hits.some((h) => h.id === "D1") ? "The industry isn't on the list" : a.note} show={show} />)}
+          {stops.map((a) => <Card key={a.label} view={view} fact={a.label === "Where" ? placeOutside(view) ?? a.fact : a.fact} title={a.label === "Business" && !rules?.hits.some((h) => h.id === "D1") ? "The industry isn't on the list" : a.note} show={show} said={a.said} />)}
         </section>
       )}
 

@@ -175,7 +175,7 @@ export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: Rule
 /* ---------- the few facts that decide it ---------- */
 
 /** stops: it keeps the file from a plain quote. asks: only the broker can settle it, so the questions already show it. */
-export type Anchor = { label: string; fact?: CheckedFact; value: string; note: string; stops: boolean; asks?: boolean };
+export type Anchor = { label: string; fact?: CheckedFact; value: string; note: string; stops: boolean; asks?: boolean; /** The line that proves it, when that says more than the fact. */ said?: { doc: string; line: string } };
 
 export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, says?: Outcome): Anchor[] {
   const hit = (...ids: string[]) => rules.hits.filter((h) => ids.includes(h.id));
@@ -197,8 +197,10 @@ export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, s
   const lost = locations.filter((l) => !isClear(facts, "address", l));
   const place = flags.find((h) => / is in /.test(h.text));
   const flag = flags.find((h) => h !== place);
+  // The source on the card has to show what the title says: the line with the word, or the building type.
+  const type = flag?.flag?.kind === "building" ? find(facts, "construction", flag.flag.location).find((f) => f.normalized.toLowerCase().includes(flag.flag!.name)) : undefined;
   const out: Anchor[] = [
-    { label: "Business", fact: operations, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : rules.cleared.length ? (rules.cleared.length > 1 ? "The red-flag words aren't about them" : "The red-flag word isn't about them") : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) },
+    { label: "Business", fact: type ?? operations, said: flag?.line, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : rules.cleared.length ? (rules.cleared.length > 1 ? "The red-flag words aren't about them" : "The red-flag word isn't about them") : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) },
     { label: "Where", fact: locations.length ? find(facts, "address", locations[0])[0] : undefined, value: `${locations.length} ${locations.length === 1 ? "location" : "locations"} in ${states.map((c) => stateNames[c] ?? c).join(", ") || "an unknown state"}`, note: place?.text ?? (!locations.length ? "No location in the documents" : lost.length ? `No state in the address for ${lost.join(" and ")}` : "On your list of states"), stops: Boolean(place) || lost.length > 0, asks: !place && lost.length > 0 },
     { label: "Total insured value", fact: total, value: total?.value ?? "Missing", note: (more ? `The locations add up to ${money(value)}. ` : "") + (value > s.seniorAuthority ? `Above a senior's ${money(s.seniorAuthority)}` : value > s.underwriterAuthority ? `Above an underwriter's ${money(s.underwriterAuthority)}` : `Within an underwriter's ${money(s.underwriterAuthority)}`), stops: value > s.underwriterAuthority },
     { label: "Claims in five years", fact: claims, value: claims ? `${num(claims.normalized) === 0 ? "None" : `${claims.value} ${claims.normalized === "1" ? "claim" : "claims"}`}${paid && num(paid.normalized) ? `, ${paid.value} paid` : ""}` : "Missing", note: history?.text ?? hit("R4")[0]?.text ?? "History is recent enough", stops: Boolean(history ?? hit("R4")[0]), asks: Boolean(history) },

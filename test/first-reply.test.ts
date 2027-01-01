@@ -417,6 +417,17 @@ test("the bakery: the sample reply answers everything, and the broker hears back
   const done = await work("thirteen", { ...self, state: await store.getState("thirteen", "loaf") });
   const view = viewOf(done, [done], people[0], defaults);
   assert.deepEqual([view.open, view.outcome, done.state.stage], [[], "quote", "underwriter"], "nothing is left to ask, so no assistant touches it");
+  const { answersIn, threadOf } = await import("../lib/thread");
+  const thread = threadOf(done);
+  assert.deepEqual(thread.map((m) => m.from), ["broker", "desk", "broker", "desk"]);
+  assert.match(thread[2].body, /^Hi, that was quick\.[\s\S]*Paul$/, "what Paul wrote, without the claims history below it");
+  assert.deepEqual(thread[2].docs.map((d) => d.fileName), ["reply-claims-history.pdf"]);
+  const old = { ...done, state: { ...done.state, letters: undefined } };
+  assert.deepEqual(threadOf(old).map((m) => m.body), thread.map((m) => m.body), "a file from before the letters were kept shows the same");
+  const answered = answersIn(done.state, view.facts);
+  assert.ok(answered.some((f) => f.field === "year_built" && f.location === "Akron" && f.value.includes("2004")));
+  assert.ok(answered.some((f) => f.field === "building_value" && f.normalized === "3600000"));
+  assert.ok(answered.every((f) => f.doc === "reply-1"));
   assert.match(done.state.receipts!.at(-1)!.body, /we have your reply\. It came with reply-claims-history\.pdf\.[\s\S]*We're going through it now/);
   const events = await store.getEvents("thirteen", done.submission);
   assert.ok(events.some((e) => e.who === "Automatic reply"));

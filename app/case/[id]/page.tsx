@@ -5,7 +5,7 @@ import { Queue } from "@/app/components/queue";
 import { viewOf } from "@/lib/case";
 import { desk } from "@/lib/desk";
 import { identity } from "@/lib/policy-system";
-import { queueOf, waitingFor } from "@/lib/queue";
+import { queueOf, unreadIn, waitingFor } from "@/lib/queue";
 
 type Props = { params: Promise<{ id: string }> };
 const load = async (p: Props["params"]) => { const [d, { id }] = await Promise.all([desk(), p]); return { ...d, self: d.all.find((h) => h.submission.id === id) }; };
@@ -20,6 +20,7 @@ export default async function CasePage({ params }: Props) {
   if (!self) notFound();
   const id = self.submission.id;
   const groups = queueOf(all, person, settings, team);
-  const next = waitingFor(groups).find((r) => r.id !== id);
+  // With nothing of their own left, the next one is a file that nobody has read.
+  const next = [...waitingFor(groups), ...unreadIn(groups)].find((r) => r.id !== id);
   return <CaseScreen key={id + person.id} first={viewOf(self, all, person, settings, team)} name={identity(self).name || self.submission.subject} queue={<Queue groups={groups} current={id} />} next={next ? { id: next.id, name: next.name } : null} />;
 }

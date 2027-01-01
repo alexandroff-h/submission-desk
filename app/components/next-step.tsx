@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { roleGroup, roles } from "@/config/client";
 import { askBroker, draftQuote, flagReason, roleThen, whyNoQuote } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
@@ -12,7 +12,7 @@ import { holder } from "@/lib/types";
 import { alreadyAsked } from "@/lib/receipt";
 import { focusOn } from "./focus";
 import { Key } from "./key";
-import { Letter } from "./letter";
+import { Mailbox } from "./emails";
 import { Message } from "./message";
 import type { Act } from "./send";
 import { SwitchTo } from "./switch-to";
@@ -50,22 +50,36 @@ export function stepTitle({ state, person, submission, outcome, flagged, open, m
   return outcome === "ask" ? `Write to ${firstName(submission.broker.name)}` : "Pass it on";
 }
 
-const Panel = ({ children, bar }: { children: React.ReactNode; bar?: React.ReactNode }) => (
-  <>
-    <div className="in">{children}</div>
-    {bar && <div className="bar">{bar}</div>}
-  </>
-);
+/** Every step shows what the broker last wrote, and the way to the emails. */
+const Mails = createContext<{ view: CaseView; open: () => void } | null>(null);
+const Panel = ({ children, bar }: { children: React.ReactNode; bar?: React.ReactNode }) => {
+  const mails = useContext(Mails);
+  return (
+    <>
+      <div className="in">{mails && <Mailbox {...mails} top />}{children}{mails && <Mailbox {...mails} />}</div>
+      {bar && <div className="bar">{bar}</div>}
+    </>
+  );
+};
 /** N moves to the main button. Enter presses it. */
 const step = { "aria-keyshortcuts": "n" };
 const Failed = ({ error }: { error: string }) => (error ? <p className="error" role="alert">{error}</p> : null);
 
-export function NextStep({ view, act, busy, next, hot }: Props & { busy: boolean; next: Next; hot: string | null }) {
+/** There is always a way on. With nothing left to open, it's the list. */
+const Onward = ({ next, quiet }: { next: Next; quiet?: boolean }) => <Link className={quiet ? "btn quiet" : "btn main"} {...(!quiet && step)} href={next ? `/case/${next.id}` : "/"}>{next ? `Next: ${next.name}` : "All files"}{!quiet && <Key k="n" />}</Link>;
+
+export function NextStep({ emails, ...rest }: StepProps & { emails: () => void }) {
+  return <Mails value={{ view: rest.view, open: emails }}><Step {...rest} /></Mails>;
+}
+
+type StepProps = Props & { busy: boolean; next: Next; hot: string | null };
+function Step({ view, act, busy, next, hot }: StepProps) {
   const { state, person } = view;
   if (state.stage === "closed") return <Closed view={view} act={act} next={next} />;
+  if (busy || ((state.stage === "arrived" || state.stage === "assistant") && !state.triage)) return <Panel><h2>Next step</h2><p className="to">It shows here when the agents finish.</p></Panel>;
   if (state.stage === "broker" ? person.role !== "assistant" : !view.mine) return <Elsewhere view={view} act={act} next={next} />;
   if (state.stage === "broker") return <AddReply view={view} act={act} next={next} />;
-  if (person.role === "assistant") return !state.triage || busy ? <Panel><h2>Next step</h2><p className="to">It shows here when the agents finish.</p></Panel> : <Check key={state.triage.run.at} view={view} act={act} hot={hot} />;
+  if (person.role === "assistant") return <Check key={state.triage!.run.at} view={view} act={act} hot={hot} />;
   return <Decide key={state.handover?.at ?? "first"} view={view} act={act} />;
 }
 
@@ -81,7 +95,7 @@ function Elsewhere({ view, act, next }: Props & { next: Next }) {
       bar={
         <>
           <Failed error={error} />
-          {next && <Link className="btn main" {...step} href={`/case/${next.id}`}>Next: {next.name}<Key k="n" /></Link>}
+          <Onward next={next} />
           {!broker && has?.role === person.role && <button className="btn" data-key="t" data-press="focus" aria-keyshortcuts="t" aria-disabled={busy} onClick={() => go("act", { type: "take" })}>Take it over<Key k="t" /></button>}
           <SwitchTo person={who} />
         </>
@@ -223,7 +237,7 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
             <Failed error={error} />
             {live && <button className="btn main" {...step} aria-disabled={busy}>{busy ? "Adding" : "Add the reply"}<Key k="n" /></button>}
             {sample && <button type="button" className={live ? "btn" : "btn main"} {...(!live && step)} aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("sample", "1"); void go("reply", f); }}>Use the sample reply{!live && <Key k="n" />}</button>}
-            {next && <Link className="btn quiet" href={`/case/${next.id}`}>Next: {next.name}</Link>}
+            <Onward next={next} quiet={live || Boolean(sample)} />
           </>
         }
       >
@@ -235,7 +249,6 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
             <div className="f"><label htmlFor="files">Files</label><input id="files" name="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.csv,.txt" /></div>
           </>
         )}
-        <details><summary>What was asked</summary><Letter body={state.asked!.body} id={submission.id} /></details>
       </Panel>
     </form>
   );
@@ -243,7 +256,7 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
 
 /** Underwriters: the decision is always a person's, with a reason. The quote is drafted, and the price is theirs. */
 function Decide({ view, act }: Props) {
-  const { state, facts, declineMessage } = view;
+  const { facts, declineMessage } = view;
   const flag = view.flagged;
   // The red flag fills in the reason for a decline. For any other step the person writes their own.
   const filled = flag ? flagReason(view.rules) : "";
@@ -317,7 +330,6 @@ function Decide({ view, act }: Props) {
         {decision === "decline" && (
           <div className="f fade"><label htmlFor="message">Message to {view.submission.broker.name}</label><div className="mail"><Message id="message" label={`Message to ${view.submission.broker.name}`} value={message} onChange={setMessage} /></div></div>
         )}
-        {state.asked && <details><summary>What the broker was asked</summary><Letter body={state.asked.body} id={view.submission.id} /></details>}
       </Panel>
     </form>
   );
@@ -331,7 +343,7 @@ function Closed({ view, act, next }: Props & { next: Next }) {
   const [text, setText] = useState("");
   const { error, busy, go } = useAct(act);
   return (
-    <Panel bar={<>{next && <Link className="btn main" {...step} href={`/case/${next.id}`}>Next: {next.name}<Key k="n" /></Link>}<Link className="btn" href={`/case/${submission.id}/record`}>See the record</Link></>}>
+    <Panel bar={<><Onward next={next} /><Link className="btn" href={`/case/${submission.id}/record`}>See the record</Link></>}>
       <div role="status"><h2>{f.decision === "quote" ? "Quoted" : "Declined"}</h2><p className="to">By {f.by}, {stamp(f.at)}</p></div>
       <dl className="lines">
         {f.quote && <div><dt>Yearly premium</dt><dd>{money(f.quote.premium)}</dd></div>}
@@ -339,7 +351,6 @@ function Closed({ view, act, next }: Props & { next: Next }) {
         {state.policy && <div><dt>Policy system</dt><dd>{state.policy.quoteNumber ?? state.policy.submissionNumber}</dd></div>}
       </dl>
       {state.policy && <p><a href={`/api/cases/${submission.id}/export`} download>Download it as a spreadsheet</a></p>}
-      {f.message && <details><summary>What the broker was told</summary><p className="sent">{f.message}</p></details>}
       {f.decision === "decline" && person.role === "assistant" && (
         <details>
           <summary>The broker disagrees</summary>

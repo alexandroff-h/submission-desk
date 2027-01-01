@@ -109,7 +109,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (state.stage !== "assistant") throw new ActionError("This submission isn't ready for a mail to the broker.");
       const edited = action.body !== state.checker?.email?.body || action.subject !== state.checker?.email?.subject;
       const asked = { subject: action.subject, body: action.body, by: person.name, at };
-      return save({ ...state, stage: "broker", assignee: undefined, asked, handover: undefined, firstResponseAt: state.firstResponseAt ?? at }, "Approved the mail to the broker", { ...asked, changedByPerson: edited, confidence: inRecord(view.confidence), suggestionNow: moved });
+      return save({ ...state, stage: "broker", assignee: undefined, asked, letters: [...(state.letters ?? []), { at, from: "desk", by: person.name, subject: asked.subject, body: asked.body }], handover: undefined, firstResponseAt: state.firstResponseAt ?? at }, "Approved the mail to the broker", { ...asked, changedByPerson: edited, confidence: inRecord(view.confidence), suggestionNow: moved });
     }
     case "wait": {
       // The automatic reply asked for all of it, so there is nothing new to write.
@@ -143,7 +143,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       const message = action.decision === "decline" ? action.message || view.declineMessage : undefined;
       const filledIn = action.decision === "decline" && redFlagged(view.rules) && action.reason === flagReason(view.rules);
       const final = { decision: action.decision, reason: action.reason, by: person.name, role: person.role, at, ...(filledIn && { filledIn }), ...(view.suggested && view.confidence && { suggested: { outcome: state.triage!.recommendation, ...(moved && { now: moved }), sure: view.confidence.score } }), ...(quote && { quote }), ...(message && { message }) };
-      return save({ ...state, stage: "closed", final, policy, firstResponseAt: state.firstResponseAt ?? at }, `Decided: ${outcomeLabel[action.decision].toLowerCase()}`, { ...basis, reasonFilledIn: filledIn, confirmedFromList: fromList || undefined, authority: person.authority, quote, declineMessage: message, policySystem: policy, differsFromSuggestionOrGuide: Boolean(against) });
+      return save({ ...state, stage: "closed", final, policy, ...(message && { letters: [...(state.letters ?? []), { at, from: "desk" as const, by: person.name, body: message }] }), firstResponseAt: state.firstResponseAt ?? at }, `Decided: ${outcomeLabel[action.decision].toLowerCase()}`, { ...basis, reasonFilledIn: filledIn, confirmedFromList: fromList || undefined, authority: person.authority, quote, declineMessage: message, policySystem: policy, differsFromSuggestionOrGuide: Boolean(against) });
     }
   }
 }
@@ -155,7 +155,8 @@ async function dispute(ws: string, self: Held, all: Held[], person: Person, text
   if (person.role !== "assistant") throw new ActionError("An assistant adds the broker's message.");
   const to = viewOf(self, all, person, settings, team).to.again;
   const { final, ...rest } = state;
-  await saveState(ws, { ...rest, stage: to.role as CaseState["stage"], assignee: to.id, flagged: false, ...(state.policy && { policy: { ...state.policy, status: "Draft" as const } }), dispute: { text, at: new Date().toISOString(), earlier: final }, handover: { reason: text, by: sub.broker.name, at: new Date().toISOString(), back: false } });
+  const at = new Date().toISOString();
+  await saveState(ws, { ...rest, stage: to.role as CaseState["stage"], assignee: to.id, flagged: false, ...(state.policy && { policy: { ...state.policy, status: "Draft" as const } }), letters: [...(state.letters ?? []), { at, from: "broker", by: sub.broker.name, body: text }], dispute: { text, at, earlier: final }, handover: { reason: text, by: sub.broker.name, at, back: false } });
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: `Broker asked for a second look, sent to ${to.name}`, detail: { message: text, earlierDecision: final } });
 }
 
@@ -251,7 +252,8 @@ export function canAddReply(state: CaseState, person: Person) {
 /** Adds what the broker sent back. The agents start again with every document. */
 export async function addReply(ws: string, { submission: sub, state }: Held, person: Person, docs: Doc[]) {
   canAddReply(state, person);
-  await saveState(ws, { ...state, stage: "assistant", assignee: undefined, handover: undefined, replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false, repliedAt: new Date().toISOString() });
+  const at = new Date().toISOString();
+  await saveState(ws, { ...state, stage: "assistant", assignee: undefined, handover: undefined, replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false, repliedAt: at, letters: [...(state.letters ?? []), { at, from: "broker", by: sub.broker.name, docs: docs.map((d) => d.id) }] });
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: "Added the broker's reply", detail: { documents: docs.map((d) => ({ name: d.fileName, sha256: d.sha256 })) } });
 }
 
@@ -267,6 +269,7 @@ export async function askPerson(ws: string, self: Held, all: Held[], text: strin
   const view = viewOf(self, all, team[0], settings, team);
   const to = view.to.assistant;
   const at = new Date().toISOString();
-  await saveState(ws, { ...state, stage: "assistant", assignee: to.id, handover: { reason: text || "They say that the answer is in the files already.", by: sub.broker.name, at, back: true, check: true } });
+  const reason = text || "They say that the answer is in the files already.";
+  await saveState(ws, { ...state, stage: "assistant", assignee: to.id, letters: [...(state.letters ?? []), { at, from: "broker", by: sub.broker.name, body: reason }], handover: { reason, by: sub.broker.name, at, back: true, check: true } });
   await addEvent(ws, sub, { who: `${sub.broker.name}, ${sub.broker.firm}`, role: "broker", what: `Asked for a person to check, given to ${to.name}`, detail: { message: text || null, person: whyAssistant(view, team, all) } });
 }

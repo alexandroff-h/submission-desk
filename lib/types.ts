@@ -123,6 +123,8 @@ export const holder: Record<Stage, Role | null> = { arrived: "assistant", assist
 /** The offer as the underwriter saved it. */
 export type Quote = { premium: number; deductible: number | null; conditions: string[] };
 export type FinalDecision = { decision: "quote" | "decline"; reason: string; by: string; /** What that person was then. They can leave the team later. */ role?: Role; at: string; quote?: Quote; message?: string; /** What the agents suggested at that moment, and how sure that was. */ suggested?: { outcome: Outcome; /** What it became after a person typed or settled something. */ now?: Outcome; sure: number }; /** The reason is the rule's own text, which the person confirmed without changing it. */ filledIn?: boolean };
+/** An email that a person sent or that the broker wrote. The automatic replies are receipts. docs: the documents that hold it, so its text isn't kept twice. */
+export type Kept = { at: string; from: "broker" | "desk"; by: string; subject?: string; body?: string; docs?: string[] };
 /** What the policy system says about this file. */
 export type PolicyEntry = { submissionNumber: string; status: "Draft" | "Quoted" | "Declined"; quoteNumber?: string; errors: string[] };
 
@@ -154,6 +156,7 @@ export type CaseState = {
   dispute?: { text: string; at: string; earlier: FinalDecision };
   firstResponseAt?: string;
   receipts?: Receipt[];
+  letters?: Kept[];
   /** When the newest reply came in. */
   repliedAt?: string;
   /** The mail to the broker, as a person approved it. auto: the first reply had asked for everything, so nobody had to write. */

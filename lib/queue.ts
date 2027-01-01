@@ -3,7 +3,7 @@ import type { Member, Person } from "../config/client";
 import type { Settings } from "../config/guide";
 import { viewOf, type CaseView } from "./case";
 import { span, stageLabel } from "./format";
-import { plain } from "./headline";
+import { firstName, plain } from "./headline";
 import { identity, type Held } from "./policy-system";
 
 export type Row = { id: string; name: string; from: string; value: string; why: string; look: string; sure: string; when: string };
@@ -29,7 +29,7 @@ export function queueOf(all: Held[], person: Person, settings: Settings, team?: 
       ? [["new", "New"], ["back", "Back to you"], ["ask", "Write to the broker"], ["pass", "Ready to pass on"], ["outside", "May be outside the rules"]]
       : [["flagged", "Confirm the decline"], ["decide", person.role === "underwriter" ? "Decide" : "Referred to you"]]
   ).map(([key, title]) => ({ key, title, mine: true, rows: [] }));
-  groups.push({ key: "broker", title: "Waiting for the broker", mine: false, rows: [] }, { key: "others", title: "With someone else", mine: false, rows: [] }, { key: "closed", title: "Decided", mine: false, rows: [] });
+  groups.push({ key: "unread", title: "New", mine: false, rows: [] }, { key: "broker", title: "Waiting for the broker", mine: false, rows: [] }, { key: "others", title: "With someone else", mine: false, rows: [] }, { key: "closed", title: "Decided", mine: false, rows: [] });
 
   for (const h of all) {
     const { submission: s, state } = h;
@@ -46,7 +46,8 @@ export function queueOf(all: Held[], person: Person, settings: Settings, team?: 
       else if (v.outcome === "ask") [key, why] = ["ask", because(v)];
       else if (v.outcome === "decline") [key, why] = ["outside", because(v)];
       else [key, why] = ["pass", `${because(v).replace(/\.$/, "")}. Goes to ${v.route!.person.name}`];
-    } else if (mine) [key, why] = v.flagged ? ["flagged", because(v)] : ["decide", state.handover?.reason ?? state.dispute?.text ?? because(v)];
+    } else if (mine) [key, why] = v.flagged ? ["flagged", because(v)] : ["decide", state.handover?.reason ?? state.dispute?.text ?? `${state.replies.length ? `${firstName(s.broker.name)} answered. ` : ""}${because(v)}`];
+    else if (!state.triage && !v.holder) [key, why] = ["unread", state.replies.length ? "The broker's reply is in" : "Not read yet"];
     groups.find((g) => g.key === key)!.rows.push({
       id: s.id,
       name: identity(h).name || s.subject,
@@ -62,4 +63,6 @@ export function queueOf(all: Held[], person: Person, settings: Settings, team?: 
   return groups.filter((g) => g.rows.length);
 }
 
+/** The files nobody has read, for whoever is here. */
+export const unreadIn = (groups: Group[]) => groups.filter((g) => g.key === "new" || g.key === "unread").flatMap((g) => g.rows);
 export const waitingFor = (groups: Group[]) => groups.filter((g) => g.mine).flatMap((g) => g.rows);

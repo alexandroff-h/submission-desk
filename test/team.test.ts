@@ -280,3 +280,22 @@ test("proof: a limit is shown by the sum, and a word by its own line", async () 
   const spots = spotsFor("R1", facts, { ...v.rules!, total: 11_000_000 }, v.submission.docs);
   assert.deepEqual(spots.slice(0, 2).map((s) => s.label.match(/Gary|Muncie/)?.[0]), ["Muncie", "Gary"]);
 });
+
+test("the emails: each one stays, also after a decline and a second look", async () => {
+  const { threadOf } = await import("../lib/thread");
+  const id = "sparrowhawk-displays";
+  const has = (await through("mail", id)).state.assignee!;
+  await act("mail", id, has, { type: "decide", decision: "decline", reason: "Fireworks.", message: "We can't offer a quote." } as never);
+  await act("mail", id, "nora", { type: "dispute", text: "They only store the stands." } as never);
+  const bodies = threadOf(await load("mail", id)).map((m) => [m.from, m.who, m.body]);
+  assert.deepEqual(bodies.slice(-2), [["desk", who(has).name, "We can't offer a quote."], ["broker", "Dev Marlin", "They only store the stands."]]);
+});
+
+test("someone with nothing left still has a next file: the ones that nobody has read", async () => {
+  const { queueOf, unreadIn, waitingFor } = await import("../lib/queue");
+  await through("onward", "delmar-print-works");
+  const groups = queueOf(await store.loadAll("onward"), who("owen"), defaults);
+  assert.deepEqual(waitingFor(groups), []);
+  assert.equal(unreadIn(groups).length, 11);
+  assert.ok(!groups.some((g) => g.key === "others"), "an unread file isn't with someone else");
+});

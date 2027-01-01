@@ -6,7 +6,7 @@ import { focusOn } from "./focus";
 /** What the keys do, in the words of the help window. */
 const groups: [string, [string[], string][]][] = [
   ["In the list", [[["J", "K"], "Next or previous file. The arrow keys work too"], [["Enter"], "Open the file"]]],
-  ["In a file", [[["J", "K"], "Next or previous file"], [["1", "2", "3"], "What matters, documents, all facts"], [["E"], "Go to the next proof. Enter opens it, Esc comes back"], [["O"], "Show the original file, or its text"], [["A"], "Answer the first open question"]]],
+  ["In a file", [[["J", "K"], "Next or previous file"], [["1", "2", "3", "4"], "What matters, documents, all facts, emails"], [["E"], "Go to the next proof. Enter opens it, Esc comes back"], [["O"], "Show the original file, or its text"], [["A"], "Answer the first open question"]]],
   ["The next step", [[["N"], "Go to the main button. Enter presses it"], [["Q", "D", "R"], "Quote, decline or refer"], [["B"], "Send it back to an assistant"], [["T"], "Take a file over from a colleague"]]],
   ["While you type", [[["Ctrl", "Enter"], "Save or send. On a Mac, Command and Enter"], [["Esc"], "Leave the field"]]],
   ["Anywhere", [[["F"], "All files"], [["W"], "Work as someone else"], [["?"], "Show this list"]]],

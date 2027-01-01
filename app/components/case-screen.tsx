@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CaseView } from "@/lib/case";
+import { threadOf } from "@/lib/thread";
 import { stepNames, type StepName } from "@/lib/types";
 import { Documents, type Mark } from "./documents";
 import type { Spot } from "@/lib/proof";
+import { Emails } from "./emails";
 import { Facts, factCount } from "./facts";
 import { focusOn, switched } from "./focus";
 import { Matters } from "./matters";
@@ -13,7 +15,7 @@ import { NextStep, stepTitle } from "./next-step";
 import { send } from "./send";
 
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
-type Tab = "matters" | "docs" | "facts";
+type Tab = "matters" | "docs" | "facts" | "emails";
 
 /** One submission: the list of files, what matters about this one, and the next step. */
 export function CaseScreen({ first, name, queue, next }: { first: CaseView; name: string; queue: React.ReactNode; next: { id: string; name: string } | null }) {
@@ -126,7 +128,8 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
     return () => window.removeEventListener("keydown", leave);
   }, [mark]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tabs: [Tab, string, number | null][] = [["matters", "What matters", null], ["docs", "Documents", docs.length], ["facts", "All facts", state.reader ? factCount(view) : null]];
+  const tabs: [Tab, string, number | null][] = [["matters", "What matters", null], ["docs", "Documents", docs.length], ["facts", "All facts", state.reader ? factCount(view) : null], ["emails", "Emails", threadOf(view).length]];
+  const emails = () => { pick("emails"); focusOn("#view-emails"); };
   const move = (e: React.KeyboardEvent) => {
     const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!by) return;
@@ -156,8 +159,9 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
         <div id="panel-matters" role="tabpanel" aria-labelledby="view-matters" hidden={tab !== "matters"}><Matters {...{ view, step, runError, show, act, setHot }} run={(steps) => run(steps, true)} /></div>
         <div id="panel-docs" role="tabpanel" aria-labelledby="view-docs" hidden={tab !== "docs"}><Documents docs={docs} mark={mark} /></div>
         <div id="panel-facts" role="tabpanel" aria-labelledby="view-facts" hidden={tab !== "facts"}>{state.reader ? <Facts {...{ view, show, act, mark }} /> : <p className="soft">The facts show here once the documents are read.</p>}</div>
+        <div id="panel-emails" role="tabpanel" aria-labelledby="view-emails" hidden={tab !== "emails"}><Emails view={view} show={show} /></div>
       </section>
-      <section className="col act" id="next" aria-label="Next step"><NextStep view={view} busy={step !== null} act={act} next={next} hot={hot} /></section>
+      <section className="col act" id="next" aria-label="Next step"><NextStep view={view} busy={step !== null} act={act} next={next} hot={hot} emails={emails} /></section>
       <Jump label={stepTitle(view, step !== null)} />
     </div>
   );

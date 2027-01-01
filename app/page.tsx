@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desk } from "@/lib/desk";
-import { queueOf, waitingFor, type Group } from "@/lib/queue";
+import { queueOf, unreadIn, waitingFor, type Group } from "@/lib/queue";
 import { ConfirmAll } from "./components/confirm-all";
 import { PrepareAll, PrepareProgress, RowStatus } from "./components/prepare";
 import { ResetButton } from "./components/reset-button";
@@ -9,7 +9,9 @@ export default async function Inbox() {
   const { all, person, settings, team } = await desk();
   const groups = queueOf(all, person, settings, team);
   const waiting = waitingFor(groups).length;
-  const fresh = groups.find((g) => g.key === "new")?.rows ?? [];
+  // Someone with files of their own does those first.
+  const own = groups.find((g) => g.key === "new")?.rows ?? [];
+  const fresh = own.length || waiting ? own : unreadIn(groups);
   const title = !waiting ? "Nothing waits for you" : fresh.length === waiting ? `${waiting} new ${waiting === 1 ? "submission" : "submissions"}` : `${waiting} ${waiting === 1 ? "file needs" : "files need"} you`;
 
   return (

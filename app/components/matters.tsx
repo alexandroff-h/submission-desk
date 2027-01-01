@@ -3,17 +3,17 @@ import { levelText } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { docName } from "@/lib/evidence";
 import { money, outcomeLabel, stamp, sentence } from "@/lib/format";
-import { headline, plain } from "@/lib/headline";
+import { firstName, headline, plain } from "@/lib/headline";
 import { isSofter, openRules } from "@/lib/rules";
 import { spotsFor, type Spot } from "@/lib/proof";
-import { stepNames, type CheckedFact, type StepName } from "@/lib/types";
-import { Letter } from "./letter";
+import { answersIn } from "@/lib/thread";
+import { fields, stepNames, type CheckedFact, type StepName } from "@/lib/types";
 import { stepText } from "./prepare";
 import { Card, Questions } from "./questions";
 import type { Act } from "./send";
 
 export type Show = (at: Spot) => void;
-type Props = { view: CaseView; step: StepName | null; runError: string; show: Show; act: Act; run: (steps: StepName[]) => Promise<void>; setHot: (title: string | null) => void };
+type Props = { view: CaseView; step: StepName | null; runError: string; show: Show; act: Act; run: (steps: StepName[]) => Promise<void>; setHot: (title: string | null) => void; };
 
 export function Matters({ view, step, runError, show, act, run, setHot }: Props) {
   const { state, rules, facts, mode, anchors, suggested, outcome, open } = view;
@@ -31,7 +31,6 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
             return <li key={s} data-state={now}><span>{stepText[s]}</span><span>{now === "now" ? "Working" : now === "done" ? "Done" : "Next"}</span></li>;
           })}
         </ol>
-        <FirstReply view={view} />
         {runError && <div className="warn" role="alert"><p>{runError}</p>{again && <button className="link" onClick={() => run(stepNames.filter((s) => !state[s]))}>Run the agents again</button>}</div>}
       </>
     );
@@ -74,11 +73,12 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
         )}
       </div>
 
-      <FirstReply view={view} />
       {spare && !state.final && <p className="note">The AI isn't available right now, so this is a saved answer.</p>}
       {runError && <div className="warn" role="alert"><p>{runError}</p>{again && <button className="link" onClick={() => run(["checker", "triage"])}>Run the agents again</button>}</div>}
       {softer && <div className="warn"><p><b>The agents suggested something else: {outcomeLabel[suggested].toLowerCase()}.</b> The rules are stricter, so the rules count.</p>{!changed && again && <button className="link" onClick={() => run(["triage"])}>Let the agents read it again</button>}</div>}
       {changed && !state.final && again && <p className="note"><button className="link" onClick={() => run(["checker", "triage"])}>Run the agents again with your change</button></p>}
+
+      <Answers view={view} show={show} />
 
       {outcome !== "decline" && questions}
 
@@ -117,16 +117,16 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
   );
 }
 
-/** What the broker heard without a person, so nobody has to wonder. */
-function FirstReply({ view }: { view: CaseView }) {
-  const sent = view.state.receipts ?? [];
-  const first = (r: (typeof sent)[number], i: number) => !r.round && !sent.slice(0, i).some((x) => !x.early);
-  return sent.map((r, i) => (
-    <details className="checks" key={r.at}>
-      <summary>{r.early ? (r.round ? "A short automatic reply went out" : "A short first reply went out") : first(r, i) ? "The first reply went out" : "Another automatic reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
-      <Letter body={r.body} id={view.submission.id} />
-    </details>
-  ));
+/** What the broker sent back, next to what was asked. */
+function Answers({ view, show }: { view: CaseView; show: Show }) {
+  const facts = answersIn(view.state, view.facts);
+  if (!facts.length || view.state.final) return null;
+  return (
+    <section className="rest">
+      <h2>What {firstName(view.submission.broker.name)} answered</h2>
+      <dl className="fits">{facts.map((f) => <div key={f.field + f.location + f.value}><dt>{fields[f.field].label}{f.location && `, ${f.location}`}</dt><dd>{f.value}</dd><dd><SourceButton view={view} fact={f} show={show} /></dd></div>)}</dl>
+    </section>
+  );
 }
 
 const settledText = (v: CaseView) => {

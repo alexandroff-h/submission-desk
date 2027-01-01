@@ -123,7 +123,7 @@ function FirstReply({ view }: { view: CaseView }) {
   const sent = view.state.receipts ?? [];
   return sent.map((r) => (
     <details className="checks" key={r.at}>
-      <summary>{r.round ? (r.early ? "A short automatic reply went out" : "The next automatic reply went out") : r.early ? "A short first reply went out" : "The first reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
+      <summary>{r.flag ? "The broker was warned about the red flag" : r.round ? (r.early ? "A short automatic reply went out" : "The next automatic reply went out") : r.early ? "A short first reply went out" : "The first reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
       <p className="sent">{r.body}</p>
       <p className="note">Nobody approved this one. Its sentences are fixed, and the Rules page can turn it off. The demo sends nothing.</p>
     </details>

@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CaseView } from "@/lib/case";
-import type { Receipt } from "@/lib/types";
+import { stepNames, type Receipt } from "@/lib/types";
 import { focusOn } from "./focus";
 import { send } from "./send";
 
-type Sent = { id: string; to: string; replies: Receipt[]; read: boolean; error: string };
+type Sent = { id: string; to: string; replies: Receipt[]; read: boolean; /** The agents are comparing it with the rules. */ checking?: boolean; error: string };
 
 /** A broker's mail, and the reply the broker gets. */
 export function NewSubmission({ live, on }: { live: boolean; on: boolean }) {
@@ -32,11 +32,21 @@ export function NewSubmission({ live, on }: { live: boolean; on: boolean }) {
     focusOn("#reply h2");
     const read = await send<CaseView>(`/api/cases/${id}/run`, { step: "reader" });
     const replies = read.data?.state.receipts ?? (await repliesTo(id));
-    setSent((s) => (s?.id === id ? { ...s, replies, read: true, error: read.error ?? "" } : s));
+    // A red-flag word can mean nothing, so the agents read it in its context before the broker hears about it.
+    const flagged = on && read.data?.rules?.hits.some((h) => h.outcome === "decline");
+    setSent((s) => (s?.id === id ? { ...s, replies, read: !flagged, checking: flagged, error: read.error ?? "" } : s));
+    if (!flagged) return;
+    let [rest, failed]: [Receipt[], string] = [replies, ""];
+    for (const step of stepNames.slice(1)) {
+      const r = await send<CaseView>(`/api/cases/${id}/run`, { step });
+      if (r.error !== undefined) { failed = r.error; break; }
+      rest = r.data.state.receipts ?? rest;
+    }
+    setSent((s) => (s?.id === id ? { ...s, replies: rest, read: true, checking: false, error: failed } : s));
   };
 
   // A long read answers the broker before it's done, so this looks in between.
-  const waiting = sent && !sent.read && !sent.replies.length ? sent.id : null;
+  const waiting = sent && !sent.read && !sent.checking && !sent.replies.length ? sent.id : null;
   useEffect(() => {
     if (!waiting) return;
     const t = setInterval(async () => {
@@ -58,6 +68,8 @@ export function NewSubmission({ live, on }: { live: boolean; on: boolean }) {
         <h2>Use a sample email</h2>
         <p>A bakery with two buildings. The application is a fillable form, and some things are missing.</p>
         <button className="btn main" aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("sample", "1"); void post(f, "Paul Denner"); }}>Send the sample</button>
+        <p style={{ marginTop: "1.25rem" }}>A display company whose files mention fireworks, which is a red flag.</p>
+        <button className="btn" aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("flagged", "1"); void post(f, "Dev Marlin"); }}>Send the red-flag sample</button>
       </section>
       <form
         className="block"
@@ -101,12 +113,13 @@ function Reply({ sent, on, since, again }: { sent: Sent; on: boolean; since: num
   return (
     <section className="block" id="reply">
       <p className="sr" role="status">{first ? "The reply to the broker went out." : done ? "The email was read." : ""}</p>
-      <h2>{!on && done ? "No reply went out" : first ? (asks ? "The broker hears what's missing" : "The broker hears back") : "The email is in"}</h2>
+      <h2>{!on && done ? "No reply went out" : first ? (sent.replies.some((r) => r.flag) ? "The broker hears that it may not fit" : asks ? "The broker hears what's missing" : "The broker hears back") : "The email is in"}</h2>
       {!done && (
         <ol className="working" aria-live="polite">
           <li data-state="done"><span>Email received</span><span>Done</span></li>
-          <li data-state="now"><span>Reading it and checking for gaps</span><span aria-hidden="true">{seconds} s</span></li>
+          <li data-state={sent.checking ? "done" : "now"}><span>Reading it and checking for gaps</span><span aria-hidden={!sent.checking}>{sent.checking ? "Done" : `${seconds} s`}</span></li>
           {on && <li data-state={first ? "done" : "wait"}><span>Reply to {sent.to}</span><span>{first ? "Done" : "Next"}</span></li>}
+          {sent.checking && <li data-state="now"><span>Reading the red flag in its context</span><span aria-hidden="true">{seconds} s</span></li>}
         </ol>
       )}
       {sent.replies.map((r) => (
@@ -119,7 +132,7 @@ function Reply({ sent, on, since, again }: { sent: Sent; on: boolean; since: num
       {done && sent.error && <p className="warn" role="alert">{sent.error}</p>}
       {done && (
         <>
-          {first && <p className="note">{first.seconds === undefined && "The sample uses a saved answer, so this shows no time. "}Plain code wrote this from fixed sentences, and nobody approved it. The demo sends nothing.</p>}
+          {first && <p className="note">{first.seconds === undefined && "The sample uses a saved answer, so this shows no time. "}Plain code wrote this from fixed sentences, and nobody approved it. {sent.replies.some((r) => r.flag) && "The decline itself waits for an underwriter. "}The demo sends nothing.</p>}
           <div className="actions"><Link className="btn main" href={`/case/${sent.id}`}>Open the file</Link><button className="btn" onClick={again}>Send another</button></div>
         </>
       )}

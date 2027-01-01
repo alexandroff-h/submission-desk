@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Agents" };
 const agents = [
   ["Reader", "Reads the mail, the PDFs and unusual tables, and types out scans. Plain code reads an ordinary spreadsheet.", "Gives the words that prove each fact, and the code looks them up. Can't settle a disagreement or fill a gap."],
   ["Checker", "Finds gaps, conflicts and other brokers, and drafts the message.", "Can't send anything. An assistant approves the message. The first reply isn't this agent's: plain code fills in fixed sentences."],
-  ["Triage", "Compares the file with the rules and suggests one next step.", "Can't quote, decline or refer. The rule check is plain code and warns when it goes softer than the rules. It takes one thing from this agent: whether a red-flag word is about the business. A person sees that line."],
+  ["Triage", "Compares the file with the rules and suggests one next step.", "Can't quote, decline or refer. The rule check is plain code and warns when it goes softer than the rules. It takes one thing from this agent: whether a red-flag word is about the business. A person sees that line. When both agree on a red flag and a quick look is enough, the broker gets a warning in fixed sentences, and an underwriter still decides."],
 ];
 
 export default async function AgentsPage() {

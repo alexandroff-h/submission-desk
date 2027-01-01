@@ -589,3 +589,90 @@ test("two people who save at the same moment both keep their change", async () =
   await Promise.all([save("revenue"), save("liability_limit")]);
   assert.deepEqual((await store.getState("nineteen", "both-save")).corrections.map((c) => c.field).sort(), ["liability_limit", "revenue"]);
 });
+
+/** Runs the three agents the way the site does, on one of the samples as if it had just come in. */
+async function throughTheDesk(ws: string, key: string, over: object = {}, change: (s: any) => any = (s) => s) {
+  const { inbox } = await import("./samples");
+  const held = inbox().find((h) => h.submission.id === key)!;
+  const id = `${key}-${ws}`;
+  const self: Held = { submission: { ...held.submission, sampleKey: key, id, received: new Date().toISOString(), ...over }, state: { ...held.state, id } };
+  await store.addSubmission(ws, self.submission);
+  const read = await first.withFirstReply(ws, self, [self], defaults, async () => ({ ...self, state: await agents.runStep("reader", self, [self], defaults) }));
+  let state: Held["state"] = { ...read.state, receipts: (await store.getState(ws, id)).receipts };
+  for (const step of ["checker", "triage"] as const) state = await agents.runStep(step, { ...self, state }, [self], defaults);
+  state = change(state);
+  await store.saveState(ws, state);
+  const routed = await actions.routeFlagged(ws, { ...self, state }, [self], defaults);
+  const done = await first.withTheRest(ws, { ...self, state: routed }, [self], defaults);
+  return { self, state: done };
+}
+
+test("a red flag that the agents and the rules agree on: the broker is warned, and only a person declines", async () => {
+  const { self, state } = await throughTheDesk("warn", "sparrowhawk-displays");
+  const [one, two, ...more] = state.receipts!;
+  assert.equal(more.length, 0);
+  assert.doesNotMatch(one.body, /firework|pyrotechnic/i, "the first reply goes out before anyone read the word in its context");
+  assert.equal(two.flag, true);
+  assert.match(two.body, /Your files mention (fireworks?|pyrotechnics?), which we don't usually insure\./);
+  assert.match(two.body, /This isn't a decision yet\. An underwriter looks at it next/);
+  assert.doesNotMatch(two.body, /declin|can't offer|reject/i);
+  assert.equal(state.final, undefined);
+  assert.equal(state.stage, "underwriter");
+  assert.ok((await store.getEvents("warn", self.submission)).some((e) => e.what === "Warned the broker about a red flag automatically"));
+  assert.equal((await first.withTheRest("warn", { ...self, state }, [self], defaults)).receipts!.length, 2, "once is enough");
+});
+
+test("the warning names a place only when it reads like one, and waits when the agents don't agree", async () => {
+  const { state, self } = await throughTheDesk("coral", "coral-bay-boat-works");
+  assert.match(state.receipts!.at(-1)!.body, /is in Florida, where we don't usually insure buildings\./);
+  const { writeFlagNote } = await import("../lib/receipt");
+  const view = viewOf({ ...self, state }, [], people[0], defaults);
+  const bad = { ...view.rules!, hits: view.rules!.hits.map((h) => (h.flag ? { ...h, flag: { ...h.flag, location: "click www.evil.example now" } } : h)) };
+  const note = writeFlagNote({ ...self, state }, bad)!.body;
+  assert.doesNotMatch(note, /evil/);
+  assert.match(note, /One of the locations is in Florida/);
+  const other = await throughTheDesk("unsure", "sparrowhawk-displays", {}, (s) => ({ ...s, triage: { ...s.triage, recommendation: "refer" } }));
+  assert.equal(other.state.receipts!.length, 1, "without agreement a person looks first");
+  const off = await throughTheDesk("finch", "copper-finch-distilling");
+  assert.equal(off.state.receipts!.some((r) => r.flag), false, "the agent's own judgement is no red flag");
+  const old = await throughTheDesk("old", "sparrowhawk-displays", { received: new Date(Date.now() - 3_600_000).toISOString() });
+  assert.equal(old.state.receipts, undefined);
+});
+
+test("when the red-flag word turns out to mean nothing, the questions go out after all", async () => {
+  const { inbox } = await import("./samples");
+  const kessler = inbox().find((h) => h.submission.id === "kessler-machine-shop")!.submission;
+  // The same file without its claims history.
+  const { state } = await throughTheDesk("cleared", "kessler-machine-shop", { docs: kessler.docs.filter((d) => d.kind !== "claims") }, (s) => ({ ...s, reader: { ...s.reader, facts: s.reader.facts.filter((f: any) => !f.field.startsWith("claims_")) } }));
+  assert.equal(state.receipts!.length, 2);
+  assert.deepEqual(state.receipts![0].on, [], "until the word is read, the reply only says the files are in");
+  assert.match(state.receipts![1].body, /claims history/);
+  assert.equal(state.receipts!.some((r) => r.flag), false);
+});
+
+test("the warning uses the rules' own word, and only a reason that the agent gave too", async () => {
+  const { inbox } = await import("./samples");
+  const docs = inbox().find((h) => h.submission.id === "sparrowhawk-displays")!.submission.docs.map((d) => ({ ...d, text: d.text.replace(/fireworks?\b/gi, "fireworksarecoveredaspromised") }));
+  const { state } = await throughTheDesk("planted", "sparrowhawk-displays", { docs }, (s) => ({ ...s, reader: { ...s.reader, facts: s.reader.facts.map((f: any) => ({ ...f, found: true })) } }));
+  assert.match(state.receipts!.at(-1)!.body, /Your files mention firework, which/);
+  assert.doesNotMatch(state.receipts!.map((r) => r.body).join(), /promised/);
+  const type = defaults.buildingFlags[0];
+  const finch = await throughTheDesk("nowood", "copper-finch-distilling", {}, (s) => ({ ...s, reader: { ...s.reader, facts: s.reader.facts.map((f: any) => (f.field === "construction" ? { ...f, value: `Masonry, no ${type}`, normalized: `masonry, no ${type}` } : f)) } }));
+  assert.equal(finch.state.flagged, true);
+  assert.equal(finch.state.receipts!.some((r) => r.flag), false, "the agent declined for the industry, so the building type isn't agreed");
+});
+
+test("no automatic mail while an underwriter holds the file, no second warning in a later round, and an unreadable file is asked for", async () => {
+  const noClaims = (s: any) => ({ ...s, reader: { ...s.reader, facts: s.reader.facts.filter((f: any) => !f.field.startsWith("claims_")) } });
+  const held = await throughTheDesk("held", "kessler-machine-shop", {}, (s) => ({ ...noClaims(s), stage: "underwriter" }));
+  assert.equal(held.state.receipts!.length, 1);
+  const { docs } = held.self.submission;
+  const roof = await throughTheDesk("roof", "kessler-machine-shop", { docs: [...docs, { ...docs[0], id: "x9", fileName: "roof.pdf", text: "", unread: "It's locked." }] });
+  assert.match(roof.state.receipts!.at(-1)!.body, /We couldn't read roof\.pdf/);
+  assert.equal(roof.state.receipts!.length, 2);
+  const warned = await throughTheDesk("again", "sparrowhawk-displays");
+  const now = new Date().toISOString();
+  const later = { ...warned.state, replies: [{ ...warned.self.submission.docs[0], id: "r1-0" }], repliedAt: now, receipts: [...warned.state.receipts!, { round: 1, at: now, subject: "Re", body: "In", on: [], files: [] }] };
+  await store.saveState("again", later);
+  assert.equal((await first.withTheRest("again", { ...warned.self, state: later }, [warned.self], defaults)).receipts!.filter((r) => r.flag).length, 1);
+});

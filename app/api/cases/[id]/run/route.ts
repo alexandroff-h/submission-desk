@@ -4,7 +4,7 @@ import { docsOf, runStepOrSaved } from "@/lib/agents";
 import type { Person } from "@/config/client";
 import { ActionError, routeFlagged, routeNewFlag } from "@/lib/actions";
 import { loadCase, viewOf } from "@/lib/case";
-import { closeIfAsked, withFirstReply } from "@/lib/first-reply";
+import { closeIfAsked, withFirstReply, withTheRest } from "@/lib/first-reply";
 import { fail, guarded } from "@/lib/http";
 import { currentPerson } from "@/lib/person";
 import { addEvent, changeCase, claimRun, endRun, getSettings, getState, saveState, stepAllowed } from "@/lib/store";
@@ -86,6 +86,11 @@ async function run(ws: string, id: string, person: Person, step: StepName, again
   // A rule may have changed while the agents worked. The file goes where the rules in force now send it.
   const now = (await getSettings(ws)).settings;
   const route = versionOf(now) === versionOf(settings) ? routeFlagged : routeNewFlag;
-  const self2 = step === "triage" ? { ...after, state: await closeIfAsked(ws, { ...after, state: await route(ws, after, all, now) }, all, now) } : after;
+  let self2 = after;
+  if (step === "triage") {
+    self2 = { ...after, state: await route(ws, after, all, now) };
+    self2 = { ...after, state: await withTheRest(ws, self2, all, now) };
+    self2 = { ...after, state: await closeIfAsked(ws, self2, all, now) };
+  }
   return NextResponse.json(viewOf(self2, all.map((h) => (h === self ? self2 : h)), person, now));
 }

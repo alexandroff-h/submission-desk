@@ -27,7 +27,7 @@ export const redFlagged = (r: RuleCheck | null) => Boolean(r?.hits.some((h) => h
 
 export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings, read?: CaseState["triage"], waived?: string[]): RuleCheck {
   const hits: RuleHit[] = [];
-  const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }) });
+  const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"], flag?: RuleHit["flag"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }), ...(flag && { flag }) });
   const history: RuleHit["on"] = [{ field: "claims_issued", location: null }, { field: "claims_count", location: null }];
   const values = (f: Field, loc: string | null = null) => find(facts, f, loc).map((x) => x.normalized);
   const max = (f: Field, loc: string | null = null) => values(f, loc).map(num).reduce<number | null>((m, n) => (n === null ? m : Math.max(m ?? 0, n)), null);
@@ -36,24 +36,29 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   // The code can judge states, building types and red-flag words. Whether an industry fits is left to the agent and the people.
   // A word can mislead: "no fireworks on site". So the agent reads it in context, and only a clear "not about them" takes the flag away.
   const cleared: RuleCheck["cleared"] = [];
-  let [word, unread] = ["", ""];
+  let [word, unread, listed] = ["", "", ""];
   const mentions = mentionsOf(facts, docs, limits.redFlags);
   for (const w of limits.redFlags) {
     const here = mentions.filter((m) => m.word === w);
     if (!here.length) continue;
     const says = readingOf(w, here, read, limits.redFlags);
     if (says && !says.applies) cleared.push({ word: here[0].found, why: says.why, lines: here.map(({ doc, line }) => ({ doc, line })) });
-    else if (says) word ||= here[0].found;
+    else if (says) {
+      word ||= here[0].found;
+      // Our mail uses the word from the rules. What stands in a document could be anything that starts with it.
+      listed ||= here[0].found === `${w}s` ? `${w}s` : w;
+    }
     else unread ||= here[0].found;
   }
   if (word) unread = "";
   word ||= unread;
-  if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`);
+  if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`, undefined, listed ? { kind: "word", name: listed, location: null } : undefined);
   for (const l of locations) {
     const state = find(facts, "address", l).map((f) => stateOf(f.value) ?? stateOf(f.normalized)).find((c) => c && !limits.states.includes(c));
-    if (state) hit("D1", "decline", `${l} is in ${stateNames[state] ?? state}, which is not on the list of states.`, `${l} is in ${stateNames[state] ?? state}, where we don't insure buildings`);
+    if (state) hit("D1", "decline", `${l} is in ${stateNames[state] ?? state}, which is not on the list of states.`, `${l} is in ${stateNames[state] ?? state}, where we don't insure buildings`, undefined, { kind: "state", name: stateNames[state] ?? state, location: l });
     const type = values("construction", l).find((v) => limits.buildingFlags.some((w) => v.toLowerCase().includes(w)));
-    if (type) hit("D1", "decline", `${l} is ${type}, which is not a building type we insure.`, `the building in ${l} is ${type}, a type we don't insure`);
+    const listedType = type && limits.buildingFlags.find((w) => type.toLowerCase().includes(w));
+    if (type) hit("D1", "decline", `${l} is ${type}, which is not a building type we insure.`, `the building in ${l} is ${type}, a type we don't insure`, undefined, { kind: "building", name: listedType!, location: l });
   }
 
   const total = Math.max(max("total_value") ?? 0, locations.reduce((n, l) => n + (max("location_value", l) ?? 0), 0));

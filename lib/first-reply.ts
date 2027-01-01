@@ -3,7 +3,8 @@ import type { Settings } from "../config/guide";
 import { docsOf } from "./agents";
 import { viewOf } from "./case";
 import type { Held } from "./policy-system";
-import { alreadyAsked, writeReceipt } from "./receipt";
+import { alreadyAsked, writeFlagNote, writeReceipt } from "./receipt";
+import { redFlagged } from "./rules";
 import { addEvent, changeCase, getState, saveState } from "./store";
 import type { CaseState, Receipt } from "./types";
 import { unreadIn } from "./unread";
@@ -26,7 +27,7 @@ async function send(ws: string, self: Held, reply: Omit<Receipt, "at" | "seconds
     const now = await getState(ws, self.submission.id);
     await saveState(ws, { ...now, receipts: [...(now.receipts ?? []), receipt], firstResponseAt: now.firstResponseAt ?? at });
   });
-  await addEvent(ws, self.submission, { who: nameFor(self.state), role: "rule", what: "Answered the broker automatically", detail: { subject: receipt.subject, body: receipt.body, automatic: true, secondsAfterArrival: receipt.seconds } });
+  await addEvent(ws, self.submission, { who: nameFor(self.state), role: "rule", what: receipt.flag ? "Warned the broker about a red flag automatically" : "Answered the broker automatically", detail: { subject: receipt.subject, body: receipt.body, automatic: true, secondsAfterArrival: receipt.seconds } });
   return receipt;
 }
 
@@ -61,6 +62,26 @@ export async function withFirstReply(ws: string, self: Held, all: Held[], settin
   // After a short note, only news is worth a second mail.
   if (!sentFor(after.state).length || reply.on.length || reply.files.length) await send(ws, after, reply, next.state.reader!.run.mode === "live");
   return next;
+}
+
+/**
+ * A red-flag word holds the first reply back, because “no fireworks” has one
+ * too. Once the agents have read it, the broker hears the rest: what doesn't
+ * fit, or the questions when the word meant nothing. The warning goes out only
+ * when the agents and the rules agree and a quick look is enough, and it
+ * decides nothing.
+ */
+export async function withTheRest(ws: string, self: Held, all: Held[], settings: Settings): Promise<CaseState> {
+  const { state, submission } = self;
+  const sent = sentFor(state);
+  if (!settings.firstReply || !isFresh(self) || !state.reader || !sent.length || sent.some((r) => r.flag || r.on.length || r.files.length) || state.dispute || state.handover || state.final) return state;
+  const view = viewOf(self, all.map((h) => (h.submission.id === submission.id ? self : h)), people[0], settings);
+  // A second warning about the same file could only follow after a person had looked at it. Questions go out only while it's with the assistant, because then it can wait for the broker.
+  if (view.flagged ? state.receipts!.some((r) => r.flag) : redFlagged(view.rules) || state.stage !== "assistant") return state;
+  const reply = view.flagged ? writeFlagNote(self, view.rules!) : writeReceipt(self, settings, { facts: view.facts, rules: view.rules! });
+  if (!reply || (!reply.flag && !reply.on.length && !reply.files.length)) return state;
+  await send(ws, self, reply, state.reader.run.mode === "live");
+  return getState(ws, submission.id);
 }
 
 /** When the automatic replies asked for everything that is open, nobody has to write again. The file waits for the broker. by: the person who says so, when it isn't automatic. */

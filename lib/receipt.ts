@@ -11,9 +11,9 @@ import { listed, unreadIn } from "./unread";
 /**
  * The automatic reply to a broker. It goes out without a person, so no agent
  * writes a word of it: fixed sentences, filled with what plain code found
- * missing or different. It never mentions a red flag, another broker or what
- * may happen to the file. When one of those is the reason, the reply only says
- * it's in.
+ * missing or different. It never mentions another broker, and never gives a
+ * decision. A red flag waits for the agents to read it in its context. Until
+ * then the reply only says the files are in.
  */
 type Target = Receipt["on"][number];
 type Ask = { text: string; on: Target[]; file?: string };
@@ -40,6 +40,7 @@ const subjectFor = (s: string) => {
   const plain = s.replace(/[\p{C}\s]+/gu, " ").trim().replace(/^(re:\s*)+/i, "");
   return `Re: ${!plain || webAddress.test(plain) ? "your submission" : plain}`;
 };
+const greeting = (sub: Held["submission"]) => `Hi ${firstName(sub.broker.name).match(/^\p{L}[\p{L}'-]{0,29}$/u)?.[0] ?? "there"},`;
 const day = (iso: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
 const wordsFor = (f: Field) => inWords[f] ?? fields[f].label.toLowerCase();
 const claimsFields: Field[] = ["claims_issued", "claims_count", "claims_total"];
@@ -109,7 +110,7 @@ export function writeReceipt({ submission: sub, state }: Held, s: Settings, read
     .map((u): Ask => { const name = docs.find((d) => d.id === u.id)!.fileName; return { text: askAgain(u.label.slice(0, u.label.length - name.length) + file(name)), on: [], file: u.label }; });
   const asks = !read ? unread : redFlagged(read.rules) ? [] : asksFrom(read.facts, docs, read.rules, s, unread);
   const body = [
-    `Hi ${firstName(sub.broker.name).match(/^\p{L}[\p{L}'-]{0,29}$/u)?.[0] ?? "there"},`,
+    greeting(sub),
     earlier.length ? "We've now been through your files." : `Thank you, we have your ${round ? "reply" : "submission"}. It came with ${files.length ? listed(files) : "no files"}.`,
     ...(asks.length
       ? [`${count[asks.length] ?? `${asks.length} things are`} missing or not clear yet:`, ...asks.map((a, i) => (asks.length > 1 ? `${i + 1}. ${a.text}` : a.text)), ...(asks.some((a) => a.file) && asks.some((a) => !a.file) ? ["If the answer is in a file we couldn't read, sending that file again is enough."] : []), "Just reply to this email with the answers or the files, and we'll carry on from there."]
@@ -118,6 +119,34 @@ export function writeReceipt({ submission: sub, state }: Held, s: Settings, read
     `Underwriting, ${client.name}`,
   ].join("\n\n");
   return { round, subject: subjectFor(sub.subject), body, on: asks.flatMap((a) => a.on), files: asks.flatMap((a) => a.file ?? []), ...(!read && { early: true as const }) };
+}
+
+/** The red flags that the agent named too. Both can say decline for different reasons, and then the rule's own match may be wrong. */
+const agreed = (rules: RuleCheck, triage: CaseState["triage"]) => {
+  const says = [triage?.summary, ...(triage?.reasons ?? []).map((r) => r.text)].join(" ").toLowerCase();
+  return rules.hits.flatMap(({ flag }) => (flag && (flag.kind === "word" || says.includes(flag.name.toLowerCase())) ? [flag] : []));
+};
+
+/**
+ * The warning that follows when the agents and the rules agree on a red flag.
+ * The broker can start looking elsewhere at once. It isn't the decline: an
+ * underwriter still makes that decision, and that message goes out then.
+ */
+export function writeFlagNote({ submission: sub, state }: Held, rules: RuleCheck): Omit<Receipt, "at" | "seconds"> | null {
+  const where = (l: string | null) => place(l) ?? "One of the locations";
+  const lines = agreed(rules, state.triage).map(({ kind, name, location }) =>
+    kind === "state" ? `${where(location)} is in ${name}, where we don't usually insure buildings.` : kind === "building" ? `${where(location)} is listed as ${name}, a building type we don't usually insure.` : `Your files mention ${name}, which we don't usually insure.`,
+  );
+  if (!lines.length) return null;
+  const body = [
+    greeting(sub),
+    "We've now been through your files.",
+    ...(lines.length > NAMED ? [...lines.slice(0, NAMED), `There are ${lines.length - NAMED} more like this.`] : lines),
+    "This isn't a decision yet. An underwriter looks at it next, and you'll hear from us either way.",
+    "This is an automatic reply. A person makes every decision.",
+    `Underwriting, ${client.name}`,
+  ].join("\n\n");
+  return { round: state.replies.length, subject: subjectFor(sub.subject), body, on: [], files: [], flag: true };
 }
 
 /** True when an automatic reply already asked the broker for this. */

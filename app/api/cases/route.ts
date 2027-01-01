@@ -24,7 +24,7 @@ export const POST = (request: Request) =>
     const id = randomUUID();
     const ws = await workspace();
     // Before anything is read, because reading a scan costs money.
-    if ((await loadAll(ws)).length >= 40) return fail("This demo inbox is full. Start over to clear it.", 409);
+    if ((await loadAll(ws)).length >= 40) return fail("The inbox is full. Start over to clear it.", 409);
     const add = async (s: Omit<Submission, "id" | "received">) => {
       await addSubmission(ws, { ...s, id, received });
       return NextResponse.json({ id });

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { client } from "@/config/client";
 import { desk } from "@/lib/desk";
 import { queueOf, waitingFor, type Group } from "@/lib/queue";
 import { ConfirmAll } from "./components/confirm-all";
@@ -18,7 +17,6 @@ export default async function Inbox() {
       <div className="page-head">
         <div>
           <h1>{title}</h1>
-          <p>A first answer to the broker takes {client.todayFirstResponse} today.</p>
         </div>
         <PrepareProgress />
         <div className="actions">

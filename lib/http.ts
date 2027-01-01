@@ -66,7 +66,7 @@ export async function docsFrom(ws: string, form: FormData, prefix: string, noteK
       return { ...blank, pending: since };
     }),
   );
-  if (docs.reduce((n, d) => n + d.text.length, note.length + known) > LONGEST_MAIL) throw new DocumentError("That's too much text for one email in this version. Send fewer files at a time.");
+  if (docs.reduce((n, d) => n + d.text.length, note.length + known) > LONGEST_MAIL) throw new DocumentError("That's too much text for one email. Send fewer files at a time.");
   // Only now, so a mail that is refused leaves nothing behind.
   const kept = await Promise.all(files.map(async (_, i) => {
     const as = id && (await saveOriginal(ws, copies[i]));

@@ -25,7 +25,7 @@ Brokers' submissions are read, checked and compared with Tarnfield's own rules b
 
 **Without a mouse.** Press `?` anywhere for the list. J and K move through the files, E walks through the proofs and Enter opens one, Esc comes back, N goes to the main button. Underwriters have Q, D, R and B for quote, decline, refer and send back, and Ctrl or Command with Enter saves. A letter alone never saves or sends anything. Single keys can be turned off in the same list.
 
-The agents start with **Prepare all**, or when someone opens a file. Switch between the people with **Working as** at the top right. Grant Ellery, the Chief Underwriting Officer, can change the red flags, the limits and the routing on the **Rules** page. The page first shows what would change and which open files it moves. Nothing counts until Grant approves it, and the approval is kept with a name and a time. The agents need a yes of their own, on the **Agents** page. It shows which version is in use, whether it was tested, and who approved the agents and the last rule change.
+The agents start with **Read and check all**, or when someone opens a file. With a real inbox they'd start when an email arrives. Switch between the people with **Working as** at the top right. Grant Ellery, the Chief Underwriting Officer, can change the red flags, the limits and the routing on the **Rules** page. The page first shows what would change and which open files it moves. Nothing counts until Grant approves it, and the approval is kept with a name and a time. The agents need a yes of their own, on the **Agents** page. It shows which version is in use, whether it was tested, and who approved the agents and the last rule change.
 
 ## What is real and what is made up
 
@@ -45,7 +45,7 @@ The agents start with **Prepare all**, or when someone opens a file. Switch betw
 | Other messages to the broker | Drafted, approved by a person and saved, never sent |
 | Sign-in | Made up: anyone can switch person |
 
-Without a key, the samples replay saved answers, and the top of every screen says so. A value that someone types still goes through the rule check, but the saved answers don't change with it. Those answers come from a live run on 1 January 2027. `npm run agents -- --save` saves new ones.
+Without a key, the samples replay saved answers, and **How this was checked** on each file says so. A value that someone types still goes through the rule check, but the saved answers don't change with it. Those answers come from a live run on 1 January 2027. `npm run agents -- --save` saves new ones.
 
 ## What Dana told us
 
@@ -68,9 +68,9 @@ Dana had no answer to some of these and asked what we'd assume. Each is a guess 
 
 1. **Declines.** The brief says a person decides, and Dana has no list of automatic declines. So a red flag prepares everything, and an underwriter still confirms it. The agent can misread a word in context, so a word it sets aside lowers how sure the suggestion is, and a person checks the line. We don't warn the broker before a person has decided.
 2. **How sure.** The 90% and 70% lines and the weights behind the number are our guess. Tune them on submissions Tarnfield has already decided. We don't ask the model how sure it is, because it can be sure and wrong.
-3. **The rules' contents.** Which industries, states and building types are accepted, and the limits on age, sprinklers, claims, revenue and liability, are ours. The Rules page marks each one as Tarnfield's or assumed.
+3. **The rules' contents.** Which industries, states and building types are accepted, and the limits on age, sprinklers, claims, revenue and liability, are ours. Dana gave us four things: both authority limits, the 90-day claims history, asking for missing building details, and asking when two documents disagree.
 4. **Where the three days go.** Dana has no breakdown. We assume most of it is waiting: in the inbox, and for brokers' answers.
-5. **Approving a change.** A person approves every change, and we assume it's the Chief Underwriting Officer. A rule change counts only after that. A change to the agents' instructions or the model needs the same approval on the **Agents** page. The demo starts with agents nobody has approved yet and says so. A real desk shouldn't run them, or approve them before a test, and the demo doesn't block either.
+5. **Approving a change.** A person approves every change, and we assume it's the Chief Underwriting Officer. A rule change counts only after that. A change to the agents' instructions or the model needs the same approval on the **Agents** page. It starts with agents nobody has approved yet, and the **Agents** page shows that. A real desk shouldn't run them, or approve them before a test, and this version doesn't block either.
 6. **Grounds for refusal.** We assume compliance would refuse a product where an agent decides, where a value has no source, or where a change goes in without a person's approval. None of those can happen without it showing.
 7. All questions to a broker go in one message, because a second round costs days. The automatic message asks what plain code is sure of. If a person still has something to ask, their message leaves out what the broker was already asked.
 8. An open question comes before a referral, and nobody can quote until it's settled: by the broker's reply, by a person who types the answer, or, when no rule needs the answer, by a person who gives a reason. The record keeps who did. A broker's reply counts as newer than the first documents, but it never overrides what a person typed before it: the two are shown side by side.
@@ -107,7 +107,7 @@ npm run samples              # makes the sample files again
 3. Put the key in `.env.local`, run `npm run agents -- --save` and `npm test`, look at any line marked CHECK, and commit `fixtures/`. The Agents page then shows a test with live answers.
 4. Add `ANTHROPIC_API_KEY` under the project's environment variables.
 5. Add Upstash Redis from the project's Storage tab. It fills in its two settings itself. The site needs it: Vercel answers from several servers that share no disk, so without a store a file can lose its work between two clicks.
-6. Deploy, then open the link in a private window and prepare one sample. The words “Demo with saved agent answers” should be gone from the top.
+6. Deploy, then open the link in a private window and open one sample. Under **How this was checked**, each agent should name its model. “Saved answer” means that the key is missing.
 
 `MAX_STEPS_PER_DAY` caps agent runs for the whole site (150 steps is 50 submissions), because anyone with the link can use the key's budget. When this limit, the credit or the account's spend limit is used up, the samples use saved answers, marked as saved, so the link keeps working. Set a spend limit in the Claude Console too.
 

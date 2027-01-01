@@ -116,9 +116,6 @@ const fileBackend: Backend = {
 
 const db: Backend = url && token ? redisBackend : fileBackend;
 
-/** True on a host that throws its disk away, when no Redis is set up. */
-export const recordsAreTemporary = !(url && token) && Boolean(process.env.VERCEL);
-
 const key = {
   start: (ws: string) => `ws:${ws}:start`,
   own: (ws: string) => `ws:${ws}:submissions`,

@@ -342,7 +342,7 @@ test("a small spreadsheet that unpacks to gigabytes is refused", async () => {
   local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt32LE(packed.length, 18); local.writeUInt16LE(name.length, 26);
   central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10); central.writeUInt32LE(packed.length, 20); central.writeUInt16LE(name.length, 28);
   end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 10); end.writeUInt32LE(30 + name.length + packed.length, 16);
-  await assert.rejects(files.readFile("bomb.xlsx", new Uint8Array(Buffer.concat([local, name, packed, central, name, end])), "b"), /too large for this version once it's unpacked/);
+  await assert.rejects(files.readFile("bomb.xlsx", new Uint8Array(Buffer.concat([local, name, packed, central, name, end])), "b"), /too large once it's unpacked/);
 });
 
 /* ---------- scans that take their time ---------- */

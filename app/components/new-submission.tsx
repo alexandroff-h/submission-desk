@@ -83,7 +83,6 @@ export function NewSubmission({ live, on }: { live: boolean; on: boolean }) {
         }}
       >
         <h2>Or write your own</h2>
-        {!live && <p className="warn">Your files are read and the first reply goes out. To find what's missing in them, the agents need an API key.</p>}
         <div className="f"><label htmlFor="name">Broker's name</label><input {...about("name")} autoComplete="off" />{wrong("name")}</div>
         <div className="f"><label htmlFor="firm">Broker's firm</label><input {...about("firm")} autoComplete="off" />{wrong("firm")}</div>
         <div className="f"><label htmlFor="subject">Subject</label><input {...about("subject")} autoComplete="off" />{wrong("subject")}</div>
@@ -135,7 +134,6 @@ function Reply({ sent, on, since, again }: { sent: Sent; on: boolean; since: num
       {done && (
         <>
           {sent.now && <p className="now"><b>{sent.now}</b></p>}
-          {first && <p className="note">{first.seconds === undefined && "The sample uses a saved answer, so this shows no time. "}Plain code wrote this from fixed sentences, and nobody approved it. The demo sends nothing.</p>}
           <div className="actions"><Link className="btn main" href={`/case/${sent.id}`}>Open the file</Link><button className="btn" onClick={again}>Send another</button></div>
         </>
       )}

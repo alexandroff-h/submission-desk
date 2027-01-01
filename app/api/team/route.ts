@@ -25,7 +25,7 @@ export const POST = (request: Request) =>
     const done = await changeSettings(ws, async ({ team, ...saved }): Promise<{ error: string } | { team: Member[]; left?: Member }> => {
       const one = a.type === "add" ? undefined : team.find((p) => p.id === a.id);
       if (a.type !== "add" && !one) return { error: "This person isn't on the team any more." };
-      if (a.type === "add" && team.length >= MOST) return { error: `The demo holds up to ${MOST} people.` };
+      if (a.type === "add" && team.length >= MOST) return { error: `The team can have up to ${MOST} people.` };
       // The record names people, so two can't have one name.
       if (a.type === "add" && team.some((p) => p.name.toLowerCase() === a.name.toLowerCase())) return { error: `${a.name} is on the team already. Add a middle initial.` };
       if (a.type === "remove" && team.filter((p) => p.role === one!.role).length < 2) return { error: `${one!.name} is the only ${roleTitle[one!.role]}. Add another one first.` };

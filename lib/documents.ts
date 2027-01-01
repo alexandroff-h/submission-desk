@@ -28,7 +28,7 @@ function cellsIn(xml: string) {
 /** What an .xlsx holds once it's unpacked. A small file can hide gigabytes, so this unpacks it with a limit first. */
 function checkSize(data: Uint8Array, name: string, most = 20_000_000) {
   const zip = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
-  const tooLarge = () => new DocumentError(`${name} is too large for this version once it's unpacked.`);
+  const tooLarge = () => new DocumentError(`${name} is too large once it's unpacked.`);
   let left = most;
   const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));
   if (end < 0 || end + 22 > zip.length) throw new Error("no directory");
@@ -50,7 +50,7 @@ function checkSize(data: Uint8Array, name: string, most = 20_000_000) {
     }
     left -= file.length;
     if (left < 0) throw tooLarge();
-    if (cellsIn(file.toString("utf8")) > MOST_CELLS) throw new DocumentError(`${name} has too many rows or columns for this version.`);
+    if (cellsIn(file.toString("utf8")) > MOST_CELLS) throw new DocumentError(`${name} has too many rows or columns to read.`);
   }
   if (!seen || seen !== files) throw new Error("the directory doesn't match");
 }
@@ -90,7 +90,7 @@ function guessKind(fileName: string, text: string): DocKind {
 }
 
 const photos: Record<string, "image/jpeg" | "image/png"> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
-const isPicture = (name: string) => new DocumentError(`${name} is a scan or a photo. This demo reads those only with the live model.`);
+const isPicture = (name: string) => new DocumentError(`${name} is a scan or a photo. It can't be read right now.`);
 
 /** A PDF's text. A page that is only a picture is typed out by `look`. When nobody can, it's named in the text and in `unseen`, and the other pages still count. */
 async function pdfText(fileName: string, data: Uint8Array, look?: Look) {
@@ -110,7 +110,7 @@ async function pdfText(fileName: string, data: Uint8Array, look?: Look) {
     } catch (e) {
       if (all || !(e instanceof Error && e.name === "AgentError")) throw e;
     }
-  else if (look && all) throw new DocumentError(`${fileName} is a scan of ${pages.length} pages. This version reads scans of up to ${MOST_SCANNED} pages.`);
+  else if (look && all) throw new DocumentError(`${fileName} is a scan of ${pages.length} pages. The desk reads scans of up to ${MOST_SCANNED} pages.`);
   if (!typed && all) throw isPicture(fileName);
   pictures.forEach((n, i) => (text[n - 1] = typed ? typed[i] : [text[n - 1], `[Page ${n} is a picture, and nobody has read it.]`].filter(Boolean).join("\n")));
   return { text: text.join("\n"), ...starts(), ...(typed ? { scanned: true as const } : { unseen: pictures }) };
@@ -130,7 +130,7 @@ export async function readFile(fileName: string, data: Uint8Array, id: string, l
       read = { text: await sheetText(data) };
     } else if (ext === "csv") read = { text: csvText(new TextDecoder().decode(data)) };
     else if (ext === "txt") read = { text: new TextDecoder().decode(data).replace(/\r/g, "") };
-    else throw new DocumentError(`${fileName} is a kind of file this version can't read. Use a PDF, a JPG or PNG photo, an .xlsx spreadsheet, a .csv or a .txt file.`);
+    else throw new DocumentError(`${fileName} is a kind of file the desk can't read. Use a PDF, a JPG or PNG photo, an .xlsx spreadsheet, a .csv or a .txt file.`);
   } catch (e) {
     if (e instanceof DocumentError || (e instanceof Error && e.name === "AgentError")) throw e;
     throw new DocumentError(`${fileName} couldn't be opened. Check that it isn't damaged or locked with a password.`);
@@ -138,7 +138,7 @@ export async function readFile(fileName: string, data: Uint8Array, id: string, l
   // One space does, and long runs of them would slow down everything that reads the text later.
   const text = read.text.replace(/[^\S\n]{3,}/g, "  ").trim();
   if (!text) throw new DocumentError(`${fileName} has no readable text.`);
-  if (text.length > LONGEST_TEXT) throw new DocumentError(`${fileName} is too long for this version. The limit is ${LONGEST_TEXT.toLocaleString("en-US")} characters.`);
+  if (text.length > LONGEST_TEXT) throw new DocumentError(`${fileName} is too long to read. The limit is ${LONGEST_TEXT.toLocaleString("en-US")} characters.`);
   const above = read.text.slice(0, read.text.length - read.text.trimStart().length).split("\n").length - 1;
   if (read.pages) read.pages = read.pages.map((n) => Math.max(0, n - above));
   return { ...read, id, kind: guessKind(fileName, text), fileName, text, sha256: sha256(data) };

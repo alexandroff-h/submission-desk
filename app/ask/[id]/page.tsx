@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AskPerson } from "@/app/components/ask-person";
 import { client } from "@/config/client";
@@ -29,7 +28,6 @@ export default async function AskPage({ params }: { params: Promise<{ id: string
           </>
         ) : <p>{whyNotAsk(state) || "A person has your files already."}</p>}
       </section>
-      <p className="note">This is the broker&apos;s side of the demo. <Link href={`/case/${id}`}>Back to the desk</Link></p>
     </div>
   );
 }

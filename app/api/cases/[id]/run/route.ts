@@ -29,7 +29,7 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
     const { step, again } = input.data;
     const ends = Date.now() + 285_000;
     const [ws, id, person] = await Promise.all([workspace(), ctx.params.then((p) => p.id), currentPerson()]);
-    // The same file can be open twice, or be part of "Prepare all". The second request waits and takes the first one's answer.
+    // The same file can be open twice, or be part of "Read and check all". The second request waits and takes the first one's answer.
     let waited = false;
     for (const end = Date.now() + 280_000; !(await claimRun(ws, id)); await pause(700)) {
       waited = true;
@@ -52,7 +52,7 @@ async function run(ws: string, id: string, person: Person, step: StepName, again
   const { all, self, settings, team } = await loadCase(ws, id);
   if (!self) return fail("This submission doesn't exist any more.", 404);
   if (self.state[step] && !again) return NextResponse.json(viewOf(self, all, person, settings, team));
-  if (self.state.stage === "closed" || self.state.stage === "broker") return fail("There is nothing to prepare on this submission now.");
+  if (self.state.stage === "closed" || self.state.stage === "broker") return fail("There is nothing to read on this submission now.");
 
   // A scan can still be with the model. The reader waits for it, and then gets the time that is left.
   const work = async (): Promise<Held> => {

@@ -44,7 +44,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         <h2>In short</h2>
         <dl className="sum">
           <div><dt>Information used</dt><dd>{docsOf(self).map((d) => (d.kind === "other" ? d.fileName : docLabel[d.kind]) + (docNote(d) && ` (${docNote(d)})`)).join(", ")}{state.corrections.length > 0 && `. ${state.corrections.length} ${state.corrections.length === 1 ? "value" : "values"} corrected by a person`}</dd></div>
-          <div><dt>What the agents suggested</dt><dd>{state.triage ? `${outcomeLabel[said?.outcome ?? state.triage.recommendation]}${said && !said.now ? `, ${said.sure}% sure` : ""}. ${state.triage.summary}${said?.now ? ` After a person's changes: ${outcomeLabel[said.now].toLowerCase()}, ${said.sure}% sure.` : ""}` : "Not prepared yet"}</dd></div>
+          <div><dt>What the agents suggested</dt><dd>{state.triage ? `${outcomeLabel[said?.outcome ?? state.triage.recommendation]}${said && !said.now ? `, ${said.sure}% sure` : ""}. ${state.triage.summary}${said?.now ? ` After a person's changes: ${outcomeLabel[said.now].toLowerCase()}, ${said.sure}% sure.` : ""}` : "Not read yet"}</dd></div>
           <div><dt>Who decided</dt><dd>{state.final ? `${state.final.by}, ${stamp(state.final.at)}` : "Nobody yet"}</dd></div>
           <div><dt>Decision and why</dt><dd>{state.final ? `${state.final.decision === "quote" ? "Quote" : "Decline"}. ${state.final.reason}${state.final.filledIn ? " The rule filled in this reason, and the person confirmed it." : ""}` : "Not decided yet"}</dd></div>
         </dl>

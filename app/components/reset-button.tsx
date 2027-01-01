@@ -8,7 +8,7 @@ export function ResetButton() {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
-  if (!asking) return <button className="link" id="reset" onClick={() => setAsking(true)}>Start the demo over</button>;
+  if (!asking) return <button className="link" id="reset" onClick={() => setAsking(true)}>Start over</button>;
   return (
     <div className="actions" role="group" aria-label="Start over">
       <p>This clears your decisions, records and added submissions.</p>

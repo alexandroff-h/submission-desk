@@ -68,7 +68,7 @@ export function Documents({ docs, mark }: { docs: Doc[]; mark: Mark | null }) {
           </div>
         )}
         {doc.scanned && !original && <p className="warn">This is a scan. The AI typed it out, so compare a figure with the original before you rely on it.</p>}
-        {doc.fileName !== "Email" && !doc.url && !doc.pending && <p className="warn">The demo had no room to keep this original, so only its text is here.</p>}
+        {doc.fileName !== "Email" && !doc.url && !doc.pending && <p className="warn">The original wasn&apos;t kept, so only its text is here.</p>}
         {!inText && !original && !doc.pending && !doc.unread && <p className="warn">The agent gave these words, but they aren&apos;t in this document: “{quote}”.{doc.url && " Compare with the original."}</p>}
         {original && kind ? (
           <>

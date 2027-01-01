@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Approve } from "@/app/components/approve";
 import { SwitchTo } from "@/app/components/switch-to";
-import { client } from "@/config/client";
 import { releases } from "@/config/releases";
 import checks from "@/fixtures/checks.json";
 import { outcomeLabel, stamp } from "@/lib/format";
@@ -31,14 +30,14 @@ export default async function AgentsPage() {
   const passed = checks.rows.filter((r) => r.ok).length;
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Agents</h1><p>What they may do, how they're tested, and who approves a change. For {client.short}'s compliance lead.</p></div></div>
+      <div className="page-head"><div><h1>Agents</h1><p>What they may do, how they're tested, and who approves a change.</p></div></div>
       <section className="block approval" id="approval">
         <h2>{yes ? `Agents approved by ${yes.who}` : "The agents wait for a person's approval"}</h2>
         <p>A person approves every change to the agents, and every change to the rules. The agents can't change either.</p>
         <dl className="sum">
           <div><dt>Version in use</dt><dd>{version}, on {MODEL}</dd></div>
           <div><dt>Tested</dt><dd>{stale === "agents" ? "Not yet, because the agents changed after the last test" : stale ? `${live ? "With live answers" : "Only with saved answers"}, before the last rule change` : live ? `With live answers, ${stamp(checks.at)}` : "Only with saved answers, not with the live model"}</dd></div>
-          <div><dt>Agents</dt><dd>{yes ? `Approved by ${yes.who}, ${stamp(yes.at)}` : "Not approved yet. The demo runs them anyway, and a real desk wouldn't"}</dd></div>
+          <div><dt>Agents</dt><dd>{yes ? `Approved by ${yes.who}, ${stamp(yes.at)}` : "Not approved yet"}</dd></div>
           <div><dt>Rules</dt><dd>{log[0] ? `Last change approved by ${log[0].who}, ${stamp(log[0].at)}` : "As we set them up. Nobody has changed them"}</dd></div>
         </dl>
         {!yes && <div className="actions">{person.role === "chief" ? <Approve version={agentsVersion} /> : <SwitchTo person={chief} />}</div>}

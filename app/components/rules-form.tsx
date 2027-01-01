@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { startTransition, useState } from "react";
-import { client, type Person } from "@/config/client";
+import { type Person } from "@/config/client";
 import { stateNames, type Settings } from "@/config/guide";
 import { settingLabel, settingUnit } from "@/lib/settings-text";
 import { focusOn } from "./focus";
@@ -9,8 +9,6 @@ import { send } from "./send";
 import { SwitchTo } from "./switch-to";
 
 type Key = keyof Settings;
-/** Values that Dana Whitfield confirmed. The rest are assumptions. */
-const confirmed = new Set<Key>(["underwriterAuthority", "seniorAuthority", "claimsHistoryDays"]);
 const sections: { title: string; text: string; keys: Key[]; then?: string }[] = [
   { title: "Red flags", text: "Always a no. These files go straight to an underwriter, who confirms the decline. A word is read in its context first, so “no fireworks” doesn't count. When the files don't say what a word is about, the broker gets a neutral question.", keys: ["redFlags", "states", "buildingFlags"] },
   { title: "Who may quote what", text: "A file with nothing left to ask goes straight to the first role whose limit covers it, and there to the person with the fewest open files. Above both limits it goes to the Chief Underwriting Officer.", keys: ["underwriterAuthority", "seniorAuthority"] },
@@ -90,7 +88,7 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
               const unit = settingUnit[k];
               return (
                 <div key={k} className={isList(k) ? "field wide" : "field"}>
-                  <label htmlFor={k}>{settingLabel[k]} <span className="note">{confirmed.has(k) ? client.short : "assumed"}</span></label>
+                  <label htmlFor={k}>{settingLabel[k]}</label>
                   {k === "redFlags" || k === "states" || k === "buildingFlags" ? (
                     <>
                       {editable ? <textarea id={k} rows={2} aria-invalid={said.at === k} aria-describedby={said.at === k ? `${k}-error` : undefined} value={values[k]} onChange={(e) => edit(k, e.target.value)} /> : <ul className="words" id={k}>{saved[k].map((w) => <li key={w}>{k === "states" ? (stateNames[w] ?? w) : w}</li>)}</ul>}

@@ -5,7 +5,6 @@ export const client = {
   name: "Tarnfield Commercial Insurance",
   short: "Tarnfield",
   product: "Submission desk",
-  todayFirstResponse: "three working days",
 };
 
 /** From the least authority to the most. */

@@ -14,7 +14,7 @@ export function headline(v: CaseView): string {
   const { state, outcome, open, route, person } = v;
   const broker = firstName(v.submission.broker.name);
   if (state.final) return state.final.decision === "quote" ? `Quoted at ${money(state.final.quote?.premium ?? 0)} a year` : "Declined";
-  if (!outcome) return "Not prepared yet";
+  if (!outcome) return "Not read yet";
   if (state.stage === "broker") return `Waiting for ${broker}`;
   if (state.dispute) return `${broker} asks for a second look`;
   const questions = open.length || openRules(v.rules).length;

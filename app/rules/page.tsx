@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { RulesForm } from "@/app/components/rules-form";
-import { client } from "@/config/client";
 import { makeGuide } from "@/config/guide";
 import { outcomeLabel, stamp } from "@/lib/format";
 import { desk } from "@/lib/desk";
@@ -21,8 +20,7 @@ export default async function RulesPage() {
       <section className="block">
         <details>
           <summary>The rules as the agents read them</summary>
-          <p className="note" style={{ margin: "0.4rem 0" }}>Lines marked “{client.short}” come from Dana Whitfield. The rest are our assumptions until {client.short} confirms them.</p>
-          <ul className="guide-list">{makeGuide(settings).map((g) => <li key={g.id}><b>{g.id}</b><span>{g.text} <span className="soft small">{outcomeLabel[g.outcome]}, {g.from === "Dana" ? client.short : "assumed"}</span></span></li>)}</ul>
+          <ul className="guide-list">{makeGuide(settings).map((g) => <li key={g.id}><b>{g.id}</b><span>{g.text} <span className="soft small">{outcomeLabel[g.outcome]}</span></span></li>)}</ul>
         </details>
       </section>
     </div>

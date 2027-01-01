@@ -234,7 +234,7 @@ function drawn({ fnArray, argsArray }: { fnArray: number[]; argsArray: any[] }, 
 /** The text of each page. picture: it's a scan or a photo, so the text misses most of what a person sees. */
 export async function pdfPages(data: Uint8Array, name: string, longest: number): Promise<{ text: string; picture: boolean }[]> {
   const pdf = await getDocumentProxy(new Uint8Array(data));
-  if (pdf.numPages > MOST_PAGES) throw new DocumentError(`${name} has ${pdf.numPages} pages. This version reads up to ${MOST_PAGES}.`);
+  if (pdf.numPages > MOST_PAGES) throw new DocumentError(`${name} has ${pdf.numPages} pages. The desk reads up to ${MOST_PAGES}.`);
   const { OPS } = await getResolvedPDFJS();
   const pages: { text: string; picture: boolean }[] = [];
   let [boxCount, pieceCount, length] = [0, 0, 0];
@@ -246,7 +246,7 @@ export async function pdfPages(data: Uint8Array, name: string, longest: number):
     const words = items.flatMap((i) => ("str" in i && i.str.trim() ? [i] : []));
     boxCount += shown.length;
     pieceCount += words.length;
-    if (boxCount > MOST_BOXES || pieceCount > MOST_PIECES) throw new DocumentError(`${name} is too complex for this version. Send it in smaller parts.`);
+    if (boxCount > MOST_BOXES || pieceCount > MOST_PIECES) throw new DocumentError(`${name} is too complex to read. Send it in smaller parts.`);
 
     // A page can lie on its side. Most of its words show which way is up, and everything turns with them.
     const turnOf = (m: number[]) => ((Math.round(Math.atan2(m[1], m[0]) / (Math.PI / 2)) % 4) + 4) % 4;
@@ -275,7 +275,7 @@ export async function pdfPages(data: Uint8Array, name: string, longest: number):
     );
     const beside = new Map<number, number>();
     for (const b of [...boxes, ...ticks]) { const row = Math.floor(b.b / 12); beside.set(row, (beside.get(row) ?? 0) + 1); }
-    if (Math.max(0, ...beside.values()) > MOST_BESIDE) throw new DocumentError(`${name} is too complex for this version. Send it in smaller parts.`);
+    if (Math.max(0, ...beside.values()) > MOST_BESIDE) throw new DocumentError(`${name} is too complex to read. Send it in smaller parts.`);
     const standing = words.filter((i) => turnOf(i.transform) === turn);
     const count = words.reduce((sum, w) => sum + w.str.length, 0);
     const typed = boxes.length ? new Set<(typeof words)[number]>() : typedOn(standing);
@@ -303,7 +303,7 @@ export async function pdfPages(data: Uint8Array, name: string, longest: number):
     const text = lines.map((l) => l.replace(/[^\S\n]+/g, " ").trim()).filter((l) => !/^(?:\[empty\]|\[ \]|[|\s])*$/.test(l)).join("\n");
     pages.push({ text, picture: (count < 60 && share > 0.3) || (new Set(printed.map((p) => Math.round(p.y / 4))).size <= 4 && share > 0.6) });
     length += text.length;
-    if (length > longest) throw new DocumentError(`${name} is too long for this version. The limit is ${longest.toLocaleString("en-US")} characters.`);
+    if (length > longest) throw new DocumentError(`${name} is too long to read. The limit is ${longest.toLocaleString("en-US")} characters.`);
     page.cleanup();
   }
   return pages;

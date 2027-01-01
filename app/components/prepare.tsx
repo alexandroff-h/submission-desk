@@ -17,7 +17,7 @@ const setWorking = (id: string, text: string | null) => {
 };
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 const none = {};
-/** How far "Prepare all" is, in words. Kept outside the button, because the button goes away at the end. */
+/** How far "Read and check all" is, in words. Kept outside the button, because the button goes away at the end. */
 let progress = "";
 const setProgress = (text: string) => { progress = text; listeners.forEach((l) => l()); };
 export const PrepareProgress = () => <p className="sr" role="status">{useSyncExternalStore(subscribe, () => progress, () => "")}</p>;
@@ -37,7 +37,7 @@ export function PrepareAll({ ids }: { ids: string[] }) {
   async function go() {
     if (busy) return;
     let done = 0;
-    setProgress(`Preparing ${ids.length} files`);
+    setProgress(`Reading and checking ${ids.length} files`);
     setBusy(true);
     setError("");
     const queue = [...ids];
@@ -54,7 +54,7 @@ export function PrepareAll({ ids }: { ids: string[] }) {
         }
         router.refresh();
         setWorking(id, null);
-        if (!failure) setProgress(`${++done} of ${ids.length} prepared`);
+        if (!failure) setProgress(`${++done} of ${ids.length} checked`);
       }
     };
     await Promise.all([worker(), worker(), worker()]);
@@ -66,7 +66,7 @@ export function PrepareAll({ ids }: { ids: string[] }) {
   return (
     <>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn main" aria-keyshortcuts="n" onClick={go} aria-disabled={busy}>{busy ? "Preparing" : `Prepare all ${ids.length}`}{!busy && <Key k="n" />}</button>
+      <button className="btn main" aria-keyshortcuts="n" onClick={go} aria-disabled={busy}>{busy ? "Reading and checking" : ids.length === 1 ? "Read and check it" : `Read and check all ${ids.length}`}{!busy && <Key k="n" />}</button>
     </>
   );
 }

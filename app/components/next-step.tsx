@@ -170,7 +170,6 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
             <Failed error={error} />
             <button className="btn main" {...step} aria-disabled={busy} onClick={() => go("act", { type: "ask", subject, body: mail.body })}>Approve the message<Key k="n" /></button>
             {outcome === "ask" ? pass(`Pass to ${to.name} without asking`, false) : <button className="btn" onClick={() => { setChoice({ writing: false, when: outcome }); focusOn("#next h2"); }}>Don&apos;t write</button>}
-            <p>The demo saves the message and sends nothing.</p>
           </>
         }
       >
@@ -205,7 +204,7 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
       <Handover view={view} />
       <h2>Pass it to {to.name}</h2>
       <p className="to">{to.title}. {why}.</p>
-      <p className="note">{outcome === "decline" ? "Nothing goes to the broker yet." : open.length ? "" : "Nothing is left to ask."} The draft in the policy system is made for you, so nobody keys it in.</p>
+      {(outcome === "decline" || !open.length) && <p className="note">{outcome === "decline" ? "Nothing goes to the broker yet." : "Nothing is left to ask."}</p>}
     </Panel>
   );
 }
@@ -229,7 +228,7 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
         }
       >
         <h2>Waiting for {submission.broker.name}</h2>
-        <p className="to">{state.asked!.auto && "The automatic reply already asked for everything that is open. "}{live ? "Add the reply when it comes. The agents read everything again." : sample ? "This runs without an API key, so only the sample reply works." : "To read a reply, the agents need an API key."}</p>
+        {(live || state.asked!.auto) && <p className="to">{state.asked!.auto && "The automatic reply already asked for everything that is open. "}{live && "Add the reply when it comes. The agents read everything again."}</p>}
         {live && (
           <>
             <div className="f"><label htmlFor="note">Reply</label><textarea id="note" name="note" rows={5} /></div>
@@ -237,7 +236,6 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
           </>
         )}
         <details><summary>What was asked</summary><Letter body={state.asked!.body} id={submission.id} /></details>
-        {state.asked!.auto && <p className="note">{firstName(submission.broker.name)} can also say that the answer is in the files already. <Link href={`/ask/${submission.id}`}>See the broker&apos;s page</Link></p>}
       </Panel>
     </form>
   );

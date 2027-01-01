@@ -23,7 +23,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
   if (!triage || step) {
     return (
       <>
-        <h1>{step ? "Being prepared" : "Not prepared yet"}</h1>
+        <h1>{step ? "The agents are reading it" : "Not read yet"}</h1>
         <p className="lead">You can read the documents meanwhile.</p>
         <ol className="working" aria-live="polite">
           {stepNames.map((s) => {
@@ -75,7 +75,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
       </div>
 
       <FirstReply view={view} />
-      {spare && !state.final && <p className="note">The live model isn't available right now, so this shows a saved answer.</p>}
+      {spare && !state.final && <p className="note">The AI isn't available right now, so this is a saved answer.</p>}
       {runError && <div className="warn" role="alert"><p>{runError}</p>{again && <button className="link" onClick={() => run(["checker", "triage"])}>Run the agents again</button>}</div>}
       {softer && <div className="warn"><p><b>The agents suggested something else: {outcomeLabel[suggested].toLowerCase()}.</b> The rules are stricter, so the rules count.</p>{!changed && again && <button className="link" onClick={() => run(["triage"])}>Let the agents read it again</button>}</div>}
       {changed && !state.final && again && <p className="note"><button className="link" onClick={() => run(["checker", "triage"])}>Run the agents again with your change</button></p>}
@@ -125,7 +125,6 @@ function FirstReply({ view }: { view: CaseView }) {
     <details className="checks" key={r.at}>
       <summary>{r.early ? (r.round ? "A short automatic reply went out" : "A short first reply went out") : first(r, i) ? "The first reply went out" : "Another automatic reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
       <Letter body={r.body} id={view.submission.id} />
-      <p className="note">Nobody approved this one. Its sentences are fixed, and the Rules page can turn it off. The demo sends nothing.</p>
     </details>
   ));
 }

@@ -16,7 +16,7 @@ import { checkerPrompt, checkerSystem, guideText, readerPrompt, readerSystem, sc
 
 export { AgentError };
 
-/** Live needs a key. Without one, the samples replay saved answers and every screen says so. */
+/** Live needs a key. Without one, the samples replay saved answers, and the record of each file says so. */
 export const agentMode = (): RunInfo["mode"] => (process.env.AGENT_MODE !== "recorded" && process.env.ANTHROPIC_API_KEY ? "live" : "recorded");
 export const docsOf = ({ submission, state }: Held) => [...submission.docs, ...state.replies];
 
@@ -38,7 +38,7 @@ export const lookWith = (allowed: () => Promise<boolean>): Look | undefined =>
   agentMode() === "recorded"
     ? undefined
     : async ({ data, type, pages }) => {
-        if (!(await allowed())) throw new AgentError("The demo has reached its limit for today, so it can't read scans.", true);
+        if (!(await allowed())) throw new AgentError("The agents have reached their limit for today, so they can't read scans.", true);
         const source = { type: "base64" as const, data: Buffer.from(data).toString("base64") };
         const file = type === "application/pdf" ? { type: "document" as const, source: { ...source, media_type: type } } : { type: "image" as const, source: { ...source, media_type: type } };
         const { output } = await callAgent({ system: scanSystem, prompt: [file, { type: "text", text: type === "application/pdf" ? `Type out ${pages.length === 1 ? "page" : "pages"} ${listed(pages)}.` : "Type out this page." }], schema: Pages, version: "", longest: SCAN_LIMIT });
@@ -69,7 +69,7 @@ export async function runStepOrSaved(step: StepName, self: Held, all: Held[], se
   let why: AgentError;
   try {
     if (await allowed()) return await runStep(step, self, all, settings, "live", longest);
-    why = new AgentError("The demo has reached its limit for today. It starts again at midnight UTC.", true);
+    why = new AgentError("The agents have reached their limit for today. It starts again at midnight UTC.", true);
   } catch (e) {
     if (!(e instanceof AgentError) || !e.outage) throw e;
     why = e;

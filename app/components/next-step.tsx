@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { createContext, useContext, useRef, useState } from "react";
 import { roleGroup } from "@/config/client";
-import { askBroker, draftQuote, flagReason, whyNoQuote } from "@/lib/advice";
+import { askBroker, draftOffer, draftQuote, flagReason, whyNoQuote } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { amount as read } from "@/lib/facts";
 import { money, stamp } from "@/lib/format";
@@ -235,6 +235,8 @@ function Decide({ view, act }: Props) {
   const [premium, setPremium] = useState("");
   const [deductible, setDeductible] = useState("");
   const [message, setMessage] = useState(declineMessage);
+  // The message with a quote follows the price until the person writes in it.
+  const [offer, setOffer] = useState<string | null>(null);
   // A correction can change what the rules say. Text that nobody touched follows it, and a decline that the flag had chosen is no longer chosen.
   const [was, setWas] = useState({ filled, declineMessage, flag });
   if (was.filled !== filled || was.declineMessage !== declineMessage || was.flag !== flag) {
@@ -256,11 +258,13 @@ function Decide({ view, act }: Props) {
     { id: "return", k: "b", label: "Send back", off: false },
   ];
   const draft = draftQuote(facts);
+  const typed = read(premium);
+  const offered = typed ? (offer ?? draftOffer(view.submission, view.insured, facts, { premium: typed, deductible: read(deductible) }, view.person.name)) : null;
   const save = () => {
     const [price, own] = [read(premium), read(deductible)];
     if (decision === "quote" && premium.trim() && price === null) { setError("The premium has to be a number, such as 64,000."); return focusOn("#premium"); }
     if (decision === "quote" && deductible.trim() && own === null) { setError("The deductible has to be a number, such as 25,000. Leave it empty if there is none."); return focusOn("#deductible"); }
-    return go({ type: "decide", decision, reason, ...(decision === "quote" && { premium: price ?? undefined, deductible: own }), ...(decision === "decline" && { message }) });
+    return go({ type: "decide", decision, reason, ...(decision === "quote" && { premium: price ?? undefined, deductible: own, ...(offer !== null && { message: offer }) }), ...(decision === "decline" && { message }) });
   };
   const label = { quote: "Save the quote", decline: flag ? "Confirm the decline" : "Save the decline", refer: `Refer to ${up?.name}`, return: `Send back to ${assistant.name}` }[decision] ?? "Save the decision";
   return (
@@ -295,6 +299,9 @@ function Decide({ view, act }: Props) {
         {decision === "decline" && (
           <div className="f fade"><label htmlFor="message">Message to {view.submission.broker.name}</label><div className="mail"><Message id="message" label={`Message to ${view.submission.broker.name}`} value={message} onChange={setMessage} /></div></div>
         )}
+        {decision === "quote" && offered !== null && (
+          <div className="f fade"><label htmlFor="offer">Message to {view.submission.broker.name}</label><div className="mail"><Message id="offer" label={`Message to ${view.submission.broker.name}`} value={offered} onChange={setOffer} /></div></div>
+        )}
       </Panel>
     </form>
   );
@@ -305,7 +312,7 @@ function Closed({ view, next }: { view: CaseView; next: Next }) {
   const f = state.final!;
   return (
     <Panel bar={<><Onward next={next} /><Link className="btn" href={`/case/${submission.id}/record`}>See the record</Link></>}>
-      <div role="status"><h2>{f.decision === "quote" ? "Quoted" : "Declined"}</h2><p className="to">By {f.by}, {stamp(f.at)}</p></div>
+      <div role="status"><h2>{f.decision === "quote" ? "Quoted" : "Declined"}</h2><p className="to">By {f.by}, {stamp(f.at)}</p>{f.message && <p className="to">{firstName(submission.broker.name)} gets the {f.decision === "quote" ? "quote" : "reason"} by email.</p>}</div>
       <dl className="lines">
         {f.quote && <div><dt>Yearly premium</dt><dd>{money(f.quote.premium)}</dd></div>}
         {f.quote && f.quote.deductible !== null && <div><dt>Deductible</dt><dd>{money(f.quote.deductible)}</dd></div>}

@@ -786,3 +786,33 @@ test("a red-flag card shows the line with the word, not just what the broker say
   assert.equal(card.said!.doc, "application");
   assert.match(card.said!.line, /fireworks/);
 });
+
+test("a saved quote goes to the broker, with the price and the deductible that a person typed", async () => {
+  const { threadOf } = await import("../lib/thread");
+  const { describe } = await import("../lib/record-text");
+  const id = "kessler-machine-shop";
+  for (const [ws, deductible] of [["of1", 5_000], ["of2", null]] as const) {
+    await run(ws, id);
+    await act(ws, id, nora, { type: "pass" });
+    const self = await act(ws, id, owen, { ...quote, premium: 14_200, deductible });
+    const last = threadOf(self).at(-1)!;
+    assert.deepEqual([last.from, last.who, last.body], ["desk", self.state.final!.by, self.state.final!.message]);
+    assert.match(last.body, new RegExp(`\\nYearly premium: \\$14,200\\n${deductible ? "Deductible: \\$5,000\\n" : ""}Cover: `));
+    assert.equal(last.body.includes("Deductible"), deductible !== null);
+    assert.ok(last.body.includes(`\nKind regards,\n${last.who}\n`));
+    assert.equal(Object.fromEntries(describe((await store.getEvents(ws, self.submission)).at(-1)!))["Message to the broker"], last.body);
+  }
+});
+
+test("an edited message with a quote is kept as written, and one with another premium is refused", async () => {
+  const id = "kessler-machine-shop";
+  await run("of3", id);
+  await act("of3", id, nora, { type: "pass" });
+  const offer = { ...quote, premium: 14_200 };
+  for (const message of ["We can offer a quote.", "It is $14,2000 a year.", "It is $14,200,000 a year.", "It is $14,200.75 a year."])
+    await assert.rejects(act("of3", id, owen, { ...offer, message }), /another premium\. It has to say \$14,200\./);
+  await assert.rejects(act("of3", id, owen, { ...offer, deductible: 5_000, message: "We can do this for $14,200." }), /leaves out the deductible\. It has to say \$5,000\./);
+  const message = "Hi Sam, we can do this for $14,200.";
+  const self = await act("of3", id, owen, { ...offer, message });
+  assert.deepEqual([self.state.final!.message, self.state.letters!.at(-1)!.body], [message, message]);
+});

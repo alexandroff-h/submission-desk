@@ -30,7 +30,7 @@ export function describe({ detail }: RecordEvent): [string, string][] {
   add("Why this person", d.person);
   if (d.confidence) add("How sure", `${d.suggestionNow ? `${outcomeLabel[d.suggestionNow as Outcome]} after a person's changes, ` : ""}${d.confidence.score}%. ${d.confidence.reasons.join(" ")}`);
   if (d.quote) add("Quote", list([`$${d.quote.premium.toLocaleString("en-US")} a year${d.quote.deductible !== null ? `, $${d.quote.deductible.toLocaleString("en-US")} deductible` : ""}`, ...d.quote.conditions]));
-  add("Message to the broker", d.declineMessage);
+  add("Message to the broker", d.declineMessage ?? d.quoteMessage);
   add("The broker wrote", d.message);
   if (d.earlierDecision) add("Earlier decision", `Declined by ${d.earlierDecision.by}. ${d.earlierDecision.reason}`);
   if (d.openQuestions?.length) add("Passed with open questions", list(d.openQuestions));

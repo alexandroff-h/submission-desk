@@ -49,7 +49,8 @@ export function Broker({ file, live, firstReply, onCase }: { file: DemoFile; liv
         <>
           {file.sampleReply && (
             <>
-              <button className="demo-btn demo-main" aria-disabled={busy !== ""} onClick={sample}>{busy === "sample" ? "Sending" : "Send the sample reply"}</button>
+              <p>{first} answers when you press this.</p>
+              <button className="demo-btn demo-main" aria-disabled={busy !== ""} onClick={sample}>{busy === "sample" ? "Sending" : `Send ${first}'s answer`}</button>
               <Failed at="sample" failed={failed} />
             </>
           )}

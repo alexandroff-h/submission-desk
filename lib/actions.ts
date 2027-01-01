@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { roleTitle, staff, team as everyone, type Member, type Person } from "../config/client";
 import { defaults, type Settings } from "../config/guide";
-import { draftQuote, flagReason, inRecord, rulesNeed, whyNoQuote } from "./advice";
+import { draftOffer, draftQuote, flagReason, inRecord, rulesNeed, whyNoQuote } from "./advice";
 import { docsOf } from "./agents";
 import { canPress, viewOf, type CaseView } from "./case";
 import { find, newestRound, readTyped } from "./facts";
 import { closeIfAsked } from "./first-reply";
-import { outcomeLabel } from "./format";
+import { money, outcomeLabel } from "./format";
 import { createSubmission, declineSubmission, requestQuote, toPolicySystem, type Held } from "./policy-system";
 import { isSofter, redFlagged } from "./rules";
 import { addEvent, changeCase, getState, nextEntryNumber, saveState } from "./store";
@@ -138,13 +138,19 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (quote && !quote.premium) throw new ActionError("Type the yearly premium. The desk never sets a price.");
       const policy = quote ? requestQuote(entry, payload) : declineSubmission(entry);
       if (quote && policy.status !== "Quoted") throw new ActionError(`The policy system can't quote this yet. ${policy.errors.join(" ")}`);
-      const message = action.decision === "decline" ? action.message || view.declineMessage : undefined;
+      // A message that a person changed can't name other amounts than the ones that are saved.
+      if (quote && action.message && !says(action.message, money(quote.premium))) throw new ActionError(`The message gives another premium. It has to say ${money(quote.premium)}.`);
+      if (quote?.deductible && action.message && !says(action.message, money(quote.deductible))) throw new ActionError(`The message leaves out the deductible. It has to say ${money(quote.deductible)}.`);
+      const message = quote ? action.message || draftOffer(sub, view.insured, view.facts, quote, person.name) : action.decision === "decline" ? action.message || view.declineMessage : undefined;
       const filledIn = action.decision === "decline" && redFlagged(view.rules) && action.reason === flagReason(view.rules);
       const final = { decision: action.decision, reason: action.reason, by: person.name, role: person.role, at, ...(filledIn && { filledIn }), ...(view.suggested && view.confidence && { suggested: { outcome: state.triage!.recommendation, ...(moved && { now: moved }), sure: view.confidence.score } }), ...(quote && { quote }), ...(message && { message }) };
-      return save({ ...state, stage: "closed", final, policy, ...(message && { letters: [...(state.letters ?? []), { at, from: "desk" as const, by: person.name, body: message }] }), firstResponseAt: state.firstResponseAt ?? at }, `Decided: ${outcomeLabel[action.decision].toLowerCase()}`, { ...basis, reasonFilledIn: filledIn, confirmedFromList: fromList || undefined, authority: person.authority, quote, declineMessage: message, policySystem: policy, differsFromSuggestionOrGuide: Boolean(against) });
+      return save({ ...state, stage: "closed", final, policy, ...(message && { letters: [...(state.letters ?? []), { at, from: "desk" as const, by: person.name, body: message }] }), firstResponseAt: state.firstResponseAt ?? at }, `Decided: ${outcomeLabel[action.decision].toLowerCase()}`, { ...basis, reasonFilledIn: filledIn, confirmedFromList: fromList || undefined, authority: person.authority, quote, ...(quote ? { quoteMessage: message } : { declineMessage: message }), policySystem: policy, differsFromSuggestionOrGuide: Boolean(against) });
     }
   }
 }
+
+/** The amount as it stands, not as the start of a longer number: "$14,200" isn't in "$14,2000". */
+const says = (text: string, sum: string) => new RegExp(`${sum.replace(/[$.]/g, "\\$&")}(?![,.]?\\d)`).test(text);
 
 /** Why this person and not a colleague, for the record. */
 const whoGotIt = (to: Person, team: Member[], all: Held[]) => {

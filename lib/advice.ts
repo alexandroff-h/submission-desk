@@ -268,6 +268,26 @@ export function draftQuote(facts: CheckedFact[]) {
   };
 }
 
+/** The message that carries a quote to the broker. A template too: every number in it is from the file or typed by a person. */
+export function draftOffer(sub: Submission, name: string, facts: CheckedFact[], { premium, deductible }: { premium: number; deductible: number | null }, by: string) {
+  const { lines, conditions } = draftQuote(facts);
+  const terms = [["Yearly premium", money(premium)], ...(deductible === null ? [] : [["Deductible", money(deductible)]]), ...lines.filter(([k]) => k !== "Insured")];
+  return `Hi ${sub.broker.name.split(" ")[0]},
+
+We can offer a quote for ${name || sub.subject}.
+
+${terms.map(([k, v]) => `${k}: ${v}`).join("\n")}
+
+The quote has these conditions:
+${conditions.map((c) => `- ${c}`).join("\n")}
+
+To go ahead, or if you have a question, reply to this email.
+
+Kind regards,
+${by}
+Underwriting, Tarnfield Commercial Insurance`;
+}
+
 /** The message that goes with a decline. A template, so the wording is the client's and never a model's. */
 export function draftDecline(sub: Submission, name: string, rules: RuleCheck | null) {
   const why = rules?.hits.find((h) => h.broker)?.broker;

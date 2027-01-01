@@ -39,6 +39,8 @@ export type CaseView = {
   mine: boolean;
   /** Who would get it: to check again, when someone refers it, and when the broker disputes the decline. */
   to: { assistant: Person; up: Person | null; again: Person };
+  /** The business's name, for the drafts. Empty when nothing gives one. */
+  insured: string;
   declineMessage: string;
   settings: Settings;
   person: Person;
@@ -67,6 +69,7 @@ export function viewOf(self: Held, all: Held[], person: Member, settings: Settin
   // With everyone in the role away, it goes up. Then the rule alone doesn't explain it.
   const away = way && sent!.role !== way.role ? `. Every ${roleTitle[way.role]} is away, so it goes to ${sent!.role === "chief" ? "the" : "a"} ${roleTitle[sent!.role]}` : "";
   const above = nextRole(me.role, totalValue, settings);
+  const insured = identity(self).name;
   return {
     submission: self.submission,
     state: self.state,
@@ -89,7 +92,8 @@ export function viewOf(self: Held, all: Held[], person: Member, settings: Settin
     holder: held,
     mine: self.state.stage !== "broker" && isTheirs(self.state, me, team),
     to: { assistant: held?.role === "assistant" ? held : (other ?? give("assistant")), up: above ? give(above) : null, again: give(secondLook(self.state.final ?? { by: "", role: "underwriter" }, totalValue, settings, team)) },
-    declineMessage: draftDecline(self.submission, identity(self).name, rules),
+    insured,
+    declineMessage: draftDecline(self.submission, insured, rules),
     settings,
     person: me,
     mode: agentMode(),

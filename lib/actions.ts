@@ -184,7 +184,8 @@ export async function handOn(ws: string, self: Held, all: Held[], settings: Sett
   };
   if (!red && !ready) {
     const to = view.to.assistant;
-    return event({ ...state, assignee: to.id }, "Routing", `Given to ${to.name}`, { person: whoGotIt(to, team, all), openQuestions: view.open.map((i) => i.title), confidence: inRecord(view.confidence) });
+    const both = view.twins.some((t) => all.find((h) => h.submission.id === t.id)?.state.assignee === to.id);
+    return event({ ...state, assignee: to.id }, "Routing", `Given to ${to.name}`, { person: both ? `${to.name} has the other broker's file for this business` : whoGotIt(to, team, all), openQuestions: view.open.map((i) => i.title), confidence: inRecord(view.confidence) });
   }
   const to = view.route!.person;
   const stage = to.role as CaseState["stage"];

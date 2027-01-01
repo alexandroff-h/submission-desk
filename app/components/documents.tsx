@@ -72,8 +72,8 @@ export function Documents({ docs, mark }: { docs: Doc[]; mark: Mark | null }) {
         {!inText && !original && !doc.pending && !doc.unread && <p className="warn">The agent gave these words, but they aren&apos;t in this document: “{quote}”.{doc.url && " Compare with the original."}</p>}
         {original && kind ? (
           <>
-            {quote && inText && <p className="look">Look for <mark>{quote}</mark>{page > 1 && ` on page ${page}`}</p>}
-            {kind === "pdf" ? <iframe key={`${doc.id} ${page}`} className="original" src={`${doc.url}#page=${page}&view=FitH`} title={`${doc.fileName}, the original`} /> : <img className="original" src={doc.url} alt={`${doc.fileName}, the original`} />}
+            {quote && inText && <p className="look">Look for <mark>{quote.replace(/( \| )+/g, " ")}</mark>{page > 1 && ` on page ${page}`}</p>}
+            {kind === "pdf" ? <iframe key={`${doc.id} ${page}`} className="original" src={`${doc.url}#page=${page}&navpanes=0&view=FitH`} title={`${doc.fileName}, the original`} /> : <img className="original" src={doc.url} alt={`${doc.fileName}, the original`} />}
           </>
         ) : doc.pending ? <p role="status">The AI is typing out this scan.</p> : doc.unread ? <p>{doc.unread}</p> : <Body doc={doc} quote={quote} markKey={mark?.key ?? ""} field={mark?.field} />}
       </div>

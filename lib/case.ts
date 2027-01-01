@@ -61,6 +61,8 @@ export function viewOf(self: Held, all: Held[], person: Member, settings: Settin
   const rules = self.state.reader ? checkRules(facts, docsOf(self), twins.filter((t) => !over.includes(t.id)), self.submission.received, settings, self.state.triage, self.state.waived, self.state.settled) : null;
   const totalValue = rules?.total ?? 0;
   const confidence = rules && confidenceIn(self.state, facts, rules, settings, docsOf(self));
+  // Two brokers sent the same business. One assistant sorts out both files.
+  const other = twins.map((t) => holderOf(all.find((h) => h.submission.id === t.id)!.state, team)).find((p) => p?.role === "assistant" && !p.away);
   const way = rules && (self.state.dispute ? { role: secondLook(self.state.dispute.earlier.by, totalValue, settings, team), why: "The broker asked for a second look at the decline" } : routeTo(rules, totalValue, settings));
   const above = nextRole(me.role, totalValue, settings);
   return {
@@ -84,7 +86,7 @@ export function viewOf(self: Held, all: Held[], person: Member, settings: Settin
     route: way && { ...way, person: give(way.role) },
     holder: held,
     mine: self.state.stage !== "broker" && isTheirs(self.state, me, team),
-    to: { assistant: give("assistant"), up: above ? give(above) : null, again: give(secondLook(self.state.final?.by ?? "", totalValue, settings, team)) },
+    to: { assistant: held?.role === "assistant" ? held : (other ?? give("assistant")), up: above ? give(above) : null, again: give(secondLook(self.state.final?.by ?? "", totalValue, settings, team)) },
     team,
     declineMessage: draftDecline(self.submission, identity(self).name, rules),
     settings,

@@ -182,7 +182,7 @@ test("the first reply never hints at a red flag or another broker", async () => 
   const flagged = await work("two", sent({ id: "flag", docs: [note, ...(mail.docs.slice(1) as Doc[])] }), defaults, ["reader"]);
   const body = flagged.state.receipts![0].body;
   assert.doesNotMatch(body, /firework|missing|couldn't find|decline/i);
-  assert.match(body, /A person here will look at it next/);
+  assert.match(body, /We're going through it now/);
 
   const self = sent();
   const twin = sent({ id: "twin", broker: { name: "Dev Marlin", firm: "Westmere Insurance" } });
@@ -417,7 +417,7 @@ test("the bakery: the sample reply answers everything, and the broker hears back
   const done = await work("thirteen", { ...self, state: await store.getState("thirteen", "loaf") });
   const view = viewOf(done, [done], people[0], defaults);
   assert.deepEqual([view.open, view.outcome, done.state.stage], [[], "quote", "underwriter"], "nothing is left to ask, so no assistant touches it");
-  assert.match(done.state.receipts!.at(-1)!.body, /we have your reply\. It came with reply-claims-history\.pdf\.[\s\S]*A person here will look at it next/);
+  assert.match(done.state.receipts!.at(-1)!.body, /we have your reply\. It came with reply-claims-history\.pdf\.[\s\S]*We're going through it now/);
   const events = await store.getEvents("thirteen", done.submission);
   assert.ok(events.some((e) => e.who === "Automatic reply"));
   const { describe } = await import("../lib/record-text");

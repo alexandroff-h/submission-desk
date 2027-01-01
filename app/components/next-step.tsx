@@ -82,7 +82,7 @@ function Elsewhere({ view, act, next }: Props & { next: Next }) {
         <>
           <Failed error={error} />
           {next && <Link className="btn main" {...step} href={`/case/${next.id}`}>Next: {next.name}<Key k="n" /></Link>}
-          {!broker && has?.role === person.role && <button className="btn" aria-disabled={busy} onClick={() => go("act", { type: "take" })}>Take it over</button>}
+          {!broker && has?.role === person.role && <button className="btn" data-key="t" data-press="focus" aria-keyshortcuts="t" aria-disabled={busy} onClick={() => go("act", { type: "take" })}>Take it over<Key k="t" /></button>}
           <SwitchTo person={who} />
         </>
       }
@@ -223,7 +223,7 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
           <>
             <Failed error={error} />
             {live && <button className="btn main" {...step} aria-disabled={busy}>{busy ? "Adding" : "Add the reply"}<Key k="n" /></button>}
-            {sample && <button type="button" className={live ? "btn" : "btn main"} aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("sample", "1"); void go("reply", f); }}>Use the sample reply</button>}
+            {sample && <button type="button" className={live ? "btn" : "btn main"} {...(!live && step)} aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("sample", "1"); void go("reply", f); }}>Use the sample reply{!live && <Key k="n" />}</button>}
             {next && <Link className="btn quiet" href={`/case/${next.id}`}>Next: {next.name}</Link>}
           </>
         }

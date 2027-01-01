@@ -120,9 +120,10 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
 /** What the broker heard without a person, so nobody has to wonder. */
 function FirstReply({ view }: { view: CaseView }) {
   const sent = view.state.receipts ?? [];
-  return sent.map((r) => (
+  const first = (r: (typeof sent)[number], i: number) => !r.round && !sent.slice(0, i).some((x) => !x.early);
+  return sent.map((r, i) => (
     <details className="checks" key={r.at}>
-      <summary>{r.round ? (r.early ? "A short automatic reply went out" : "The next automatic reply went out") : r.early ? "A short first reply went out" : "The first reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
+      <summary>{r.early ? (r.round ? "A short automatic reply went out" : "A short first reply went out") : first(r, i) ? "The first reply went out" : "Another automatic reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
       <Letter body={r.body} id={view.submission.id} />
       <p className="note">Nobody approved this one. Its sentences are fixed, and the Rules page can turn it off. The demo sends nothing.</p>
     </details>

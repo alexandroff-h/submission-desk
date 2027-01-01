@@ -119,7 +119,7 @@ export function writeReceipt({ submission: sub, state }: Held, s: Settings, read
     earlier.length ? "We've now been through your files." : `Thank you, we have your ${round ? "reply" : "submission"}. It came with ${files.length ? listed(files) : "no files"}.`,
     ...(asks.length
       ? [`${count[asks.length] ?? `${asks.length} things are`} missing or not clear yet:`, ...asks.map((a, i) => (asks.length > 1 ? `${i + 1}. ${a.text}` : a.text)), ...(asks.some((a) => a.file) && asks.some((a) => !a.file) ? ["If the answer is in a file we couldn't read, sending that file again is enough."] : []), "Just reply to this email with the answers or the files, and we'll carry on from there.", DISPUTE]
-      : [read ? "A person here will look at it next." : "We're reading it now."]),
+      : [!read ? "We're reading it now." : earlier.length ? "A person here will look at it next." : "We're going through it now, and we'll write again if we have a question."]),
     "This is an automatic reply. It says nothing about whether we can offer cover. A person makes every decision.",
     `Underwriting, ${client.name}`,
   ].join("\n\n");

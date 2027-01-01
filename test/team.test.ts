@@ -57,6 +57,7 @@ test("the whole inbox: an assistant is left with the one thing that only a perso
   // Kessler, Sparrowhawk, Coral Bay and Copper Finch are for an underwriter, two each. Benning is above both limits.
   assert.deepEqual(Object.values(at).filter((x) => x === "owen" || x === "priya").sort(), ["owen", "owen", "priya", "priya"]);
   assert.equal(at["benning-hotels"], "grant");
+  assert.equal(at["orrin-cold-storage-halden"], at["orrin-cold-storage-pike"], "one person sorts out both");
   for (const h of await store.loadAll("all")) assert.equal(h.state.final, undefined, "nobody has decided anything");
 });
 

@@ -75,7 +75,7 @@ export async function withFirstReply(ws: string, self: Held, all: Held[], settin
 export async function withTheRest(ws: string, self: Held, all: Held[], settings: Settings): Promise<CaseState> {
   const { state, submission } = self;
   const sent = sentFor(state);
-  if (!settings.firstReply || !state.reader || state.stage !== "assistant" || sent.some((r) => r.on.length || r.files.length || r.words?.length) || state.dispute || state.handover || state.final) return state;
+  if (!settings.firstReply || !state.reader || state.stage !== "assistant" || sent.some((r) => !r.early && (r.on.length || r.files.length || r.words?.length)) || state.dispute || state.handover || state.final) return state;
   const view = viewOf(self, all.map((h) => (h.submission.id === submission.id ? self : h)), team[0], settings);
   if (redFlagged(view.rules)) return state;
   const reply = writeReceipt(self, settings, { facts: view.facts, rules: view.rules! });

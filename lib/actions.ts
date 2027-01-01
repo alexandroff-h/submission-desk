@@ -3,7 +3,7 @@ import { roleTitle, staff, team as everyone, type Member, type Person } from "..
 import { defaults, type Settings } from "../config/guide";
 import { draftQuote, flagReason, inRecord, rulesNeed, whyNoQuote } from "./advice";
 import { docsOf } from "./agents";
-import { canPress, viewOf } from "./case";
+import { canPress, viewOf, type CaseView } from "./case";
 import { find, newestRound, readTyped } from "./facts";
 import { closeIfAsked } from "./first-reply";
 import { outcomeLabel } from "./format";
@@ -70,12 +70,16 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       const before = find(view.facts, action.field, action.location).map((f) => f.value);
       const typed = readTyped(action.field, action.value);
       if (typeof typed === "string") throw new ActionError(typed);
-      const fact = { field: action.field, location: action.location, ...typed, doc: "", quote: "", found: true, by: person.name, round: newestRound(state.replies) };
+      const fact = { field: action.field, location: action.location, ...typed, doc: "", quote: "", found: true, by: person.name, at, round: newestRound(state.replies) };
       return save({ ...state, corrections: [...state.corrections.filter((c) => !same(c, action)), fact], stale: true }, `Corrected ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, { before, after: typed.value });
     }
     case "undo": {
       const corrections = state.corrections.filter((c) => !same(c, action));
-      return save({ ...state, corrections, stale: true }, `Undid the correction of ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, null);
+      // When the agents never saw the value, and nothing else changed since, everything is as they left it.
+      const since = (at?: string) => Boolean(at && (!state.triage || at > state.triage.run.at));
+      const gone = state.corrections.find((c) => same(c, action));
+      const stale = !since(gone?.at) || [...corrections.map((c) => c.at), state.brokerNamed?.at, state.reopened].some(since);
+      return save({ ...state, corrections, stale }, `Undid the correction of ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, null);
     }
     case "settle": {
       const issue = view.open.find((i) => i.title === action.title);
@@ -92,7 +96,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       // The insured can change their mind. Then the other file gets its question back.
       for (const t of view.twins.filter((t) => t.named)) {
         const other = all.find((h) => h.submission.id === t.id)!;
-        await saveState(ws, { ...other.state, brokerNamed: undefined, stale: true });
+        await saveState(ws, { ...other.state, brokerNamed: undefined, reopened: at, stale: true });
         await addEvent(ws, other.submission, { who: person.name, role: roleTitle[person.role], what: `Reopened the broker question: the insured named ${sub.broker.firm}`, detail: null });
       }
       return save({ ...state, brokerNamed: { by: person.name, at, over: view.twins.map((t) => t.id) }, stale: true }, `Settled the broker: the insured named ${sub.broker.firm}`, { otherBrokers: view.twins.map((t) => t.firm) });
@@ -134,7 +138,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (quote && policy.status !== "Quoted") throw new ActionError(`The policy system can't quote this yet. ${policy.errors.join(" ")}`);
       const message = action.decision === "decline" ? action.message || view.declineMessage : undefined;
       const filledIn = action.decision === "decline" && redFlagged(view.rules) && action.reason === flagReason(view.rules);
-      const final = { decision: action.decision, reason: action.reason, by: person.name, at, ...(filledIn && { filledIn }), ...(view.suggested && view.confidence && { suggested: { outcome: state.triage!.recommendation, ...(moved && { now: moved }), sure: view.confidence.score } }), ...(quote && { quote }), ...(message && { message }) };
+      const final = { decision: action.decision, reason: action.reason, by: person.name, role: person.role, at, ...(filledIn && { filledIn }), ...(view.suggested && view.confidence && { suggested: { outcome: state.triage!.recommendation, ...(moved && { now: moved }), sure: view.confidence.score } }), ...(quote && { quote }), ...(message && { message }) };
       return save({ ...state, stage: "closed", final, policy, firstResponseAt: state.firstResponseAt ?? at }, `Decided: ${outcomeLabel[action.decision].toLowerCase()}`, { ...basis, reasonFilledIn: filledIn, confirmedFromList: fromList || undefined, authority: person.authority, quote, declineMessage: message, policySystem: policy, differsFromSuggestionOrGuide: Boolean(against) });
     }
   }
@@ -156,6 +160,12 @@ const whoGotIt = (to: Person, team: Member[], all: Held[]) => {
   const same = team.filter((p) => p.role === to.role);
   const n = openFiles(all, to.id);
   return same.length < 2 ? `${to.name} is the only ${roleTitle[to.role]}` : `${to.name} had the fewest open files (${n}) of ${same.length} people in this role${same.some((p) => p.away) ? `. Away: ${same.filter((p) => p.away).map((p) => p.name).join(", ")}` : ""}`;
+};
+
+/** The same for an assistant, who can get a file because of the other broker's. */
+const whyAssistant = (view: CaseView, team: Member[], all: Held[]) => {
+  const to = view.to.assistant;
+  return view.twins.some((t) => all.find((h) => h.submission.id === t.id)?.state.assignee === to.id) ? `${to.name} has the other broker's file for this business` : whoGotIt(to, team, all);
 };
 
 /**
@@ -184,15 +194,14 @@ export async function handOn(ws: string, self: Held, all: Held[], settings: Sett
   };
   if (!red && !ready) {
     const to = view.to.assistant;
-    const both = view.twins.some((t) => all.find((h) => h.submission.id === t.id)?.state.assignee === to.id);
-    return event({ ...state, assignee: to.id }, "Routing", `Given to ${to.name}`, { person: both ? `${to.name} has the other broker's file for this business` : whoGotIt(to, team, all), openQuestions: view.open.map((i) => i.title), confidence: inRecord(view.confidence) });
+    return event({ ...state, assignee: to.id }, "Routing", `Given to ${to.name}`, { person: whyAssistant(view, team, all), openQuestions: view.open.map((i) => i.title), confidence: inRecord(view.confidence) });
   }
   const to = view.route!.person;
   const stage = to.role as CaseState["stage"];
   const person = whoGotIt(to, team, all);
   if (red) {
     const clear = known && canPress(state, view.rules, view.confidence);
-    return event({ ...state, stage, assignee: to.id, flagged: clear }, "Red flag", !known ? `A changed rule sent it to ${to.name}` : clear ? `Sent to ${to.name} to confirm a decline` : `Sent to ${to.name} to decide`, { reason: view.rules!.hits.filter((h) => h.outcome === "decline").map((h) => h.text).join(" "), person, confidence: inRecord(view.confidence), rulesVersion: versionOf(settings) });
+    return event({ ...state, stage, assignee: to.id, flagged: clear }, "Red flag", !known ? `A changed rule sent it to ${to.name}` : clear ? `Sent to ${to.name} to confirm a decline` : `Sent to ${to.name} to decide`, { reason: view.rules!.hits.filter((h) => h.outcome === "decline").map((h) => h.text).join(" "), ...(to.role !== "underwriter" && { route: view.route!.why }), person, confidence: inRecord(view.confidence), rulesVersion: versionOf(settings) });
   }
   const payload = toPolicySystem(self, view.facts);
   const policy = state.policy ?? createSubmission(await nextEntryNumber(ws), payload);
@@ -242,12 +251,18 @@ export async function addReply(ws: string, { submission: sub, state }: Held, per
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: "Added the broker's reply", detail: { documents: docs.map((d) => ({ name: d.fileName, sha256: d.sha256 })) } });
 }
 
+/** Why a person can't be asked now, in words for the broker. Nothing when they can. */
+export const whyNotAsk = (state: CaseState) =>
+  state.stage === "broker" ? "" : state.stage === "closed" ? "This one is decided. Reply to our last message and tell us what we missed." : state.assignee || (state.stage !== "arrived" && state.stage !== "assistant") ? "A person has your files already." : "We're still going through your files. Try again in a few minutes.";
+
 /** The broker says an automatic question is wrong, for example because the answer is in the files. A person looks, and the agents don't run again. */
 export async function askPerson(ws: string, self: Held, all: Held[], text: string, settings: Settings, team: Member[] = everyone) {
   const { submission: sub, state } = self;
-  if (state.stage !== "broker") throw new ActionError(state.stage === "closed" ? "This one is decided already. Reply to our last message and tell us what we missed." : "A person has your files already.");
-  const to = viewOf(self, all, team[0], settings, team).to.assistant;
+  const not = whyNotAsk(state);
+  if (not) throw new ActionError(not);
+  const view = viewOf(self, all, team[0], settings, team);
+  const to = view.to.assistant;
   const at = new Date().toISOString();
   await saveState(ws, { ...state, stage: "assistant", assignee: to.id, handover: { reason: text || "They say that the answer is in the files already.", by: sub.broker.name, at, back: true, check: true } });
-  await addEvent(ws, sub, { who: `${sub.broker.name}, ${sub.broker.firm}`, role: "broker", what: `Asked for a person to check, given to ${to.name}`, detail: { message: text || null, person: whoGotIt(to, team, all) } });
+  await addEvent(ws, sub, { who: `${sub.broker.name}, ${sub.broker.firm}`, role: "broker", what: `Asked for a person to check, given to ${to.name}`, detail: { message: text || null, person: whyAssistant(view, team, all) } });
 }

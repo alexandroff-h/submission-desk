@@ -5,7 +5,7 @@ import { loadCase, viewOf } from "@/lib/case";
 import { docsFrom, fail, finishLater, guarded, type Later } from "@/lib/http";
 import { newestRound } from "@/lib/facts";
 import { currentPerson } from "@/lib/person";
-import { changeCase, getState } from "@/lib/store";
+import { changeCase, dropOriginals, getState } from "@/lib/store";
 import { workspace } from "@/lib/workspace";
 
 /** A scan is typed out after the answer, and that can take a while. */
@@ -25,9 +25,15 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
     const later: Later = [];
     const docs = sample ? [sample] : await docsFrom(ws, form, `reply${newestRound(state.replies) + 1}-`, "reply", later, id);
     if (!docs.length) return fail("Paste the broker's reply or add a file.");
+    try {
+      // Reading the files took a moment, so this takes the file as it is now.
+      await changeCase(ws, id, async () => addReply(ws, { submission, state: await getState(ws, id) }, person, docs));
+    } catch (e) {
+      // Another reply can have come first. Then nothing points at these files.
+      await dropOriginals(ws, docs.flatMap((d) => d.kept ?? []));
+      throw e;
+    }
     finishLater(ws, id, later);
-    // Reading the files took a moment, so this takes the file as it is now.
-    await changeCase(ws, id, async () => addReply(ws, { submission, state: await getState(ws, id) }, person, docs));
     const { all, self, settings, team } = await loadCase(ws, id);
     return NextResponse.json(viewOf(self!, all, person, settings, team));
   });

@@ -39,8 +39,15 @@ export function Keys() {
 
   useEffect(() => setOn(localStorage.getItem("keys") !== "off"), []);
   useEffect(() => void (document.body.dataset.keys = on ? "on" : "off"), [on]);
-  // After a key has opened another file, the keyboard starts at its top.
-  useEffect(() => { if (moved.current) { moved.current = false; focusOn("#main h1"); } }, [path]);
+  // After another file has opened, the keyboard starts at its top, and not at the top of the page because the pressed link is gone.
+  const last = useRef(path);
+  useEffect(() => {
+    if (last.current === path) return;
+    last.current = path;
+    const lost = path.startsWith("/case/") && (!document.activeElement || document.activeElement === document.body);
+    if (moved.current || lost) focusOn("#main h1");
+    moved.current = false;
+  }, [path]);
 
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
@@ -53,7 +60,9 @@ export function Keys() {
           const form = field.closest("form");
           if (form) form.requestSubmit();
           else field.closest("#next")?.querySelector<HTMLElement>(".bar .btn.main")?.click();
-        } else if (e.key === "Escape" && field.tagName !== "SELECT") field.blur();
+        } else if (e.key === "Escape") field.blur();
+        // A closed list jumps to a name that starts with the letter, and that would switch the person at once.
+        else if (field.dataset.key === "w" && e.key.length === 1 && e.key !== " " && !e.metaKey && !e.ctrlKey && !e.altKey) e.preventDefault();
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || !on) return;
@@ -61,7 +70,11 @@ export function Keys() {
       const k = e.key.length === 1 && e.key.charCodeAt(0) > 127 ? e.code.replace(/^Key|^Digit/, "").toLowerCase() : e.key.toLowerCase();
       const done = () => e.preventDefault();
 
-      if (k === "?" || (e.shiftKey && e.code === "Slash")) return done(), box.current?.showModal();
+      if (k === "?" || (e.shiftKey && e.code === "Slash")) {
+        // The broker's page has no header, so the window would be open and invisible.
+        if (box.current?.parentElement?.checkVisibility()) { done(); box.current.showModal(); }
+        return;
+      }
       if (k === "j" || k === "k" || k === "arrowdown" || k === "arrowup") {
         const by = k === "j" || k === "arrowdown" ? 1 : -1;
         const inFile = document.querySelector(".desk");
@@ -87,7 +100,9 @@ export function Keys() {
       if (!to) return;
       done();
       to.focus();
-      if (to.dataset.press !== "focus") to.click();
+      // Opens the list, so the arrow keys move in it and Enter picks. Not every browser can.
+      if (to instanceof HTMLSelectElement) { try { to.showPicker(); } catch {} }
+      else if (to.dataset.press !== "focus") to.click();
       if (to.dataset.then) focusOn(to.dataset.then);
     };
     window.addEventListener("keydown", press);
@@ -96,7 +111,7 @@ export function Keys() {
 
   return (
     <>
-      <button className="keys-open" aria-keyshortcuts="?" aria-haspopup="dialog" onClick={() => box.current?.showModal()}>Keys <kbd aria-hidden="true">?</kbd></button>
+      <button className="keys-open" aria-keyshortcuts={on ? "?" : undefined} aria-haspopup="dialog" onClick={() => box.current?.showModal()}>Keys <kbd aria-hidden="true">?</kbd></button>
       <dialog className="keys" ref={box} aria-labelledby="keys-title" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
         <div>
           <div className="keys-head"><h2 id="keys-title">Keyboard</h2><button className="btn" autoFocus onClick={() => box.current?.close()}>Close</button></div>

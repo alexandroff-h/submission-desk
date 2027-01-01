@@ -372,8 +372,10 @@ test("two brokers: naming one blocks the other, and the insured can change their
 
 test("a second look goes above the person who declined, and stays with the chief when nobody is", async () => {
   const { secondLook } = await import("../lib/advice");
-  assert.deepEqual(["Owen Marsh", "Ruth Calder", "Grant Ellery"].map((n) => secondLook(n, 1_000_000, defaults, team)), ["senior", "chief", "chief"]);
-  assert.equal(secondLook("Owen Marsh", 60_000_000, defaults, team), "chief");
+  assert.deepEqual(["Owen Marsh", "Ruth Calder", "Grant Ellery"].map((by) => secondLook({ by }, 1_000_000, defaults, team)), ["senior", "chief", "chief"]);
+  assert.equal(secondLook({ by: "Owen Marsh" }, 60_000_000, defaults, team), "chief");
+  assert.equal(secondLook({ by: "Left Already", role: "senior" }, 1_000_000, defaults, team), "chief", "someone who has left keeps the role from then");
+  assert.equal(secondLook({ by: "Left Already" }, 1_000_000, defaults, team), "chief", "an unknown role counts as the highest");
 });
 
 test("a red flag that a colleague questioned isn't confirmed in one press", async () => {

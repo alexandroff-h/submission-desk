@@ -16,7 +16,7 @@ export const docLabel: Record<DocKind, string> = {
   other: "Other document",
 };
 /** One document as text. A spreadsheet row is one line, with cells split by " | ". */
-export type Doc = { id: string; kind: DocKind; fileName: string; text: string; sha256: string; url?: string; /** The file as it came is in the store, and url opens it. */ kept?: true; /** The model typed it out from a scan or a photo. */ scanned?: true; /** The line on which each page starts, when there are several. */ pages?: number[]; /** Pages that are pictures and that nobody read. */ unseen?: number[]; /** Why nobody could read it. Then the text is empty, and it's an open question. */ unread?: string; /** Since when the model has been typing it out. Until that's done, the text is empty. */ pending?: string };
+export type Doc = { id: string; kind: DocKind; fileName: string; text: string; sha256: string; url?: string; /** The file as it came is in the store under this id, and url opens it. */ kept?: string; /** The model typed it out from a scan or a photo. */ scanned?: true; /** The line on which each page starts, when there are several. */ pages?: number[]; /** Pages that are pictures and that nobody read. */ unseen?: number[]; /** Why nobody could read it. Then the text is empty, and it's an open question. */ unread?: string; /** Since when the model has been typing it out. Until that's done, the text is empty. */ pending?: string };
 
 export type Submission = {
   id: string;
@@ -66,7 +66,7 @@ export const Fact = z.object({
 });
 export type Fact = z.infer<typeof Fact>;
 /** found: the code located the quote in the document, with the value in it. by: set when a person corrected the value. round: how many replies had come by then. */
-export type CheckedFact = Fact & { found: boolean; by?: string; round?: number; /** Set when plain code read it from a spreadsheet. */ code?: true };
+export type CheckedFact = Fact & { found: boolean; by?: string; at?: string; round?: number; /** Set when plain code read it from a spreadsheet. */ code?: true };
 
 export const ReaderOutput = z.object({ facts: z.array(Fact) });
 export type ReaderOutput = z.infer<typeof ReaderOutput>;
@@ -122,7 +122,7 @@ export type Stage = "arrived" | "assistant" | "broker" | "underwriter" | "senior
 export const holder: Record<Stage, Role | null> = { arrived: "assistant", assistant: "assistant", broker: "assistant", underwriter: "underwriter", senior: "senior", chief: "chief", closed: null };
 /** The offer as the underwriter saved it. */
 export type Quote = { premium: number; deductible: number | null; conditions: string[] };
-export type FinalDecision = { decision: "quote" | "decline"; reason: string; by: string; at: string; quote?: Quote; message?: string; /** What the agents suggested at that moment, and how sure that was. */ suggested?: { outcome: Outcome; /** What it became after a person typed or settled something. */ now?: Outcome; sure: number }; /** The reason is the rule's own text, which the person confirmed without changing it. */ filledIn?: boolean };
+export type FinalDecision = { decision: "quote" | "decline"; reason: string; by: string; /** What that person was then. They can leave the team later. */ role?: Role; at: string; quote?: Quote; message?: string; /** What the agents suggested at that moment, and how sure that was. */ suggested?: { outcome: Outcome; /** What it became after a person typed or settled something. */ now?: Outcome; sure: number }; /** The reason is the rule's own text, which the person confirmed without changing it. */ filledIn?: boolean };
 /** What the policy system says about this file. */
 export type PolicyEntry = { submissionNumber: string; status: "Draft" | "Quoted" | "Declined"; quoteNumber?: string; errors: string[] };
 
@@ -137,8 +137,10 @@ export type CaseState = {
   triage?: TriageOutput & { run: RunInfo; seen?: string[] };
   /** Who has it now: the id of one person. Without it, it's with everyone who has the role. */
   assignee?: string;
-  /** Set when a person changed a fact after the last run. */
+  /** Set when a person changed something after the last run. */
   stale?: boolean;
+  /** When the insured's choice of a broker was taken back, because they named another one. */
+  reopened?: string;
   policy?: PolicyEntry;
   /** Set when a red flag sent the file straight to a decision. */
   flagged?: boolean;

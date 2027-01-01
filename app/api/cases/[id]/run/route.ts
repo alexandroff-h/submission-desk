@@ -67,8 +67,8 @@ async function run(ws: string, id: string, person: Person, step: StepName, again
   const next = await changeCase(ws, id, async () => {
     const latest = await getState(ws, id);
     if (inputs(latest) !== inputs(self.state)) return undefined;
-    // The first reply can have gone out while the agent was reading.
-    const done: CaseState = { ...ran, receipts: latest.receipts, firstResponseAt: latest.firstResponseAt };
+    // The first reply can have gone out while the agent was reading, and a colleague can have taken the file over.
+    const done: CaseState = { ...ran, assignee: latest.assignee, receipts: latest.receipts, firstResponseAt: latest.firstResponseAt };
     await saveState(ws, done);
     return done;
   });
@@ -91,10 +91,11 @@ async function run(ws: string, id: string, person: Person, step: StepName, again
   done = { ...after, state: await withTheRest(ws, done, all, now) };
   done = { ...after, state: await closeIfAsked(ws, done, all, now, here) };
   // Someone who runs the agents again on a file is working on it, so it stays with them.
+  // Waiting for a turn takes a moment, so this asks again who is here.
   const last = await handOut(ws, async () => {
-    const fresh = await loadAll(ws);
-    done = { ...after, state: await handOn(ws, done, fresh, now, here, { known: versionOf(now) === versionOf(settings), hold: again }) };
-    return fresh;
+    const [fresh, latest] = await Promise.all([loadAll(ws), getSettings(ws)]);
+    done = { ...after, state: await handOn(ws, done, fresh, latest.settings, latest.team, { known: versionOf(latest.settings) === versionOf(settings), hold: again }) };
+    return { fresh, ...latest };
   });
-  return NextResponse.json(viewOf(done, last.map((h) => (h.submission.id === id ? done : h)), person, now, here));
+  return NextResponse.json(viewOf(done, last.fresh.map((h) => (h.submission.id === id ? done : h)), person, last.settings, last.team));
 }

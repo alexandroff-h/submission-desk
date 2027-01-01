@@ -94,7 +94,7 @@ npm run dev
 The key comes from the Claude Console. It stays on the server and never reaches the browser.
 
 ```bash
-npm test                     # 130 tests, no key needed
+npm test                     # 137 tests, no key needed
 npm run agents               # runs the agents on every sample and updates the Agents page
 npm run agents -- --save     # also saves the answers for the recorded mode
 npm run samples              # makes the sample files again

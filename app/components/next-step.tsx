@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { roleGroup } from "@/config/client";
-import { askBroker, draftQuote, flagReason, whyNoQuote } from "@/lib/advice";
+import { roleGroup, roles } from "@/config/client";
+import { askBroker, draftQuote, flagReason, roleThen, whyNoQuote } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { amount as read } from "@/lib/facts";
 import { money, stamp } from "@/lib/format";
@@ -329,7 +329,7 @@ function Closed({ view, act, next }: Props & { next: Next }) {
   const { state, person, submission } = view;
   const f = state.final!;
   const { again } = view.to;
-  const top = view.team.find((p) => p.name === f.by)?.role === "chief";
+  const above = roles.indexOf(again.role) > roles.indexOf(roleThen(f, view.team));
   const [text, setText] = useState("");
   const { error, busy, go } = useAct(act);
   return (
@@ -346,7 +346,7 @@ function Closed({ view, act, next }: Props & { next: Next }) {
         <details>
           <summary>The broker disagrees</summary>
           <form onSubmit={(e) => { e.preventDefault(); void go("act", { type: "dispute", text }); }}>
-            <div className="f"><label htmlFor="dispute">What {submission.broker.name} wrote</label><textarea id="dispute" rows={5} value={text} onChange={(e) => setText(e.target.value)} /><p>{top ? `It goes to ${again.name}, because nobody is more senior than ${f.by}.` : `It goes to ${again.name}, who is more senior than ${f.by}.`}</p></div>
+            <div className="f"><label htmlFor="dispute">What {submission.broker.name} wrote</label><textarea id="dispute" rows={5} value={text} onChange={(e) => setText(e.target.value)} /><p>{above ? `It goes to ${again.name}, who is more senior than ${f.by}.` : `It goes to ${again.name}, because nobody is more senior than ${f.by}.`}</p></div>
             <Failed error={error} />
             <button className="btn main" aria-disabled={busy}>Ask for a second look</button>
           </form>

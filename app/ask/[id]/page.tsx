@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AskPerson } from "@/app/components/ask-person";
 import { client } from "@/config/client";
+import { whyNotAsk } from "@/lib/actions";
 import { desk } from "@/lib/desk";
 import { DISPUTE } from "@/lib/receipt";
 
@@ -26,7 +27,7 @@ export default async function AskPage({ params }: { params: Promise<{ id: string
             <details><summary>What we asked</summary><p className="sent">{open.body.replaceAll(DISPUTE, "").replace(/\n{3,}/g, "\n\n")}</p></details>
             <AskPerson id={id} />
           </>
-        ) : <p>{state.stage === "closed" ? "This one is decided. Reply to our last message and tell us what we missed." : "A person has your files already."}</p>}
+        ) : <p>{whyNotAsk(state) || "A person has your files already."}</p>}
       </section>
       <p className="note">This is the broker&apos;s side of the demo. <Link href={`/case/${id}`}>Back to the desk</Link></p>
     </div>

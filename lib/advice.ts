@@ -87,8 +87,8 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
   };
   const said = (i: Issue) => state.settled?.some((s) => s.title === i.title);
   const settled = (i: Issue) => (i.kind === "duplicate" ? !twice : (typed(i) || said(i)) && !rulesNeed(i, state, rules));
-  // The checker can ask about the same red-flag word. One question is enough.
-  const word = new RegExp(rules.unclear.map((u) => u.rule.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") || "(?!)", "i");
+  // The checker can ask about the same red-flag word. One question is enough, and so is one answer.
+  const word = new RegExp([...rules.unclear, ...rules.cleared.filter((c) => c.by)].map((u) => u.rule.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") || "(?!)", "i");
   const open: Issue[] = state.checker.issues.filter((i) => !settled(i) && !(i.fields.every((f) => f === "operations") && word.test(`${i.title} ${i.detail}`)));
   const covered = (x: { field: Field; location: string | null }) => open.some((i) => targetsOf(i, state).some((t) => t.field === x.field && at(t.location, x.location)));
   for (const h of asks) {
@@ -178,7 +178,16 @@ export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: Rule
   if (scans.length) minus(10, `${scans.length === 1 ? "One document is a scan" : `${scans.length} documents are scans`} that the AI typed out. Compare the key facts with the original.`, docSpots(docs, scans.map((d) => d.id)));
   if (rules.unopened.length) minus(15, `Nobody could read ${listed(rules.unopened)}.`, docSpots(docs, unreadIn(docs, state.waived).map((u) => u.id)));
   if (vague.length && says !== "decline") minus(vague.length * 8, `Still vague: ${vague.map((i) => i.title.replace(/[.]$/, "")).join("; ")}.`.replace("?.", "?"), vague.flatMap((i) => (i.words ? found("K5") : factSpots(docs, targetsOf(i, state).flatMap((t) => find(facts, t.field, t.location))))).slice(0, 4));
-  if (state.stale) minus(15, "A value was corrected after the agents finished.", factSpots(docs, facts.filter((f) => f.by)));
+  if (state.stale) {
+    const since = (at?: string) => !at || at > state.triage!.run.at;
+    const typed = facts.filter((f) => f.by);
+    const newest = typed.filter((f) => since(f.at));
+    // A saved answer can be newer than the value and still not know it.
+    const values = newest.length ? newest : state.triage.run.mode === "recorded" ? typed : [];
+    if (values.length) minus(15, `${values.length === 1 ? "A value was" : `${values.length} values were`} corrected after the agents finished.`, factSpots(docs, values));
+    else if (state.brokerNamed && since(state.brokerNamed.at)) minus(15, `After the agents finished, ${state.brokerNamed.by} marked this broker as the one the insured named.`, []);
+    else minus(15, "Something changed after the agents finished, and they haven't read the file again.", []);
+  }
   if (state.settled?.length) minus(5, `A person settled this without a document: ${state.settled.map((x) => `${x.title.replace(/[.]$/, "")} (${x.by}: ${x.reason.replace(/[.]$/, "")})`).join("; ")}.`, []);
   if (state.dispute) minus(30, `The broker says the first decline was wrong: “${state.dispute.text.length > 160 ? `${state.dispute.text.slice(0, 160).trim()}…` : state.dispute.text}”`, []);
   if (!reasons.length) reasons.push({ text: `The rule check agrees${rules.hits.some((h) => h.id === "D1" && / is a red flag/.test(h.text)) ? ", the agent read the red-flag word in its context" : ""}, and every quote was found in the documents.`, see: rules.hits.length ? found(...rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.id)) : [{ label: "All facts", fact: "all" }] });
@@ -217,7 +226,7 @@ export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, s
   // The source on the card has to show what the title says: the line with the word, or the building type.
   const type = flag?.flag?.kind === "building" ? find(facts, "construction", flag.flag.location).find((f) => f.normalized.toLowerCase().includes(flag.flag!.name)) : undefined;
   const out: Anchor[] = [
-    { label: "Business", fact: type ?? operations, said: flag?.line, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : rules.cleared.length ? (rules.cleared.length > 1 ? "The red-flag words aren't about them" : "The red-flag word isn't about them") : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) },
+    { label: "Business", fact: type ?? operations, said: flag?.line, value: operations?.value ?? "Missing", note: flag?.text ?? (says === "decline" && !flags.length ? "No listed industry matches" : rules.unclear.length ? `The files mention ${listed(rules.unclear.map((u) => u.name))} and don't say why` : rules.cleared.length ? (rules.cleared.length > 1 ? "The red-flag words aren't about them" : "The red-flag word isn't about them") : "No red flags"), stops: Boolean(flag) || (says === "decline" && !flags.length) || rules.unclear.length > 0, asks: !flag && says !== "decline" && rules.unclear.length > 0 },
     { label: "Where", fact: locations.length ? find(facts, "address", locations[0])[0] : undefined, value: `${locations.length} ${locations.length === 1 ? "location" : "locations"} in ${states.map((c) => stateNames[c] ?? c).join(", ") || "an unknown state"}`, note: place?.text ?? (!locations.length ? "No location in the documents" : lost.length ? `No state in the address for ${lost.join(" and ")}` : "On your list of states"), stops: Boolean(place) || lost.length > 0, asks: !place && lost.length > 0 },
     { label: "Total insured value", fact: total, value: total?.value ?? "Missing", note: (more ? `The locations add up to ${money(value)}. ` : "") + (value > s.seniorAuthority ? `Above a senior's ${money(s.seniorAuthority)}` : value > s.underwriterAuthority ? `Above an underwriter's ${money(s.underwriterAuthority)}` : `Within an underwriter's ${money(s.underwriterAuthority)}`), stops: value > s.underwriterAuthority },
     { label: "Claims in five years", fact: claims, value: claims ? `${num(claims.normalized) === 0 ? "None" : /claim/i.test(claims.value) ? claims.value : `${claims.value} ${claims.normalized === "1" ? "claim" : "claims"}`}${paid && num(paid.normalized) ? `, ${paid.value} paid` : ""}` : "Missing", note: history?.text ?? hit("R4")[0]?.text ?? "History is recent enough", stops: Boolean(history ?? hit("R4")[0]), asks: Boolean(history) },
@@ -242,8 +251,10 @@ export function routeTo(rules: RuleCheck, totalValue: number, s: Settings): { ro
   return { role, why: totalValue > limit ? `${money(totalValue)} is above the ${money(totalValue > s.seniorAuthority ? s.seniorAuthority : limit)} limit` : (rule?.text ?? "A rule sends it higher").replace(/\.$/, "") };
 }
 
+/** What the person who decided was then. An older record has only the name. When that person has left too, it counts as the highest, so a second look never goes down. */
+export const roleThen = (d: { by: string; role?: Role }, team: Member[]): Role => d.role ?? team.find((p) => p.name === d.by)?.role ?? "chief";
 /** Who takes a second look: someone above the person who declined. Nobody is above the chief, so there it stays. */
-export const secondLook = (declinedBy: string, totalValue: number, s: Settings, team: Member[]): Role => nextRole(team.find((p) => p.name === declinedBy)?.role ?? "underwriter", totalValue, s) ?? "chief";
+export const secondLook = (declined: { by: string; role?: Role }, totalValue: number, s: Settings, team: Member[]): Role => nextRole(roleThen(declined, team), totalValue, s) ?? "chief";
 
 /* ---------- drafts ---------- */
 

@@ -37,9 +37,18 @@ export function spotsFor(rule: string, facts: CheckedFact[], rules: RuleCheck | 
     case "A3": return factSpots(docs, all("construction"));
     case "D1": {
       const spots = trim(hits.flatMap((h) => (h.line ? lineSpots(docs, [h.line]) : h.flag?.kind === "building" ? factSpots(docs, find(facts, "construction", h.flag.location)) : h.flag?.kind === "state" ? factSpots(docs, find(facts, "address", h.flag.location)) : [])));
-      return spots.length ? spots : factSpots(docs, all("operations"));
+      if (spots.length) return spots;
+      // Without a red flag, the reason is about a word that means nothing here or could mean either, or about the industry.
+      const words = [...(rules?.unclear ?? []), ...(rules?.cleared ?? [])].flatMap((w) => w.lines);
+      return trim([...lineSpots(docs, words), ...factSpots(docs, all("operations"))]);
     }
-    case "R1": case "R6": return factSpots(docs, all("total_value"));
+    case "R1": case "R6": {
+      // The limit is checked against the sum of the locations when that is more than any total in the documents.
+      const size = (f: CheckedFact) => Number(f.normalized) || 0;
+      const stated = all("total_value");
+      const parts = all("location_value").sort((a, b) => size(b) - size(a));
+      return rules && parts.length && rules.total > Math.max(0, ...stated.map(size)) ? factSpots(docs, [...parts, ...stated], true) : factSpots(docs, stated);
+    }
     case "R2": return factSpots(docs, all("year_built").sort((a, b) => Number(a.normalized) - Number(b.normalized)));
     case "R3": return factSpots(docs, all("sprinklers").filter((f) => f.normalized !== "yes"));
     case "R4": return factSpots(docs, [...all("claims_count"), ...all("claims_total")]);

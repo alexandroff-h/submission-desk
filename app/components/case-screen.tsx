@@ -58,6 +58,7 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
     const r = await send<CaseView>(`/api/cases/${id}/${url}`, body);
     if (r.error !== undefined) return r.error;
     setView(r.data);
+    trail.current = [];
     setMark(null);
     router.refresh();
     return "";
@@ -70,21 +71,26 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
   const [tab, setTab] = useState<Tab>("matters");
   const [mark, setMark] = useState<Mark | null>(null);
   const column = useRef<HTMLElement>(null);
-  const origin = useRef<{ tab: Tab; column: number; page: number; from: HTMLElement | null } | null>(null);
-  const returning = useRef(false);
+  /** Where the reader was before each proof, because one proof can lead to the next. */
+  type Place = { tab: Tab; column: number; page: number; from: HTMLElement | null; mark: Mark | null };
+  const trail = useRef<Place[]>([]);
+  const returning = useRef<Place | null>(null);
 
   /** Opens a document at the quoted words, or the fact itself, and remembers where the reader was. */
   const show = (m: Spot) => {
-    origin.current = { tab, column: column.current?.scrollTop ?? 0, page: window.scrollY, from: document.activeElement as HTMLElement | null };
+    trail.current = [...(mark ? trail.current : []), { tab, column: column.current?.scrollTop ?? 0, page: window.scrollY, from: document.activeElement as HTMLElement | null, mark }];
     setMark({ ...m, key: JSON.stringify(m) });
     setTab(m.fact ? "facts" : "docs");
   };
   const back = () => {
-    returning.current = true;
-    setTab(origin.current?.tab ?? "matters");
-    setMark(null);
+    const to = trail.current.at(-1);
+    trail.current = trail.current.slice(0, -1);
+    returning.current = to ?? null;
+    setTab(to?.tab ?? "matters");
+    setMark(to?.mark ?? null);
   };
   const pick = (t: Tab) => {
+    trail.current = [];
     setMark(null);
     setTab(t);
   };
@@ -99,13 +105,19 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
       const top = column.current.getBoundingClientRect().top + window.scrollY;
       if (window.scrollY > top) window.scrollTo(0, top);
     }
-    if (!returning.current || !origin.current) return;
-    returning.current = false;
-    column.current?.scrollTo(0, origin.current.column);
-    window.scrollTo(0, origin.current.page);
-    origin.current.from?.focus({ preventScroll: true });
+    if (returning.current) settle(returning.current);
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (mark) way.current?.focus({ preventScroll: true }); }, [mark]);
+  const settle = (at: Place) => {
+    column.current?.scrollTo(0, at.column);
+    window.scrollTo(0, at.page);
+    at.from?.focus({ preventScroll: true });
+  };
+  useEffect(() => {
+    // Coming back wins over the proof that is still open there and would scroll to its own line.
+    if (returning.current) settle(returning.current);
+    else if (mark) way.current?.focus({ preventScroll: true });
+    returning.current = null;
+  }, [mark]);
   // Esc leads back from a proof to the reason that it belongs to.
   useEffect(() => {
     if (!mark) return;

@@ -356,7 +356,7 @@ kbd > span:last-child:not(:first-child), :focus-visible > kbd > span:first-child
 :focus-visible > kbd > span:last-child { display: inline; }
 /* No hints where there is no keyboard, or where the keys are off. */
 @media (hover: none), (pointer: coarse) { kbd, .keys-open { display: none; } }
-body[data-keys="off"] :is(.btn, .opts, .way) kbd { display: none; }
+body[data-keys="off"] :is(.btn, .opts, .keys-open) kbd { display: none; }
 dialog.keys { border: 0; padding: 0; width: min(46rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); border-radius: 16px; background: var(--card); color: inherit; box-shadow: 0 0 0 1px rgba(23, 32, 29, 0.08), 0 24px 60px -12px rgba(23, 32, 29, 0.3); }
 dialog.keys::backdrop { background: rgba(23, 32, 29, 0.4); }
 dialog.keys[open] { animation: arrive var(--enter) var(--ease-out) both; }

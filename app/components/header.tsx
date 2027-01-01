@@ -27,7 +27,7 @@ export function PersonSwitch({ current, team }: { current: string; team: (Member
   return (
     <label className="as">
       <span>Working as</span>
-      <select value={current} aria-disabled={busy} data-key="w" aria-keyshortcuts="w" onChange={(e) => pick(e.target.value)}>
+      <select aria-label="Working as" value={current} aria-disabled={busy} data-key="w" aria-keyshortcuts="w" onChange={(e) => pick(e.target.value)}>
         {roles.map((r) => (
           <optgroup key={r} label={roleGroup[r]}>
             {team.filter((p) => p.role === r).map((p) => <option key={p.id} value={p.id}>{p.name}{p.away ? ", away" : ""}{p.waiting ? `, ${p.waiting} ${p.waiting === 1 ? "file" : "files"}` : ""}</option>)}

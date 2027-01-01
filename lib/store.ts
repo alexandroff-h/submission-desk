@@ -127,9 +127,9 @@ const key = {
   settings: (ws: string) => `ws:${ws}:settings`,
   rulesLock: (ws: string) => `ws:${ws}:settings-lock`,
   handLock: (ws: string) => `ws:${ws}:hand-out`,
-  original: (ws: string, id: string, doc: string) => `ws:${ws}:original:${id}:${doc}`,
+  original: (ws: string, kept: string) => `ws:${ws}:original:${kept}`,
   originals: (ws: string) => `ws:${ws}:originals`,
-  allOriginals: () => "originals",
+  allOriginals: (period: number) => `originals:${period}`,
   editLock: (ws: string, id: string) => `ws:${ws}:edit:${id}`,
   entries: (ws: string) => `ws:${ws}:entries`,
   lock: (ws: string, id: string) => `ws:${ws}:lock:${id}`,
@@ -245,29 +245,44 @@ export const scanAllowed = async (ws: string) => (await db.count(key.scansHere(w
 const MOST_HERE = 30_000_000;
 const MOST_ALL = 160_000_000;
 /**
- * Keeps a file as it came, because words can be read wrong and a person has to
- * be able to compare. False when the demo's store is full. Then only the text
- * is there, and the screen says so.
+ * Files expire by themselves, so they are counted by the twenty days in which
+ * they came, and each of those counts expires too. The last four cover every
+ * file that can still be there.
  */
-export async function saveOriginal(ws: string, id: string, doc: string, data: Uint8Array): Promise<boolean> {
+const periodNow = () => Math.floor(Date.now() / (20 * 86_400_000));
+const isLive = (period: number) => period > periodNow() - 4;
+/** One file that was stored. With a size below zero, one that was taken out again. */
+type Stored = { kept: string; size: number; period: number };
+const storedHere = async (ws: string) => (await db.list(key.originals(ws))).map((x) => JSON.parse(x) as Stored);
+const total = (list: Stored[]) => list.filter((x) => isLive(x.period)).reduce((n, x) => n + x.size, 0);
+
+/**
+ * Keeps a file as it came, because words can be read wrong and a person has to
+ * be able to compare. Gives the id to find it by, or nothing when the demo's
+ * store is full. Then only the text is there, and the screen says so.
+ */
+export async function saveOriginal(ws: string, data: Uint8Array): Promise<string | undefined> {
   const text = Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString("base64");
-  const [here, all] = await Promise.all([db.count(key.originals(ws), KEEP_SECONDS, text.length), db.count(key.allOriginals(), KEEP_SECONDS, text.length)]);
-  const undo = () => Promise.all([db.count(key.originals(ws), KEEP_SECONDS, -text.length), db.count(key.allOriginals(), KEEP_SECONDS, -text.length)]);
-  if (here > MOST_HERE || all > MOST_ALL) {
-    await undo();
-    return false;
-  }
-  try {
-    await db.set(key.original(ws, id, doc), text);
-    return true;
-  } catch (e) {
-    console.error("keeping an original failed", e);
-    await undo();
-    return false;
+  const one: Stored = { kept: randomUUID(), size: text.length, period: periodNow() };
+  await db.push(key.originals(ws), JSON.stringify(one));
+  const [here, now, ...before] = await Promise.all([storedHere(ws), db.count(key.allOriginals(one.period), KEEP_SECONDS, one.size), ...[1, 2, 3].map(async (n) => Number((await db.get(key.allOriginals(one.period - n))) ?? 0))]);
+  const full = total(here) > MOST_HERE || before.reduce((n, x) => n + x, now) > MOST_ALL;
+  const saved = !full && (await db.set(key.original(ws, one.kept), text).then(() => true, (e) => (console.error("keeping an original failed", e), false)));
+  if (saved) return one.kept;
+  await dropOriginals(ws, [one.kept]);
+}
+/** Takes files out again, for example when the mail they came with was refused. */
+export async function dropOriginals(ws: string, kept: string[]) {
+  if (!kept.length) return;
+  const gone = (await storedHere(ws)).filter((x) => kept.includes(x.kept) && x.size > 0);
+  await db.drop(gone.map((x) => key.original(ws, x.kept)));
+  for (const x of gone) {
+    await db.push(key.originals(ws), JSON.stringify({ ...x, size: -x.size }));
+    if (isLive(x.period)) await db.count(key.allOriginals(x.period), KEEP_SECONDS, -x.size);
   }
 }
-export async function getOriginal(ws: string, id: string, doc: string): Promise<Uint8Array | null> {
-  const found = await db.get(key.original(ws, id, doc));
+export async function getOriginal(ws: string, kept: string): Promise<Uint8Array | null> {
+  const found = await db.get(key.original(ws, kept));
   return found ? new Uint8Array(Buffer.from(found, "base64")) : null;
 }
 
@@ -297,7 +312,7 @@ export const recordIntact = (events: RecordEvent[]) => events.every(({ hash, ...
 
 export async function resetWorkspace(ws: string) {
   const all = await loadAll(ws);
-  const held = await db.count(key.originals(ws), KEEP_SECONDS, 0);
-  if (held > 0) await db.count(key.allOriginals(), KEEP_SECONDS, -held);
-  await db.drop([...all.flatMap(({ submission: s, state }) => [key.state(ws, s.id), key.events(ws, s.id), key.lock(ws, s.id), ...[...s.docs, ...state.replies].filter((d) => d.scanned || d.unread || d.unseen || d.pending).map((d) => key.read(ws, s.id, d.id)), ...[...s.docs, ...state.replies].filter((d) => d.kept).map((d) => key.original(ws, s.id, d.id))]), key.originals(ws), key.own(ws), key.start(ws), key.entries(ws), key.settings(ws)]);
+  const files = await storedHere(ws);
+  for (const period of new Set(files.map((x) => x.period).filter(isLive))) await db.count(key.allOriginals(period), KEEP_SECONDS, -total(files.filter((x) => x.period === period)));
+  await db.drop([...all.flatMap(({ submission: s, state }) => [key.state(ws, s.id), key.events(ws, s.id), key.lock(ws, s.id), ...[...s.docs, ...state.replies].filter((d) => d.scanned || d.unread || d.unseen || d.pending).map((d) => key.read(ws, s.id, d.id))]), ...files.map((x) => key.original(ws, x.kept)), key.originals(ws), key.own(ws), key.start(ws), key.entries(ws), key.settings(ws)]);
 }

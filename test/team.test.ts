@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { before, test } from "node:test";
@@ -163,17 +163,109 @@ test("every reason can be checked: each one opens its own line, document or fact
   }
 });
 
-test("the original stays as it came, and starting over removes it", async () => {
+test("the original stays as it came, a refused mail leaves nothing, and starting over clears it", async () => {
   const { docsFrom } = await import("../lib/http");
   const form = new FormData();
   const bytes = Buffer.from("Location,Year built\nAkron,1994\n");
   form.append("files", new File([bytes], "sites.csv"));
   form.append("files", new File([Buffer.from("%PDF-1.4 broken")], "scan.pdf"));
+  const names = () => readdirSync(".data");
+  const counted = () => names().filter((f) => f.startsWith("originals_")).reduce((n, f) => n + Number(readFileSync(path.join(".data", f), "utf8")), 0);
+  const stored = () => names().filter((f) => f.includes("_original_")).length;
   const docs = await docsFrom("keep", form, "", "note", undefined, "mine");
-  assert.deepEqual(docs.map((d) => [d.kept, d.url]), [[true, "/api/cases/mine/files/file1"], [true, "/api/cases/mine/files/file2"]], "also the one that couldn't be read");
-  assert.deepEqual(Buffer.from((await store.getOriginal("keep", "mine", "file1"))!), bytes);
-  assert.equal(await store.getOriginal("other", "mine", "file1"), null, "another visitor can't see it");
-  await store.addSubmission("keep", { ...inbox()[0].submission, id: "mine", docs, sample: false });
+  assert.ok(docs.every((d, i) => d.kept && d.url === `/api/cases/mine/files/file${i + 1}?v=${d.kept}`), "also the one that couldn't be read");
+  assert.deepEqual(Buffer.from((await store.getOriginal("keep", docs[0].kept!))!), bytes);
+  assert.equal(await store.getOriginal("other", docs[0].kept!), null, "another visitor can't see it");
+  const again = await docsFrom("keep", form, "", "note", undefined, "mine");
+  assert.notEqual(again[0].kept, docs[0].kept, "the same name never overwrites an earlier file");
+  await store.dropOriginals("keep", again.map((d) => d.kept!));
+  assert.equal(stored(), 2);
+  const long = new FormData();
+  for (const n of [1, 2, 3]) long.append("files", new File(["a line of text\n".repeat(5_500)], `${n}.txt`));
+  await assert.rejects(docsFrom("keep", long, "", "note", undefined, "mine"), /too much text/);
+  assert.equal(stored(), 2, "a refused mail leaves no files");
+  assert.ok(counted() > 0);
   await store.resetWorkspace("keep");
-  assert.equal(await store.getOriginal("keep", "mine", "file1"), null);
+  assert.equal(await store.getOriginal("keep", docs[0].kept!), null);
+  assert.deepEqual([stored(), counted()], [0, 0]);
+});
+
+test("an early note about a bad file doesn't swallow the other questions", async () => {
+  const id = "lanternhill-party-supply";
+  const sub = (await load("early", id)).submission;
+  const bad = { id: "file9", kind: "other" as const, fileName: "photo.pdf", text: "", sha256: "x", unread: "photo.pdf couldn't be opened." };
+  const self: Held = { submission: { ...sub, docs: [...sub.docs, bad] }, state: await store.getState("early", id) };
+  const slow = async () => { await new Promise((r) => setTimeout(r, 60)); return { ...self, state: await agents.runStep("reader", self, [self], defaults) }; };
+  const ran = await first.withFirstReply("early", { ...self, submission: { ...self.submission, received: new Date().toISOString() } }, [self], defaults, slow, 5);
+  let now: Held = { ...self, state: { ...ran.state, receipts: (await store.getState("early", id)).receipts } };
+  assert.deepEqual(now.state.receipts!.map((r) => [r.early, r.files.length]), [[true, 1]]);
+  for (const s of ["checker", "triage"] as const) now = { ...now, state: await agents.runStep(s, now, [now], defaults) };
+  await store.saveState("early", now.state);
+  now = { ...now, state: await first.withTheRest("early", now, [now], defaults) };
+  assert.deepEqual(now.state.receipts!.map((r) => [r.files.length, r.words?.length ?? 0]), [[1, 0], [0, 1]], "the word is asked about, and the file isn't asked for twice");
+  assert.equal((await first.closeIfAsked("early", now, [now], defaults)).stage, "broker");
+});
+
+const noUnderwriters = team.map((p) => (p.role === "underwriter" ? { ...p, away: true } : p));
+
+test("a second look goes above the person who declined, also when they have left since", async () => {
+  const id = "kessler-machine-shop";
+  const by = (await through("gone", id, noUnderwriters)).state.assignee!;
+  const done = await act("gone", id, by, { type: "decide", decision: "decline", reason: "Not something we want to insure" }, noUnderwriters);
+  assert.equal(done.state.final!.role, "senior");
+  assert.equal((await view("gone", id, people[0], team.filter((p) => p.id !== by))).to.again.id, "grant");
+});
+
+test("when everyone in a role is away, the record says why the file went higher", async () => {
+  const self = await through("why", "kessler-machine-shop", noUnderwriters);
+  const last = (await store.getEvents("why", self.submission)).at(-1)!;
+  assert.match((last.detail as any).route, /no rule sends it higher\. Every underwriter is away, so it goes to a senior underwriter$/);
+});
+
+test("an undone value leaves nothing behind, and a named broker isn't called a corrected value", async () => {
+  const id = "kessler-machine-shop";
+  await through("undo", id);
+  const reasons = async (ws: string, x: string) => (await view(ws, x)).confidence!.reasons;
+  const was = await view("undo", id);
+  const at = { field: "year_built" as const, location: was.facts.find((f) => f.field === "year_built")!.location };
+  await act("undo", id, "owen", { type: "correct", ...at, value: "1990" });
+  const typed = (await reasons("undo", id)).find((r) => /corrected after/.test(r.text))!;
+  assert.deepEqual([typed.points, typed.see.length], [15, 1]);
+  await act("undo", id, "owen", { type: "undo", ...at });
+  assert.deepEqual((await view("undo", id)).confidence, was.confidence);
+
+  for (const x of ["orrin-cold-storage-halden", "orrin-cold-storage-pike"]) await through("named", x);
+  await act("named", "orrin-cold-storage-halden", "nora", { type: "named" });
+  const texts = (await reasons("named", "orrin-cold-storage-halden")).map((r) => r.text).join(" ");
+  assert.match(texts, /Nora Pell marked this broker as the one the insured named/);
+  assert.doesNotMatch(texts, /corrected/);
+});
+
+test("one answer about a red-flag word is enough, also when the checker asked in its own words", async () => {
+  const id = "lanternhill-party-supply";
+  const self = await through("once", id);
+  const extra = { kind: "unclear" as const, fields: ["operations" as const], location: null, title: "Fireworks are mentioned without detail", detail: "The note mentions fireworks nights." };
+  await store.saveState("once", { ...self.state, stage: "assistant", assignee: "nora", checker: { ...self.state.checker!, issues: [...self.state.checker!.issues, extra] } });
+  const v = await view("once", id);
+  assert.equal(v.open.length, 1);
+  assert.equal(v.anchors.find((a) => a.label === "Business")!.asks, true, "it isn't under What fits while it's open");
+  await act("once", id, "nora", { type: "settle", title: v.open[0].title, reason: "I called them. They only sell paper goods." });
+  assert.deepEqual((await view("once", id)).open, []);
+});
+
+test("before the agents finish, the broker isn't told that a person has the files", async () => {
+  const self = await load("soon", "tolland-furniture");
+  await assert.rejects(actions.askPerson("soon", self, [self], "", defaults), /still going through your files/);
+});
+
+test("proof: a limit is shown by the sum, and a word by its own line", async () => {
+  const { spotsFor } = await import("../lib/proof");
+  const v = cases.viewOf(await through("proof", "lanternhill-party-supply"), await store.loadAll("proof"), people[0], defaults);
+  assert.match(spotsFor("D1", v.facts, v.rules, v.submission.docs)[0].quote!, /fireworks nights/);
+  const one = v.facts.find((f) => f.field === "total_value")!;
+  const part = (location: string, n: number) => ({ ...one, field: "location_value" as const, location, value: `$${n}`, normalized: String(n), quote: `${location} ${n}` });
+  const place = (location: string) => ({ ...one, field: "address" as const, location, value: `1 A St, ${location}, IN` });
+  const facts = [{ ...one, normalized: "9000000", value: "$9,000,000" }, part("Gary", 5_000_000), part("Muncie", 6_000_000), place("Gary"), place("Muncie")];
+  const spots = spotsFor("R1", facts, { ...v.rules!, total: 11_000_000 }, v.submission.docs);
+  assert.deepEqual(spots.slice(0, 2).map((s) => s.label.match(/Gary|Muncie/)?.[0]), ["Muncie", "Gary"]);
 });

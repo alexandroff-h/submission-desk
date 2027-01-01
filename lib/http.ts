@@ -45,25 +45,34 @@ export async function docsFrom(ws: string, form: FormData, prefix: string, noteK
   const since = new Date().toISOString();
   // What the code has read already from files that wait for the model.
   let known = 0;
+  // The reader of a PDF can empty the bytes it was given, so each file is kept from a copy.
+  const copies: Uint8Array[] = [];
+  const typing: { i: number; doc: Promise<Doc> }[] = [];
   const docs = await Promise.all(
     files.map(async (f, i): Promise<Doc> => {
       const [fileName, data, doc] = [f.name.replace(/[^\p{L}\p{N} ._()&+-]+/gu, " ").trim().slice(-80) || "file", new Uint8Array(await f.arrayBuffer()), `${prefix}file${i + 1}`];
-      // The reader of a PDF can empty the bytes it was given, so this takes its own copy first.
-      const kept = id && (await saveOriginal(ws, id, doc, data.slice())) ? { kept: true as const, url: `/api/cases/${id}/files/${doc}` } : {};
-      const blank = { id: doc, kind: "other" as const, fileName, text: "", sha256: sha256(data), ...kept };
-      let typing = (_: number) => {};
-      const starts = new Promise<number>((r) => (typing = r));
-      const read = readFile(fileName, data, doc, look && ((f) => (typing(f.known), look(f)))).then((d) => ({ ...d, ...kept })).catch((e): Doc => {
+      copies[i] = data.slice();
+      const blank = { id: doc, kind: "other" as const, fileName, text: "", sha256: sha256(data) };
+      let waits = (_: number) => {};
+      const starts = new Promise<number>((r) => (waits = r));
+      const read = readFile(fileName, data, doc, look && ((f) => (waits(f.known), look(f)))).catch((e): Doc => {
         if (!(e instanceof DocumentError) && !(e instanceof AgentError)) console.error(e);
         return { ...blank, unread: e instanceof DocumentError || e instanceof AgentError ? e.message : `${fileName} couldn't be opened.` };
       });
       const now = await (later ? Promise.race([read, starts]) : read);
       if (typeof now !== "number") return now;
       known += now;
-      later!.push({ since, doc: read });
+      typing.push({ i, doc: read });
       return { ...blank, pending: since };
     }),
   );
   if (docs.reduce((n, d) => n + d.text.length, note.length + known) > LONGEST_MAIL) throw new DocumentError("That's too much text for one email in this version. Send fewer files at a time.");
-  return note ? [{ id: `${prefix}note`, kind: noteKind, fileName: "Email", text: note, sha256: sha256(note) }, ...docs] : docs;
+  // Only now, so a mail that is refused leaves nothing behind.
+  const kept = await Promise.all(files.map(async (_, i) => {
+    const as = id && (await saveOriginal(ws, copies[i]));
+    return as ? { kept: as, url: `/api/cases/${id}/files/${docs[i].id}?v=${as}` } : {};
+  }));
+  later?.push(...typing.map(({ i, doc }) => ({ since, doc: doc.then((d) => ({ ...d, ...kept[i] })) })));
+  const all = docs.map((d, i) => ({ ...d, ...kept[i] }));
+  return note ? [{ id: `${prefix}note`, kind: noteKind, fileName: "Email", text: note, sha256: sha256(note) }, ...all] : all;
 }

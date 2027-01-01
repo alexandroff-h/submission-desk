@@ -1,4 +1,4 @@
-import { nextRole, staff, team as everyone, type Member, type Person, type Role } from "../config/client";
+import { nextRole, roleTitle, staff, team as everyone, type Member, type Person, type Role } from "../config/client";
 import type { Outcome, Settings } from "../config/guide";
 import { anchorsOf, confidenceIn, draftDecline, openIssues, outcomeOf, routeTo, secondLook, suggestedBy, type Anchor, type Confidence } from "./advice";
 import { agentMode, docsOf } from "./agents";
@@ -63,7 +63,10 @@ export function viewOf(self: Held, all: Held[], person: Member, settings: Settin
   const confidence = rules && confidenceIn(self.state, facts, rules, settings, docsOf(self));
   // Two brokers sent the same business. One assistant sorts out both files.
   const other = twins.map((t) => holderOf(all.find((h) => h.submission.id === t.id)!.state, team)).find((p) => p?.role === "assistant" && !p.away);
-  const way = rules && (self.state.dispute ? { role: secondLook(self.state.dispute.earlier.by, totalValue, settings, team), why: "The broker asked for a second look at the decline" } : routeTo(rules, totalValue, settings));
+  const way = rules && (self.state.dispute ? { role: secondLook(self.state.dispute.earlier, totalValue, settings, team), why: "The broker asked for a second look at the decline" } : routeTo(rules, totalValue, settings));
+  const sent = way && give(way.role);
+  // With everyone in the role away, it goes up. Then the rule alone doesn't explain it.
+  const away = way && sent!.role !== way.role ? `. Every ${roleTitle[way.role]} is away, so it goes to ${sent!.role === "chief" ? "the" : "a"} ${roleTitle[sent!.role]}` : "";
   const above = nextRole(me.role, totalValue, settings);
   return {
     submission: self.submission,
@@ -83,10 +86,10 @@ export function viewOf(self: Held, all: Held[], person: Member, settings: Settin
     }),
     confidence,
     anchors: rules ? anchorsOf(facts, rules, settings, self.state.triage?.recommendation) : [],
-    route: way && { ...way, person: give(way.role) },
+    route: way && { role: way.role, why: way.why + away, person: sent! },
     holder: held,
     mine: self.state.stage !== "broker" && isTheirs(self.state, me, team),
-    to: { assistant: held?.role === "assistant" ? held : (other ?? give("assistant")), up: above ? give(above) : null, again: give(secondLook(self.state.final?.by ?? "", totalValue, settings, team)) },
+    to: { assistant: held?.role === "assistant" ? held : (other ?? give("assistant")), up: above ? give(above) : null, again: give(secondLook(self.state.final ?? { by: "", role: "underwriter" }, totalValue, settings, team)) },
     team,
     declineMessage: draftDecline(self.submission, identity(self).name, rules),
     settings,

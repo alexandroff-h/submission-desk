@@ -120,7 +120,7 @@ function Settle({ title, act, onClose }: { title: string; act: Act; onClose: () 
         setError(said);
         if (!said) onClose();
       }}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}
     >
       <label htmlFor={id}>How do you know?</label>
       <input id={id} name="reason" autoFocus autoComplete="off" aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
@@ -147,7 +147,7 @@ export function TypeValue({ field, location, value, act, onClose }: { field: Fie
         setError(said);
         if (!said) onClose();
       }}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}
     >
       <label htmlFor={id}>{fields[field].label}{location && `, ${location}`}</label>
       {field === "sprinklers" ? <select id={id} name="value" autoFocus defaultValue={value ?? ""}><option value="" disabled>Choose</option><option>Yes</option><option>No</option></select> : <input id={id} name="value" autoFocus defaultValue={value} autoComplete="off" aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />}

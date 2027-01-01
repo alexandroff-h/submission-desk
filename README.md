@@ -1,6 +1,6 @@
 # Submission desk
 
-Brokers' submissions are read, checked and compared with Tarnfield's own rules before anyone opens them. The broker hears within about a minute if something is missing. Red flags go straight to an underwriter. An assistant settles what is open, the right underwriter gets a drafted quote, and every submission keeps a record of what was used, what was suggested, who decided and why.
+Brokers' submissions are read, checked and compared with Tarnfield's own rules before anyone opens them. The broker hears within about a minute if something is missing. A clean file goes straight to an underwriter who may quote it, with the quote drafted except for the price. So does a red flag, ready to decline. An assistant only sees what the desk can't settle with the broker. Every submission keeps a record of what was used, what was suggested, who decided and why.
 
 **Live link:** https://submission-desk-eta.vercel.app
 **Video:** _add after recording_
@@ -13,15 +13,19 @@ Brokers' submissions are read, checked and compared with Tarnfield's own rules b
 4. **Checker agent.** Finds what is missing, what disagrees, and whether another broker sent the same business, using a search of the submissions already held. It drafts one message to the broker.
 5. **Triage agent.** Reads the rules with a tool and suggests quote, refer, ask or decline, with the guideline behind each reason. Plain code finds every line with a red-flag word, and the agent says whether the word is really about this business. “No fireworks on site” is no reason to decline. Neither is the question about explosives that every ACORD application prints, unless it's answered with a yes.
 6. **Rule check.** The same rules in plain code. If an agent goes softer than the rules allow, the screen says so. The one thing it takes from the agent is that reading of a red-flag word, and only when the agent read every line that has it. Otherwise the word counts, and nobody can confirm that decline in one press. A person sees each word the agent set aside, with its line.
-7. **The reason and how sure.** Every prepared file shows both, in the list, on the file and in the record. The number is worked out from checks: does the rule check agree, was every quote found, did only the agent judge something. The screen also says what to do with it (“A quick look is enough”). It never decides.
-8. **Red flags** skip the assistant. When the agents agree, an underwriter confirms them, one by one or all at once. Otherwise the underwriter opens the file and decides. The rule fills in the reason, and the record says so. The broker can ask for a second look, which goes to someone more senior.
-9. **The assistant** sees each open question with the words that caused it, side by side, and the message to the broker already written. They approve it, type the answer if they know it, close a vague point with a reason, add the reply when it comes, or pass the file on. It goes straight to the first person whose limit covers it, and the draft in the policy system is made.
-10. **The underwriter** sees the few facts that decide it. The whole submission is one tab away, and every fact opens it at the right words. A quote is drafted except for the price, which is always theirs. They can also decline, refer or send back, and always write why. Nobody can quote above their own limit, or while a question is still open.
-11. **The record** keeps every step, and shows if an entry was changed later.
+7. **The reason and how sure.** Every prepared file shows both, in the list, on the file and in the record. The number is worked out from checks: does the rule check agree, was every quote found, did only the agent judge something. Each reason shows the points it takes off, and a link that opens the exact line behind it. The screen also says what to do with the number (“A quick look is enough”). It never decides.
+8. **Questions go to the broker by themselves.** Something missing, two values that disagree, a file nobody could read, or a red-flag word that could mean either thing: the desk asks once, in one message, and the file waits for the answer. Every message has a way out, “Already in your files? Ask a person to check.” That brings the file to an assistant.
+9. **Each file finds its person.** It goes to the first role that may decide it, and in that role to whoever has the fewest open files. Two files about the same business go to one assistant. The chief keeps the list on the **Team** page: add someone, remove them, or mark them as away. A colleague in the same role can take a file over.
+10. **Red flags** skip the assistant too. When the agents agree, an underwriter confirms them, one by one or all at once. Otherwise the underwriter opens the file and decides. The rule fills in the reason, and the record says so. The broker hears nothing about it before that. After a decline the broker can ask for a second look, which goes to someone more senior.
+11. **The assistant** gets what is left: two brokers with the same business, a question the desk can't put into words, or a broker who says the answer is already there. Each open question stands beside the words that caused it, with a message already written. They approve it, type the answer if they know it, close a vague point with a reason, or pass the file on.
+12. **The underwriter** sees the few facts that decide it. The whole submission is one tab away, and every fact opens it at the right words. **Show the original** puts the broker's own file there, at the same page, in case the text was read wrong. A quote is drafted except for the price, which is always theirs. They can also decline, refer or send back, and always write why. Nobody can quote above their own limit, or while a question is still open.
+13. **The record** keeps every step, and shows if an entry was changed later.
 
-**The first reply** goes out as soon as the documents are read, while the broker is still at their desk. It says what came in and asks for what is missing or doesn't match. If reading takes longer than 45 seconds, a short “we have it” goes first and the questions follow. No agent writes it: the sentences are fixed and plain code fills them in. It never gives a decision, and never mentions another broker. When there is a red flag, it only says the files are in, because a word can mislead. Once the agents have read the word in its context, agree with the rules and the suggestion is at least 90% sure, a second message says what Tarnfield doesn't usually insure, so the broker can look elsewhere at once. An underwriter still makes the decline. If the word meant nothing, the questions go out instead. A quote that the code can't find in the document isn't asked about: a person looks first. Each later reply from the broker gets an answer the same way, and nothing is asked twice. Try it with **Send a test email**: one sample has things missing, and then **Use the sample reply** works in its file. The other has a red flag. Only mail from the last ten minutes gets an automatic answer. The samples in the inbox are older, so a person still writes to those brokers. Grant can turn it off on the **Rules** page.
+**The automatic messages.** The first one goes out as soon as the documents are read, while the broker is still at their desk. It says what came in and asks for what is missing or doesn't match. If reading takes longer than 45 seconds, a short “we have it” goes first and the questions follow. No agent writes them: the sentences are fixed and plain code fills them in. They never give a decision, and never mention another broker or a red flag. A red-flag word holds the questions back until the agents have read it in its context. If it's clearly about the business, the broker hears nothing and an underwriter decides. If it clearly isn't, the questions go out. If the documents don't say, the message asks one neutral question: “Your files mention fireworks. Does the business make, sell, store or use any?” A quote that the code can't find in the document isn't asked about: a person looks first. Each later reply from the broker gets an answer the same way, and nothing is asked twice. Try it with **Send a test email**, and then **Use the sample reply** in its file. Grant can turn it off on the **Rules** page, and then an assistant approves each message.
 
-The agents start with **Prepare all**, or when someone opens a file. Switch between the four people with **Working as** at the top right. Grant Ellery, the Chief Underwriting Officer, can change the red flags, the limits and the routing on the **Rules** page. The page first shows what would change and which open files it moves. Nothing counts until Grant approves it, and the approval is kept with a name and a time. The agents need a yes of their own, on the **Agents** page. It shows which version is in use, whether it was tested, and who approved the agents and the last rule change.
+**Without a mouse.** Press `?` anywhere for the list. J and K move through the files, E walks through the proofs and Enter opens one, Esc comes back, N goes to the main button. Underwriters have Q, D, R and B for quote, decline, refer and send back, and Ctrl or Command with Enter saves. A letter alone never saves or sends anything. Single keys can be turned off in the same list.
+
+The agents start with **Prepare all**, or when someone opens a file. Switch between the people with **Working as** at the top right. Grant Ellery, the Chief Underwriting Officer, can change the red flags, the limits and the routing on the **Rules** page. The page first shows what would change and which open files it moves. Nothing counts until Grant approves it, and the approval is kept with a name and a time. The agents need a yes of their own, on the **Agents** page. It shows which version is in use, whether it was tested, and who approved the agents and the last rule change.
 
 ## What is real and what is made up
 
@@ -36,7 +40,8 @@ The agents start with **Prepare all**, or when someone opens a file. Switch betw
 | Policy system | A stand-in: `lib/policy-system.ts` follows the steps in Guidewire's public documentation (submission, quote, decline) and refuses a quote when a building detail is missing. The spreadsheet download is real |
 | Authority limits, claims history rule | From Dana Whitfield |
 | The rest of the rules, and the people | Invented until the client shares theirs: the **Rules** page and `config/` |
-| First reply | Really written and timed by the app, but shown on screen and never sent |
+| Automatic messages | Really written and timed by the app, but shown on screen and never sent. The broker's page behind “Ask a person to check” works |
+| Original files | Really stored, with the submission, for as long as the workspace lasts |
 | Other messages to the broker | Drafted, approved by a person and saved, never sent |
 | Sign-in | Made up: anyone can switch person |
 
@@ -48,10 +53,10 @@ Dana Whitfield, Head of Underwriting Operations, answered five questions on 31 D
 
 | Dana's answer | What it became |
 |---|---|
-| Underwriters quote up to $10 million, seniors up to $50 million, and above that it's the Chief Underwriting Officer | Four roles with those limits, enforced on the server. A file goes straight to the first person who may decide it |
+| Underwriters quote up to $10 million, seniors up to $50 million, and above that it's the Chief Underwriting Officer | Four roles with those limits, enforced on the server. A file goes straight to the first role that may decide it |
 | Any exception to the guide is referred, whatever its size | An underwriter can decline a file outside the appetite, or refer it, but not quote it |
 | About three in ten are outside the appetite, usually found after keying | Red flags are found before anyone opens the file, and an underwriter confirms them in one press |
-| About 45 minutes of an assistant's time each, and four in ten arrive with something missing | The facts and the message to the broker are ready when the file opens |
+| About 45 minutes of an assistant's time each, and four in ten arrive with something missing | The desk reads the files and asks the broker itself. A clean file never reaches an assistant |
 | Claims history has to cover five years and be issued in the last 90 days | A rule with a date check |
 | The building value on the form often differs from the schedule | Compared on every file, and the broker is asked which is right |
 | Reviewers pick files at random and ask what we had and why we decided | One record per file with a short summary on top, and a button that picks one at random |
@@ -61,13 +66,13 @@ Dana Whitfield, Head of Underwriting Operations, answered five questions on 31 D
 
 Dana had no answer to some of these and asked what we'd assume. Each is a guess until the client confirms it.
 
-1. **Declines.** The brief says a person decides, and Dana has no list of automatic declines. So a red flag prepares everything, and an underwriter still confirms it. The agent can misread a word in context, so a word it sets aside lowers how sure the suggestion is, and a person checks the line.
+1. **Declines.** The brief says a person decides, and Dana has no list of automatic declines. So a red flag prepares everything, and an underwriter still confirms it. The agent can misread a word in context, so a word it sets aside lowers how sure the suggestion is, and a person checks the line. We don't warn the broker before a person has decided.
 2. **How sure.** The 90% and 70% lines and the weights behind the number are our guess. Tune them on submissions Tarnfield has already decided. We don't ask the model how sure it is, because it can be sure and wrong.
 3. **The rules' contents.** Which industries, states and building types are accepted, and the limits on age, sprinklers, claims, revenue and liability, are ours. The Rules page marks each one as Tarnfield's or assumed.
 4. **Where the three days go.** Dana has no breakdown. We assume most of it is waiting: in the inbox, and for brokers' answers.
 5. **Approving a change.** A person approves every change, and we assume it's the Chief Underwriting Officer. A rule change counts only after that. A change to the agents' instructions or the model needs the same approval on the **Agents** page. The demo starts with agents nobody has approved yet and says so. A real desk shouldn't run them, or approve them before a test, and the demo doesn't block either.
 6. **Grounds for refusal.** We assume compliance would refuse a product where an agent decides, where a value has no source, or where a change goes in without a person's approval. None of those can happen without it showing.
-7. All questions to a broker go in one message, because a second round costs days. The first reply asks what plain code is sure of. If a person still has something to ask, their message leaves out what the broker was already asked.
+7. All questions to a broker go in one message, because a second round costs days. The automatic message asks what plain code is sure of. If a person still has something to ask, their message leaves out what the broker was already asked.
 8. An open question comes before a referral, and nobody can quote until it's settled: by the broker's reply, by a person who types the answer, or, when no rule needs the answer, by a person who gives a reason. The record keeps who did. A broker's reply counts as newer than the first documents, but it never overrides what a person typed before it: the two are shown side by side.
 9. When two brokers send the same business, the desk asks for a letter naming the broker, and never tells one about the other. When the letter comes, a person marks which broker the insured named.
 10. The rule check can judge states, building types, red-flag words, dates and numbers. Whether an industry fits is judged by the triage agent and the people.
@@ -75,7 +80,8 @@ Dana had no answer to some of these and asked what we'd assume. Each is a guess 
 12. The record shows an edit, or a removal from the middle. It can't show that the newest entry was removed, and it doesn't stop someone who controls the whole store. A rollout needs write-once storage.
 13. Brokers send their own files, and other insurers get the same ones, so we read what they send and don't ask for a Tarnfield form. Application forms are often a standard one. Claims histories differ from insurer to insurer. Plain code reads spreadsheets with known columns, and the reader agent reads the rest. Dana's team gets submissions by email, so email is the way in here. Across the US market, insurers also take them through their own portals ([Ivans, 2024](https://www.ivans.com/globalassets/all-documents/resources/reports/2024-agency-carrier-connectivity-trends.pdf)). The same check could sit behind an upload page.
 14. Each visitor to the live link gets a private workspace for 60 days. There is no sign-in, so it isn't ready for real submissions.
-15. Automatic messages leave without a person's approval. They say that the files are in, ask for something missing, ask which of two numbers is right, or warn about a red flag. We assume that's fine because the sentences are fixed, they rest on Tarnfield's own rules, and they say that a person decides. The warning isn't the decline. If compliance disagrees, one switch on the **Rules** page turns it off, and a person approves every message again.
+15. Automatic messages leave without a person's approval. They say that the files are in, ask for something missing, ask which of two values is right, or ask what a word means. We assume that's fine because the sentences are fixed, they rest on Tarnfield's own rules, and they say that a person decides. If compliance disagrees, one switch on the **Rules** page turns them off, and a person approves every message again.
+16. Sharing work by the number of open files is the simplest fair rule. It doesn't know who specialises in what, or how big a file is. Tarnfield may want that later.
 
 ## Run it
 
@@ -88,7 +94,7 @@ npm run dev
 The key comes from the Claude Console. It stays on the server and never reaches the browser.
 
 ```bash
-npm test                     # 120 tests, no key needed
+npm test                     # 130 tests, no key needed
 npm run agents               # runs the agents on every sample and updates the Agents page
 npm run agents -- --save     # also saves the answers for the recorded mode
 npm run samples              # makes the sample files again
@@ -133,7 +139,8 @@ test/        tests
 - The real shared inbox, sending the message, and matching the reply to its file
 - The real policy system. Today the data goes out as a spreadsheet, and the stand-in shows the steps a connection would take
 - A public page where a broker can drop the same files and see what's missing before sending them. **Send a test email** shows how it would work
-- Sign-in, and sharing work between nine assistants and 14 underwriters
+- Sign-in. Anyone can switch person in the demo
+- Sharing work by specialism or by how hard a file is
 - Measuring the agents against submissions Tarnfield has already decided
 
 ## How this was made

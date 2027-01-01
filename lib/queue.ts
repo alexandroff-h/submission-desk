@@ -1,11 +1,10 @@
 import { mustRefer } from "./rules";
-import type { Person } from "../config/client";
+import type { Member, Person } from "../config/client";
 import type { Settings } from "../config/guide";
 import { viewOf, type CaseView } from "./case";
 import { span, stageLabel } from "./format";
 import { plain } from "./headline";
 import { identity, type Held } from "./policy-system";
-import { holder } from "./types";
 
 export type Row = { id: string; name: string; from: string; value: string; why: string; look: string; sure: string; when: string };
 /** mine: this person has the next step. */
@@ -24,20 +23,21 @@ function because(v: CaseView): string {
 }
 
 /** Everyone's files, sorted by what this person has to do with them. The list and the file screen share it. */
-export function queueOf(all: Held[], person: Person, settings: Settings): Group[] {
+export function queueOf(all: Held[], person: Person, settings: Settings, team?: Member[]): Group[] {
   const groups: Group[] = (
     person.role === "assistant"
-      ? [["new", "New"], ["back", "Sent back to you"], ["ask", "Write to the broker"], ["pass", "Ready to pass on"], ["outside", "May be outside the rules"]]
+      ? [["new", "New"], ["back", "Back to you"], ["ask", "Write to the broker"], ["pass", "Ready to pass on"], ["outside", "May be outside the rules"]]
       : [["flagged", "Confirm the decline"], ["decide", person.role === "underwriter" ? "Decide" : "Referred to you"]]
   ).map(([key, title]) => ({ key, title, mine: true, rows: [] }));
   groups.push({ key: "broker", title: "Waiting for the broker", mine: false, rows: [] }, { key: "others", title: "With someone else", mine: false, rows: [] }, { key: "closed", title: "Decided", mine: false, rows: [] });
 
   for (const h of all) {
     const { submission: s, state } = h;
-    const v = viewOf(h, all, person, settings);
-    const mine = holder[state.stage] === person.role && state.stage !== "broker";
+    const v = viewOf(h, all, person, settings, team);
+    const { mine } = v;
+    const at = v.holder ? `With ${v.holder.name}` : stageLabel[state.stage];
     let key = "others";
-    let why: string = state.triage ? `${stageLabel[state.stage]}. ${because(v)}` : stageLabel[state.stage];
+    let why: string = state.triage ? `${at}. ${because(v)}` : at;
     if (state.stage === "closed") [key, why] = ["closed", `${state.final!.decision === "quote" ? "Quoted" : "Declined"} by ${state.final!.by}. ${state.final!.reason}`];
     else if (state.stage === "broker") [key, why] = ["broker", v.open[0]?.title ?? "Asked"];
     else if (mine && person.role === "assistant") {

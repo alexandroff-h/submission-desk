@@ -15,7 +15,7 @@ export function Questions({ view, mine, show, act, setHot }: { view: CaseView; m
     return (
       <section key={issue.title} className="q" onMouseEnter={() => setHot(issue.title)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(issue.title)} onBlur={() => setHot(null)}>
         <h2>{issue.title}</h2>
-        {issue.file ? null : issue.kind === "duplicate" ? <Twins view={view} /> : <Pair view={view} issue={issue} show={show} />}
+        {issue.file ? null : issue.words ? <Lines view={view} words={issue.words} show={show} /> : issue.kind === "duplicate" ? <Twins view={view} /> : <Pair view={view} issue={issue} show={show} />}
         <p className="why">{issue.detail}</p>
         {mine && (issue.kind === "duplicate" ? <Named view={view} act={act} /> : <Answer view={view} issue={issue} act={act} />)}
       </section>
@@ -45,6 +45,13 @@ const Typed = ({ fact }: { fact: CheckedFact }) => (
   <div className="src"><span className="soft small">Typed by {fact.by}</span><dl><div><dt>{fields[fact.field].label}</dt><dd>{fact.value}</dd></div></dl></div>
 );
 
+/** The lines with a red-flag word that the documents don't explain. */
+function Lines({ view, words, show }: { view: CaseView; words: string[]; show: Show }) {
+  const docs = [...view.submission.docs, ...view.state.replies];
+  const lines = (view.rules?.unclear ?? []).filter((u) => words.includes(u.rule)).flatMap((u) => u.lines).filter((l, i, all) => all.findIndex((x) => x.doc === l.doc && x.line === l.line) === i);
+  return <div className="pair" data-n={Math.min(lines.length, 2)}>{lines.slice(0, 4).map((l) => { const e = lineOf(docs, l); return e ? <Piece key={l.doc + l.line} e={e} show={show} /> : <div className="src" key={l.line}><p>“{l.line}”, typed by a person</p></div>; })}</div>;
+}
+
 /** One finding with its source, for facts that decide the file. */
 export function Card({ view, fact, title, show, said }: { view: CaseView; fact?: CheckedFact; title: string; show: Show; /** A line of a document, or one that a person typed. */ said?: { doc: string; line: string } }) {
   const docs = [...view.submission.docs, ...view.state.replies];
@@ -60,7 +67,7 @@ export function Card({ view, fact, title, show, said }: { view: CaseView; fact?:
 function Piece({ e, show }: { e: Evidence; show: Show }) {
   return (
     <div className="src">
-      <button className="source" onClick={() => show({ doc: e.doc, quote: e.quote, field: e.field, key: e.doc + e.quote })}>{e.from}</button>
+      <button className="source" onClick={() => show({ label: e.from, doc: e.doc, quote: e.quote, field: e.field })}>{e.from}</button>
       {e.lines ? <dl>{e.lines.map((l, i) => <div key={i} className={l.sum ? "sum" : undefined}><dt>{l.label}</dt><dd>{l.hit ? <mark>{l.value}</mark> : l.value}</dd></div>)}</dl> : <p>“{e.text![0]}<mark>{e.text![1]}</mark>{e.text![2]}”</p>}
     </div>
   );
@@ -91,8 +98,8 @@ function Answer({ view, issue, act }: { view: CaseView; issue: Issue; act: Act }
   if (!targets.length && !settle) return null;
   return (
     <p className="know" id={id}>
-      {targets.map((t, i) => <button key={`${t.field} ${t.location}`} className="link" onClick={() => setOpen(i)}>{label(t)}</button>)}
-      {settle && <button className="link" onClick={() => setOpen("settle")}>This is settled</button>}
+      {targets.map((t, i) => <button key={`${t.field} ${t.location}`} className="link" data-key="a" aria-keyshortcuts="a" onClick={() => setOpen(i)}>{label(t)}</button>)}
+      {settle && <button className="link" data-key="a" aria-keyshortcuts="a" onClick={() => setOpen("settle")}>{issue.words ? "They have nothing to do with it" : "This is settled"}</button>}
     </p>
   );
 }
@@ -166,7 +173,7 @@ function Named({ view, act }: { view: CaseView; act: Act }) {
   return (
     <>
       {other && <p className="why">{other.named!.by} marked {other.firm} as the broker the insured named, so this one can&apos;t be quoted.</p>}
-      <button className="link" aria-disabled={busy} onClick={go}>The insured named {view.submission.broker.firm}{other && " instead"}</button>
+      <button className="link" data-key="a" data-press="focus" aria-keyshortcuts="a" aria-disabled={busy} onClick={go}>The insured named {view.submission.broker.firm}{other && " instead"}</button>
       {error && <p className="error" role="alert">{error}</p>}
     </>
   );

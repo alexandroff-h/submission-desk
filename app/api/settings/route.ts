@@ -7,7 +7,7 @@ import { describeChanges } from "@/lib/settings-text";
 import { fail, guarded } from "@/lib/http";
 import { currentPerson } from "@/lib/person";
 import { identity } from "@/lib/policy-system";
-import { changeSettings, getSettings, loadAll, saveSettings } from "@/lib/store";
+import { changeSettings, getSettings, handOut, loadAll, saveSettings } from "@/lib/store";
 import { versionOf } from "@/lib/version";
 import { workspace } from "@/lib/workspace";
 
@@ -32,13 +32,13 @@ export const POST = (request: Request) =>
     const unknown = input.data.states.find((s) => !(s in stateNames));
     if (unknown) return fail(`“${unknown}” isn't a US state. Use two letters, such as OH.`, 400, "states");
     const approved = Approve.safeParse(body).data?.approve;
-    const [next, all] = [input.data, await loadAll(ws)];
+    const [next, all, { team }] = [input.data, await loadAll(ws), await getSettings(ws)];
     const about = (v: ReturnType<typeof viewOf>) => JSON.stringify([v.flagged, v.rules!.hits.map((x) => x.id), v.open.map((i) => i.title)]);
     // Open files that would read differently, so nobody is surprised later.
     const effectOn = (before: Settings) => {
       const moved = all.filter((h) => h.state.reader && h.state.stage !== "closed").flatMap((h) => {
-        const [a, b] = [viewOf(h, all, person, before), viewOf(h, all, person, next)];
-        const same = a.rules!.floor === b.rules!.floor && a.route!.person.id === b.route!.person.id && a.confidence?.level === b.confidence?.level && about(a) === about(b);
+        const [a, b] = [viewOf(h, all, person, before, team), viewOf(h, all, person, next, team)];
+        const same = a.rules!.floor === b.rules!.floor && a.route!.role === b.route!.role && a.confidence?.level === b.confidence?.level && about(a) === about(b);
         return same ? [] : [identity(h).name || h.submission.subject];
       });
       return { changes: describeChanges(before, next), moved: [...new Set(moved)] };
@@ -51,6 +51,6 @@ export const POST = (request: Request) =>
       return effect;
     });
     if (!done) return fail("The rules changed since you looked. Review the change again.", 409);
-    await routeNewFlags(ws, await loadAll(ws), next);
+    await handOut(ws, async () => routeNewFlags(ws, await loadAll(ws), next, team));
     return NextResponse.json({ ...done, saved: true });
   });

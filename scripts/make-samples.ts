@@ -17,7 +17,8 @@ type Spec = {
   locations: Loc[]; claims: { date: string; cause: string; paid: number }[] | null; claimsInsurer: string;
   /** It isn't in the inbox. A visitor sends it from the test page. Its application is a fillable form. */
   mail?: true;
-  reply?: { text: string; claims: { date: string; cause: string; paid: number }[] };
+  /** claims: a claims history comes with it. */
+  reply?: { text: string; claims?: { date: string; cause: string; paid: number }[] };
 };
 const usd = (n: number) => "$" + n.toLocaleString("en-US");
 
@@ -91,6 +92,24 @@ Westmere Insurance`,
     insured: "Sparrowhawk Displays LLC", operations: "Event supplies. Storage and packing of display fireworks, April to September", start: "02/01/2027", revenue: 2_100_000, staff: 9, limit: 1_000_000, claimsLine: "None",
     locations: [{ town: "Newark", address: "901 Quarry Spur, Newark, OH", built: 2012, area: 7_500, construction: "Reinforced concrete", sprinklers: "Yes", building: 1_100_000, contents: 520_000, income: 150_000 }],
     claims: [], claimsInsurer: "Northfold Insurance",
+  },
+  {
+    id: "lanternhill-party-supply", hoursAgo: 7, broker: { name: "Lena Fitch", firm: "Orchard Risk" }, subject: "New submission: Lanternhill Party Supply",
+    note: `Hello,
+
+Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027.
+
+Their busiest weeks are before the Fourth of July, when the towns around them hold their fireworks nights. The rest of the year is steady.
+
+One small claim in five years, closed. The application, the schedule and the claims history are attached.
+
+Best regards,
+Lena Fitch
+Orchard Risk`,
+    insured: "Lanternhill Party Supply LLC", operations: "Wholesale of party supplies and seasonal goods", start: "03/01/2027", revenue: 5_300_000, staff: 24, limit: 1_000_000, claimsLine: "1",
+    locations: [{ town: "Fort Wayne", address: "415 Coliseum Court, Fort Wayne, IN", built: 2003, area: 26_000, construction: "Masonry", sprinklers: "Yes", building: 2_300_000, contents: 1_250_000, income: 400_000 }],
+    claims: [{ date: "02/20/2023", cause: "Water damage, burst pipe", paid: 9_400 }], claimsInsurer: "Northfold Insurance",
+    reply: { text: "Hello, no, they don't make, sell, store or use fireworks. They sell paper lanterns, tableware and balloons. The towns buy their fireworks from someone else. Lena" },
   },
   {
     id: "orrin-cold-storage-halden", hoursAgo: 27, broker: { name: "Marta Quill", firm: "Halden Brokerage" }, subject: "New submission: Orrin Cold Storage",
@@ -324,7 +343,8 @@ for (const s of specs) {
     docs.push({ ...(await readFile(name, new Uint8Array(readFileSync(`${dir}/${name}`)), name.startsWith("app") ? "application" : name.startsWith("loc") ? "schedule" : "claims")), url: `/samples/${s.id}/${name}` });
   }
   let sampleReply: Doc | undefined;
-  if (s.reply) {
+  if (s.reply && !s.reply.claims) sampleReply = { id: "reply-1", kind: "reply", fileName: "Email", text: s.reply.text, sha256: sha256(s.reply.text) };
+  else if (s.reply?.claims) {
     const data = await claimsPdf(s, s.reply.claims);
     writeFileSync(`${dir}/reply-claims-history.pdf`, data);
     const read = await readFile("reply-claims-history.pdf", new Uint8Array(data), "reply-1");

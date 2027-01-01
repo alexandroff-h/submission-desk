@@ -23,11 +23,11 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
     // The agents would stop at a reply they can't read, with the earlier answers gone.
     if (!sample && agentMode() === "recorded") return fail("To read a reply that you write, the agents need an API key. Without one, only a sample reply works.");
     const later: Later = [];
-    const docs = sample ? [sample] : await docsFrom(ws, form, `reply${newestRound(state.replies) + 1}-`, "reply", later);
+    const docs = sample ? [sample] : await docsFrom(ws, form, `reply${newestRound(state.replies) + 1}-`, "reply", later, id);
     if (!docs.length) return fail("Paste the broker's reply or add a file.");
     finishLater(ws, id, later);
     // Reading the files took a moment, so this takes the file as it is now.
     await changeCase(ws, id, async () => addReply(ws, { submission, state: await getState(ws, id) }, person, docs));
-    const { all, self, settings } = await loadCase(ws, id);
-    return NextResponse.json(viewOf(self!, all, person, settings));
+    const { all, self, settings, team } = await loadCase(ws, id);
+    return NextResponse.json(viewOf(self!, all, person, settings, team));
   });

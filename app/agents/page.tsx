@@ -2,28 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Approve } from "@/app/components/approve";
 import { SwitchTo } from "@/app/components/switch-to";
-import { client, people } from "@/config/client";
+import { client } from "@/config/client";
 import { releases } from "@/config/releases";
 import checks from "@/fixtures/checks.json";
 import { outcomeLabel, stamp } from "@/lib/format";
 import type { Outcome } from "@/config/guide";
 import { MODEL } from "@/lib/model";
-import { currentPerson } from "@/lib/person";
-import { getSettings } from "@/lib/store";
+import { desk } from "@/lib/desk";
 import { version as agentsVersion, versionOf } from "@/lib/version";
-import { workspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Agents" };
 
 const agents = [
   ["Reader", "Reads the mail, the PDFs and unusual tables, and types out scans. Plain code reads an ordinary spreadsheet.", "Gives the words that prove each fact, and the code looks them up. Can't settle a disagreement or fill a gap."],
-  ["Checker", "Finds gaps, conflicts and other brokers, and drafts the message.", "Can't send anything. An assistant approves the message. The first reply isn't this agent's: plain code fills in fixed sentences."],
-  ["Triage", "Compares the file with the rules and suggests one next step.", "Can't quote, decline or refer. The rule check is plain code and warns when it goes softer than the rules. It takes one thing from this agent: whether a red-flag word is about the business. A person sees that line. When both agree on a red flag and a quick look is enough, the broker gets a warning in fixed sentences, and an underwriter still decides."],
+  ["Checker", "Finds gaps, conflicts and other brokers, and drafts the message.", "Can't send anything. The automatic questions aren't this agent's: plain code fills in fixed sentences. Its own draft goes out only when an assistant approves it."],
+  ["Triage", "Compares the file with the rules and suggests one next step.", "Can't quote, decline or refer. The rule check is plain code and warns when it goes softer than the rules. It takes one thing from this agent: whether a red-flag word is about the business. When the agent can't tell, the broker is asked. A person sees that line either way, and an underwriter makes every decline."],
 ];
 
 export default async function AgentsPage() {
-  const [person, { settings, log, approvals = [] }] = await Promise.all([currentPerson(), workspace().then(getSettings)]);
-  const chief = people.find((p) => p.role === "chief")!;
+  const { person, settings, log, approvals, team } = await desk();
+  const chief = team.find((p) => p.role === "chief")!;
   const version = versionOf(settings);
   const yes = approvals.find((a) => a.version === agentsVersion);
   // Two things can be newer than the test: the agents themselves, or only the rules.

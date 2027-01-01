@@ -2,11 +2,15 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CaseView } from "@/lib/case";
+import { Letter } from "./letter";
 import { stepNames, type Receipt } from "@/lib/types";
 import { focusOn } from "./focus";
 import { send } from "./send";
 
-type Sent = { id: string; to: string; replies: Receipt[]; read: boolean; /** The agents are comparing it with the rules. */ checking?: boolean; error: string };
+type Sent = { id: string; to: string; replies: Receipt[]; read: boolean; /** The agents are comparing it with the rules. */ checking?: boolean; error: string; /** Who has the file at the end. */ now?: string };
+
+/** Where the file went, without anyone passing it on. */
+const whereNow = (v?: CaseView) => (!v ? "" : v.state.stage === "broker" ? "The file waits for the broker. Nobody here has to do anything." : v.holder ? `The file went to ${v.holder.name}, ${v.holder.title.toLowerCase().replace("chief underwriting officer", "Chief Underwriting Officer")}.` : "");
 
 /** A broker's mail, and the reply the broker gets. */
 export function NewSubmission({ live, on }: { live: boolean; on: boolean }) {
@@ -31,18 +35,16 @@ export function NewSubmission({ live, on }: { live: boolean; on: boolean }) {
     setSent({ id, to, replies: [], read: false, error: "" });
     focusOn("#reply h2");
     const read = await send<CaseView>(`/api/cases/${id}/run`, { step: "reader" });
-    const replies = read.data?.state.receipts ?? (await repliesTo(id));
-    // A red-flag word can mean nothing, so the agents read it in its context before the broker hears about it.
-    const flagged = on && read.data?.rules?.hits.some((h) => h.outcome === "decline");
-    setSent((s) => (s?.id === id ? { ...s, replies, read: !flagged, checking: flagged, error: read.error ?? "" } : s));
-    if (!flagged) return;
-    let [rest, failed]: [Receipt[], string] = [replies, ""];
-    for (const step of stepNames.slice(1)) {
+    let [view, failed] = [read.data, read.error ?? ""];
+    const replies = view?.state.receipts ?? (await repliesTo(id));
+    setSent((s) => (s?.id === id ? { ...s, replies, read: Boolean(failed), checking: !failed, error: failed } : s));
+    // The other two agents go on by themselves. They can send the rest of the questions, and then the file finds its person.
+    for (const step of failed ? [] : stepNames.slice(1)) {
       const r = await send<CaseView>(`/api/cases/${id}/run`, { step });
       if (r.error !== undefined) { failed = r.error; break; }
-      rest = r.data.state.receipts ?? rest;
+      view = r.data;
     }
-    setSent((s) => (s?.id === id ? { ...s, replies: rest, read: true, checking: false, error: failed } : s));
+    setSent((s) => (s?.id === id ? { ...s, replies: view?.state.receipts ?? replies, read: true, checking: false, error: failed, now: failed ? "" : whereNow(view) } : s));
   };
 
   // A long read answers the broker before it's done, so this looks in between.
@@ -113,26 +115,27 @@ function Reply({ sent, on, since, again }: { sent: Sent; on: boolean; since: num
   return (
     <section className="block" id="reply">
       <p className="sr" role="status">{first ? "The reply to the broker went out." : done ? "The email was read." : ""}</p>
-      <h2>{!on && done ? "No reply went out" : first ? (sent.replies.some((r) => r.flag) ? "The broker hears that it may not fit" : asks ? "The broker hears what's missing" : "The broker hears back") : "The email is in"}</h2>
+      <h2>{!on && done ? "No reply went out" : first ? (asks ? "The broker hears what's missing" : "The broker hears back") : "The email is in"}</h2>
       {!done && (
         <ol className="working" aria-live="polite">
           <li data-state="done"><span>Email received</span><span>Done</span></li>
           <li data-state={sent.checking ? "done" : "now"}><span>Reading it and checking for gaps</span><span aria-hidden={!sent.checking}>{sent.checking ? "Done" : `${seconds} s`}</span></li>
           {on && <li data-state={first ? "done" : "wait"}><span>Reply to {sent.to}</span><span>{first ? "Done" : "Next"}</span></li>}
-          {sent.checking && <li data-state="now"><span>Reading the red flag in its context</span><span aria-hidden="true">{seconds} s</span></li>}
+          {sent.checking && <li data-state="now"><span>Comparing it with your rules</span><span aria-hidden="true">{seconds} s</span></li>}
         </ol>
       )}
       {sent.replies.map((r) => (
         <article className="mail fade" key={r.at}>
           <p className="head"><b>{r.subject}</b><span>To {sent.to}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the email came`}</span></p>
-          <p className="sent">{r.body}</p>
+          <Letter body={r.body} id={sent.id} />
         </article>
       ))}
       {done && !on && <p>The first reply is turned off on the Rules page.</p>}
       {done && sent.error && <p className="warn" role="alert">{sent.error}</p>}
       {done && (
         <>
-          {first && <p className="note">{first.seconds === undefined && "The sample uses a saved answer, so this shows no time. "}Plain code wrote this from fixed sentences, and nobody approved it. {sent.replies.some((r) => r.flag) && "The decline itself waits for an underwriter. "}The demo sends nothing.</p>}
+          {sent.now && <p className="now"><b>{sent.now}</b></p>}
+          {first && <p className="note">{first.seconds === undefined && "The sample uses a saved answer, so this shows no time. "}Plain code wrote this from fixed sentences, and nobody approved it. The demo sends nothing.</p>}
           <div className="actions"><Link className="btn main" href={`/case/${sent.id}`}>Open the file</Link><button className="btn" onClick={again}>Send another</button></div>
         </>
       )}

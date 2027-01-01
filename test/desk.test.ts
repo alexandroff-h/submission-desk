@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { nextUp, people } from "../config/client";
+import { nextRole, staff, team } from "../config/client";
 import { defaults } from "../config/guide";
 import type { Held } from "../lib/policy-system";
 import { stepNames } from "../lib/types";
@@ -44,7 +44,8 @@ before(async () => {
 });
 after(() => api.close());
 
-const [nora, owen, ruth, grant] = people;
+const people = staff(defaults);
+const [nora, ben, owen, priya, ruth, hugh, grant] = people;
 const prepare = async (self: Held, all: Held[]) => {
   for (const step of stepNames) self = { ...self, state: await agents.runStep(step, self, all, defaults) };
   return self;
@@ -147,6 +148,8 @@ test("live: an answer that breaks off is asked for once more", async () => {
 /** Loads a case fresh, as a request does, then makes one change. */
 async function act(ws: string, id: string, who: (typeof people)[number], action: import("../lib/actions").Action) {
   const all = await store.loadAll(ws);
+  // Which colleague in a role gets a file has tests of its own, so here the one who has it acts.
+  who = people.find((p) => p.role === who.role && p.id === all.find((h) => h.submission.id === id)!.state.assignee) ?? who;
   await actions.act(ws, all.find((h) => h.submission.id === id)!, all, who, action, (await store.getSettings(ws)).settings);
   return (await store.loadAll(ws)).find((h) => h.submission.id === id)!;
 }
@@ -154,13 +157,13 @@ async function run(ws: string, id: string) {
   const all = await store.loadAll(ws);
   const self = await prepare(all.find((h) => h.submission.id === id)!, all);
   await store.saveState(ws, self.state);
-  await actions.routeFlagged(ws, self, all, defaults);
+  await actions.handOn(ws, self, all, defaults, team, { hold: true });
 }
 
 test("a file above an underwriter's limit goes straight to the senior, and a quote needs a price and every building detail", async () => {
   const id = "delmar-print-works";
   await run("a", id);
-  await assert.rejects(act("a", id, ruth, { type: "decide", decision: "decline", reason: "Not mine yet" }), /with the underwriting assistant now/);
+  await assert.rejects(act("a", id, ruth, { type: "decide", decision: "decline", reason: "Not mine yet" }), /with Nora Pell now/);
   let self = await act("a", id, nora, { type: "pass" });
   assert.equal(self.state.stage, "senior");
   assert.deepEqual([self.state.policy!.submissionNumber, self.state.policy!.status], ["TCI-1041", "Draft"]);
@@ -220,15 +223,15 @@ test("the list puts each file under what this person has to do with it", async (
   for (const id of ["tolland-furniture", "sparrowhawk-displays", "copper-finch-distilling", "benning-hotels"]) await run("l", id);
   const groups = async (p: typeof nora) => queueOf(await store.loadAll("l"), p, defaults);
   const where = Object.fromEntries((await groups(nora)).map((g) => [g.key, g.rows.map((r) => r.id)]));
-  assert.deepEqual([where.ask, where.outside, where.pass, where.others, where.new.length], [["tolland-furniture"], ["copper-finch-distilling"], ["benning-hotels"], ["sparrowhawk-displays"], 7]);
+  assert.deepEqual([where.ask, where.pass, where.others, where.new.length], [["tolland-furniture"], ["benning-hotels"], ["sparrowhawk-displays", "copper-finch-distilling"], 8], "a colleague's files stand with everyone else's");
+  assert.deepEqual((await groups(ben)).filter((g) => g.mine).map((g) => [g.key, g.rows.length]), [["new", 8], ["outside", 1]]);
   assert.deepEqual(waitingFor(await groups(owen)).map((r) => r.id), ["sparrowhawk-displays"]);
 });
 
 test("a referral goes to the next person whose authority covers it", () => {
-  const copy = structuredClone(owen); // a screen gets a copy, not the same object
-  assert.equal(nextUp(copy, 1_000_000, defaults)?.name, "Ruth Calder");
-  assert.equal(nextUp(copy, 60_000_000, defaults)?.name, "Grant Ellery");
-  assert.equal(nextUp(grant, 60_000_000, defaults), undefined);
+  assert.equal(nextRole("underwriter", 1_000_000, defaults), "senior");
+  assert.equal(nextRole("underwriter", 60_000_000, defaults), "chief");
+  assert.equal(nextRole("chief", 60_000_000, defaults), undefined);
 });
 
 test("a file above $50 million goes straight to the Chief Underwriting Officer", async () => {
@@ -369,8 +372,8 @@ test("two brokers: naming one blocks the other, and the insured can change their
 
 test("a second look goes above the person who declined, and stays with the chief when nobody is", async () => {
   const { secondLook } = await import("../lib/advice");
-  assert.deepEqual(["Owen Marsh", "Ruth Calder", "Grant Ellery"].map((n) => secondLook(n, 1_000_000, defaults).name), ["Ruth Calder", "Grant Ellery", "Grant Ellery"]);
-  assert.equal(secondLook("Owen Marsh", 60_000_000, defaults).name, "Grant Ellery");
+  assert.deepEqual(["Owen Marsh", "Ruth Calder", "Grant Ellery"].map((n) => secondLook(n, 1_000_000, defaults, team)), ["senior", "chief", "chief"]);
+  assert.equal(secondLook("Owen Marsh", 60_000_000, defaults, team), "chief");
 });
 
 test("a red flag that a colleague questioned isn't confirmed in one press", async () => {
@@ -404,7 +407,7 @@ test("a red-flag word is read in context, and only a reading of every line takes
   assert.equal((await look("c", id, nora, { ...defaults, redFlags: [...defaults.redFlags, "cutting oil"] })).outcome, "decline", "a word the agent never read counts");
   const self = await find("c", id);
   const said = self.state.triage!;
-  await store.saveState("c", { ...self.state, triage: { ...said, flags: said.flags.map((f) => ({ ...f, applies: true })) } });
+  await store.saveState("c", { ...self.state, triage: { ...said, flags: said.flags.map((f) => ({ ...f, applies: "yes" as const })) } });
   assert.equal((await look("c", id)).rules!.floor, "decline", "a word the agent confirms counts");
   await store.saveState("c", { ...self.state, triage: { ...said, flags: [] } });
   assert.equal((await look("c", id)).rules!.floor, "decline", "a word the agent skipped counts");
@@ -412,11 +415,13 @@ test("a red-flag word is read in context, and only a reading of every line takes
   assert.equal((await look("c", id)).rules!.floor, "decline", "a line that came after the reading counts");
   const docs = [reply("No fireworks on site.\nFireworks are sold in July.")];
   const lines = mentionsOf([], docs, ["firework"]);
-  const read = (flags: { word: string; applies: boolean; why: string }[]) => readingOf("firework", lines, { flags, seen: lines.map(keyOf) });
+  const read = (flags: { word: string; applies: "yes" | "no" | "unclear"; why: string }[]) => readingOf("firework", lines, { flags, seen: lines.map(keyOf) });
   assert.equal(lines.length, 2);
-  assert.equal(read([{ word: "firework", applies: false, why: "None" }, { word: "“Fireworks”", applies: true, why: "Sold" }])!.applies, true, "the word as the document has it counts too");
+  assert.equal(read([{ word: "firework", applies: "no", why: "None" }, { word: "“Fireworks”", applies: "yes", why: "Sold" }])!.applies, "yes", "the word as the document has it counts too");
   assert.equal(mentionsOf([], [reply("No lithium battery storage.\nWe recycle lithium\nbattery packs.")], ["lithium battery"]).length, 2, "a word that a PDF broke over two lines is found as well");
-  assert.equal(read([{ word: "Firework", applies: false, why: "None" }, { word: "firework", applies: true, why: "Sold" }])!.applies, true, "the stricter of two answers wins");
+  assert.equal(read([{ word: "Firework", applies: "unclear", why: "?" }, { word: "firework", applies: "no", why: "None" }])!.applies, "unclear", "not sure beats no");
+  assert.equal(readingOf("firework", lines, { flags: [{ word: "firework", applies: false, why: "None" }] as never, seen: lines.map(keyOf) })!.applies, "no", "an answer from before the third choice still reads");
+  assert.equal(read([{ word: "Firework", applies: "unclear", why: "?" }, { word: "firework", applies: "yes", why: "Sold" }])!.applies, "yes", "the stricter of two answers wins");
 });
 
 test("a saved answer never clears a red-flag word that a person typed", async () => {
@@ -435,7 +440,7 @@ test("a red-flag word that no agent has read can't be confirmed in one press", a
   assert.equal((await look("u", id, owen)).flagged, true);
   const now = await look("u", id, owen, { ...defaults, redFlags: ["packing"] });
   assert.deepEqual([now.flagged, now.outcome, now.confidence!.level], [false, "decline", "check"]);
-  assert.match(now.confidence!.reasons.join(" "), /No agent has read “packing”/);
+  assert.match(now.confidence!.reasons.map((r) => r.text).join(" "), /No agent has read “packing”/);
 });
 
 test("a file leaves the one-press list when a value changes, and one rule word never answers for another", async () => {
@@ -447,9 +452,9 @@ test("a file leaves the one-press list when a value changes, and one rule word n
   const { queueOf } = await import("../lib/queue");
   const words = ["fire", "firework"];
   const all = mentionsOf([], [reply("No fireworks on site.\nThe troupe performs with open fire.")], words);
-  const read = { flags: [{ word: "fireworks", applies: false, why: "None on site" }], seen: all.map(keyOf) };
+  const read = { flags: [{ word: "fireworks", applies: "no" as const, why: "None on site" }], seen: all.map(keyOf) };
   const of = (w: string) => readingOf(w, all.filter((m) => m.word === w), read, words)?.applies;
-  assert.deepEqual([of("firework"), of("fire")], [false, undefined]);
+  assert.deepEqual([of("firework"), of("fire")], ["no", undefined]);
   const self = await find("v", id);
   await store.saveState("v", { ...self.state, triage: undefined });
   const row = queueOf(await store.loadAll("v"), owen, defaults).flatMap((g) => g.rows).find((r) => r.id === id)!;
@@ -585,9 +590,9 @@ test("a red flag skips the assistant even when the agent didn't suggest a declin
   const all = await store.loadAll("i");
   const self = await prepare(all.find((h) => h.submission.id === id)!, all);
   await store.saveState("i", self.state);
-  assert.deepEqual([(await actions.routeFlagged("i", self, all, s)).stage, (await find("i", id)).state.flagged], ["underwriter", false]);
+  assert.deepEqual([(await actions.handOn("i", self, all, s)).stage, (await find("i", id)).state.flagged], ["underwriter", false]);
   const back = await act("i", id, owen, { type: "decide", decision: "return", reason: "Ask what else they make" });
-  assert.equal((await actions.routeFlagged("i", back, await store.loadAll("i"), s)).stage, "assistant");
+  assert.equal((await actions.handOn("i", back, await store.loadAll("i"), s)).stage, "assistant");
 });
 
 test("a spreadsheet: words that stand for an empty cell, a long name for the total, and a PDF that code leaves alone", async () => {
@@ -755,10 +760,10 @@ test("live: a reached spend limit says so, and doesn't ask anyone to try again",
 test("the record: every change is in it, an edit or a removal shows, and workspaces stay apart", async () => {
   const sub = inbox().find((h) => h.submission.id === "delmar-print-works")!.submission;
   const events = await store.getEvents("a", sub);
-  assert.deepEqual(events.map((e) => e.what), ["Sent the submission", "Passed to Ruth Calder", "Corrected year built for Akron", "Decided: quote"]);
+  assert.deepEqual(events.map((e) => e.what), ["Sent the submission", "Given to Nora Pell", "Passed to Ruth Calder", "Corrected year built for Akron", "Decided: quote"]);
   assert.equal(store.recordIntact(events), true);
-  assert.equal(store.recordIntact(events.map((e, i) => (i === 2 ? { ...e, who: "Someone else" } : e))), false);
-  assert.equal(store.recordIntact(events.filter((_, i) => i !== 2)), false);
+  assert.equal(store.recordIntact(events.map((e, i) => (i === 3 ? { ...e, who: "Someone else" } : e))), false);
+  assert.equal(store.recordIntact(events.filter((_, i) => i !== 3)), false);
   assert.equal((await store.getState("b", sub.id)).stage, "arrived");
   await store.resetWorkspace("a");
   assert.equal((await store.getState("a", sub.id)).stage, "arrived");

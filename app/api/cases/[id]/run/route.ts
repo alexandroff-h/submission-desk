@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { docsOf, runStepOrSaved } from "@/lib/agents";
 import type { Person } from "@/config/client";
-import { ActionError, routeFlagged, routeNewFlag } from "@/lib/actions";
+import { ActionError, handOn } from "@/lib/actions";
+import { inRecord } from "@/lib/advice";
 import { loadCase, viewOf } from "@/lib/case";
 import { closeIfAsked, withFirstReply, withTheRest } from "@/lib/first-reply";
 import { fail, guarded } from "@/lib/http";
 import { currentPerson } from "@/lib/person";
-import { addEvent, changeCase, claimRun, endRun, getSettings, getState, saveState, stepAllowed } from "@/lib/store";
+import { addEvent, changeCase, claimRun, endRun, getSettings, getState, handOut, loadAll, saveState, stepAllowed } from "@/lib/store";
 import { stepNames, type CaseState, type StepName } from "@/lib/types";
 import type { Held } from "@/lib/policy-system";
 import { docRows } from "@/lib/unread";
@@ -48,9 +49,9 @@ export const GET = (_: Request, ctx: { params: Promise<{ id: string }> }) =>
 const fail404 = (): never => { throw new ActionError("This submission doesn't exist any more."); };
 
 async function run(ws: string, id: string, person: Person, step: StepName, again: boolean, ends: number) {
-  const { all, self, settings } = await loadCase(ws, id);
+  const { all, self, settings, team } = await loadCase(ws, id);
   if (!self) return fail("This submission doesn't exist any more.", 404);
-  if (self.state[step] && !again) return NextResponse.json(viewOf(self, all, person, settings));
+  if (self.state[step] && !again) return NextResponse.json(viewOf(self, all, person, settings, team));
   if (self.state.stage === "closed" || self.state.stage === "broker") return fail("There is nothing to prepare on this submission now.");
 
   // A scan can still be with the model. The reader waits for it, and then gets the time that is left.
@@ -74,23 +75,26 @@ async function run(ws: string, id: string, person: Person, step: StepName, again
   if (!next) return fail("Someone changed this file while the agents worked. Run them again.", 409);
   const after = { submission, state: next };
   // The record keeps how sure the suggestion was at the moment it was made.
-  const sure = step === "triage" ? viewOf(after, all.map((h) => (h === self ? after : h)), person, settings).confidence : undefined;
+  const sure = step === "triage" ? viewOf(after, all.map((h) => (h === self ? after : h)), person, settings, team).confidence : undefined;
   const result = next[step]!;
   const { run, ...output } = result;
   await addEvent(ws, self.submission, {
     who: run.mode === "live" ? run.model : "Saved agent answer",
     role: "agent",
     what: did[step],
-    detail: { ...output, ...(step === "reader" && { documents: docRows(docsOf(after)) }), ...(sure && { confidence: sure }), tools: run.toolCalls.map((t) => ({ name: t.name, input: t.input })), version: run.version, seconds: Math.round(run.ms / 1000), tokens: { input: run.inputTokens, output: run.outputTokens } },
+    detail: { ...output, ...(step === "reader" && { documents: docRows(docsOf(after)) }), ...(sure && { confidence: inRecord(sure) }), tools: run.toolCalls.map((t) => ({ name: t.name, input: t.input })), version: run.version, seconds: Math.round(run.ms / 1000), tokens: { input: run.inputTokens, output: run.outputTokens } },
   });
   // A rule may have changed while the agents worked. The file goes where the rules in force now send it.
-  const now = (await getSettings(ws)).settings;
-  const route = versionOf(now) === versionOf(settings) ? routeFlagged : routeNewFlag;
-  let self2 = after;
-  if (step === "triage") {
-    self2 = { ...after, state: await route(ws, after, all, now) };
-    self2 = { ...after, state: await withTheRest(ws, self2, all, now) };
-    self2 = { ...after, state: await closeIfAsked(ws, self2, all, now) };
-  }
-  return NextResponse.json(viewOf(self2, all.map((h) => (h === self ? self2 : h)), person, now));
+  const { settings: now, team: here } = await getSettings(ws);
+  if (step !== "triage") return NextResponse.json(viewOf(after, all.map((h) => (h === self ? after : h)), person, now, here));
+  let done = after;
+  done = { ...after, state: await withTheRest(ws, done, all, now) };
+  done = { ...after, state: await closeIfAsked(ws, done, all, now, here) };
+  // Someone who runs the agents again on a file is working on it, so it stays with them.
+  const last = await handOut(ws, async () => {
+    const fresh = await loadAll(ws);
+    done = { ...after, state: await handOn(ws, done, fresh, now, here, { known: versionOf(now) === versionOf(settings), hold: again }) };
+    return fresh;
+  });
+  return NextResponse.json(viewOf(done, last.map((h) => (h.submission.id === id ? done : h)), person, now, here));
 }

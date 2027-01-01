@@ -172,6 +172,56 @@
   "sample": true
  },
  {
+  "id": "lanternhill-party-supply",
+  "hoursAgo": 7,
+  "broker": {
+   "name": "Lena Fitch",
+   "firm": "Orchard Risk"
+  },
+  "subject": "New submission: Lanternhill Party Supply",
+  "docs": [
+   {
+    "id": "note",
+    "kind": "note",
+    "fileName": "Email",
+    "text": "Hello,\n\nLanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027.\n\nTheir busiest weeks are before the Fourth of July, when the towns around them hold their fireworks nights. The rest of the year is steady.\n\nOne small claim in five years, closed. The application, the schedule and the claims history are attached.\n\nBest regards,\nLena Fitch\nOrchard Risk",
+    "sha256": "3ae2cc3aba537f3d5e4aaa066f744c35f5a6ba5ca25d47740e2ba2a5fe351cc3"
+   },
+   {
+    "text": "Commercial insurance application\nInsured | Lanternhill Party Supply LLC\nBusiness | Wholesale of party supplies and seasonal goods\nCover requested | Property and general liability\nCover starts | 03/01/2027\nNumber of locations | 1\nBuildings, total value | $2,300,000\nTotal insured value | $3,950,000\nYearly revenue | $5,300,000\nEmployees | 24\nLiability limit, per claim | $1,000,000\nClaims in the last five years | 1\nBroker | Lena Fitch, Orchard Risk\nMade-up document for a demonstration. Not a real business or broker.",
+    "id": "application",
+    "kind": "application",
+    "fileName": "application.pdf",
+    "sha256": "5d06af79a9a045e1a62676b53c753a17e18c7d5955ef5f6d87c61cfba89a2e15",
+    "url": "/samples/lanternhill-party-supply/application.pdf"
+   },
+   {
+    "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nFort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000\nTotal |  |  |  |  |  | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+    "id": "schedule",
+    "kind": "schedule",
+    "fileName": "locations-and-values.xlsx",
+    "sha256": "9c2dfcbacd8e955d36ac78365af76954e7b5c3cae66dd581f46ba1d83097ae14",
+    "url": "/samples/lanternhill-party-supply/locations-and-values.xlsx"
+   },
+   {
+    "text": "Claims history\nIssued by | Northfold Insurance\nPolicyholder | Lanternhill Party Supply LLC\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 1\nTotal paid | $9,400\nDate | Cause | Paid\n02/20/2023 | Water damage, burst pipe | $9,400\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+    "id": "claims",
+    "kind": "claims",
+    "fileName": "claims-history.pdf",
+    "sha256": "ab4a6f0e288cc8d26adc6150d7b9767dd738a1a0fc9fcec954e1a23edd14e53e",
+    "url": "/samples/lanternhill-party-supply/claims-history.pdf"
+   }
+  ],
+  "sample": true,
+  "sampleReply": {
+   "id": "reply-1",
+   "kind": "reply",
+   "fileName": "Email",
+   "text": "Hello, no, they don't make, sell, store or use fireworks. They sell paper lanterns, tableware and balloons. The towns buy their fireworks from someone else. Lena",
+   "sha256": "0cafaa16ba6ac2969c6a5bf6f9b62479e3c6a3776790a384c5a65499de26bc88"
+  }
+ },
+ {
   "id": "orrin-cold-storage-halden",
   "hoursAgo": 27,
   "broker": {

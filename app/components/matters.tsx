@@ -5,21 +5,20 @@ import { docName } from "@/lib/evidence";
 import { money, outcomeLabel, stamp, sentence } from "@/lib/format";
 import { headline, plain } from "@/lib/headline";
 import { isSofter, openRules } from "@/lib/rules";
-import { holder, stepNames, type CheckedFact, type StepName } from "@/lib/types";
-import type { Mark } from "./documents";
+import { spotsFor, type Spot } from "@/lib/proof";
+import { stepNames, type CheckedFact, type StepName } from "@/lib/types";
+import { Letter } from "./letter";
 import { stepText } from "./prepare";
 import { Card, Questions } from "./questions";
 import type { Act } from "./send";
 
-export type Show = (m: Mark) => void;
+export type Show = (at: Spot) => void;
 type Props = { view: CaseView; step: StepName | null; runError: string; show: Show; act: Act; run: (steps: StepName[]) => Promise<void>; setHot: (title: string | null) => void };
-
-export const holds = (v: CaseView) => holder[v.state.stage] === v.person.role && v.state.stage !== "broker";
 
 export function Matters({ view, step, runError, show, act, run, setHot }: Props) {
   const { state, rules, facts, mode, anchors, suggested, outcome, open } = view;
   const { triage } = state;
-  const mine = holds(view);
+  const { mine } = view;
   const again = mine && mode === "live";
   if (!triage || step) {
     return (
@@ -69,8 +68,8 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
         )}
         {view.confidence && !state.final && (
           <div className="sure" data-level={view.confidence.level}>
-            <p><b>{outcomeLabel[suggested!]}, {view.confidence.score}% sure.</b> {levelText[view.confidence.level]}.</p>
-            <ul>{view.confidence.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+            <p><b>{outcomeLabel[suggested!]}, {view.confidence.score}% sure.</b> {levelText[view.confidence.level]}.{view.confidence.reasons.some((r) => r.points !== undefined) && <span className="soft"> It starts at 97, and these take points off.</span>}</p>
+            <ul className="reasons">{view.confidence.reasons.map((r) => <li key={r.text}>{r.points !== undefined && <span className="points">{"\u2212"}{r.points}</span>}<div>{r.text} <See at={r.see} show={show} /></div></li>)}</ul>
           </div>
         )}
       </div>
@@ -112,7 +111,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
         </section>
       )}
 
-      <Checks view={view} summary={found === quotes.length ? `All ${quotes.length} quotes were found word for word in the documents` : `${quotes.length - found} of ${quotes.length} values couldn't be found in the documents`} />
+      <Checks view={view} show={show} summary={found === quotes.length ? `All ${quotes.length} quotes were found word for word in the documents` : `${quotes.length - found} of ${quotes.length} values couldn't be found in the documents`} />
       {facts.some((f) => f.by) && <p className="note">{facts.filter((f) => f.by).length === 1 ? "One value was" : `${facts.filter((f) => f.by).length} values were`} typed by a person. See All facts.</p>}
     </>
   );
@@ -123,8 +122,8 @@ function FirstReply({ view }: { view: CaseView }) {
   const sent = view.state.receipts ?? [];
   return sent.map((r) => (
     <details className="checks" key={r.at}>
-      <summary>{r.flag ? "The broker was warned about the red flag" : r.round ? (r.early ? "A short automatic reply went out" : "The next automatic reply went out") : r.early ? "A short first reply went out" : "The first reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
-      <p className="sent">{r.body}</p>
+      <summary>{r.round ? (r.early ? "A short automatic reply went out" : "The next automatic reply went out") : r.early ? "A short first reply went out" : "The first reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
+      <Letter body={r.body} id={view.submission.id} />
       <p className="note">Nobody approved this one. Its sentences are fixed, and the Rules page can turn it off. The demo sends nothing.</p>
     </details>
   ));
@@ -139,7 +138,7 @@ const settledText = (v: CaseView) => {
 /** Red-flag words that the agent read as not about this business. Words on one line share a card. */
 const clearedLines = (v: CaseView) => {
   const cards: { line: { doc: string; line: string }; words: string[]; why: string[] }[] = [];
-  for (const c of v.rules?.cleared ?? [])
+  for (const c of (v.rules?.cleared ?? []).filter((c) => !c.by))
     for (const line of c.lines) {
       const same = cards.find((x) => x.line.doc === line.doc && x.line.line === line.line);
       if (same) { same.words.push(c.word); if (!same.why.includes(c.why)) same.why.push(c.why); }
@@ -158,17 +157,21 @@ export function SourceButton({ view, fact, show }: { view: CaseView; fact?: Chec
   if (!fact) return null;
   if (fact.by) return <span className="soft small">Typed by {fact.by}</span>;
   const doc = [...view.submission.docs, ...view.state.replies].find((d) => d.id === fact.doc);
-  return doc ? <button className="source" onClick={() => show({ doc: fact.doc, quote: fact.quote, field: fact.field, key: `${fact.field}/${fact.location}/${fact.doc}` })}>{docName(doc)}</button> : null;
+  return doc ? <button className="source" onClick={() => show({ label: docName(doc), doc: fact.doc, quote: fact.quote, field: fact.field })}>{docName(doc)}</button> : null;
 }
 
+/** The places that prove one reason, a button for each. */
+const See = ({ at, show }: { at: Spot[]; show: Show }) => at.length > 0 && <span className="see">{at.map((s) => <button key={JSON.stringify(s)} className="source" onClick={() => show(s)}>{s.label}</button>)}</span>;
+
 /** How the suggestion came about, for anyone who wants to look. */
-function Checks({ view, summary }: { view: CaseView; summary: string }) {
+function Checks({ view, summary, show }: { view: CaseView; summary: string; show: Show }) {
   const { state, rules } = view;
+  const docs = [...view.submission.docs, ...state.replies];
   const title: Record<StepName, string> = { reader: "Reader", checker: "Checker", triage: "Triage" };
   return (
     <details className="checks">
       <summary>{summary}. <span>How this was checked</span></summary>
-      {state.triage!.reasons.length > 0 && <div><b>Why the agents suggest “{outcomeLabel[state.triage!.recommendation].toLowerCase()}”</b><ul>{state.triage!.reasons.map((r, i) => <li key={i}>{plain(r.text)}</li>)}</ul></div>}
+      {state.triage!.reasons.length > 0 && <div><b>Why the agents suggest “{outcomeLabel[state.triage!.recommendation].toLowerCase()}”</b><ul>{state.triage!.reasons.map((r, i) => <li key={i}>{plain(r.text)} <See at={spotsFor(r.guideline, view.facts, rules, docs)} show={show} /></li>)}</ul></div>}
       {stepNames.map((s) => {
         const run = state[s]?.run;
         if (!run) return null;
@@ -187,7 +190,7 @@ function Checks({ view, summary }: { view: CaseView; summary: string }) {
       })}
       <div>
         <b>Rule check</b> <span className="soft">plain code{rules?.cleared.length ? `, with the agent's reading of ${rules.cleared.map((c) => `“${c.word}”`).join(" and ")}` : ", no AI"}</span>
-        <p>{rules?.hits.length ? rules.hits.map((h) => h.text).join(" ") : `Nothing stops a quote. ${money(view.totalValue)} is within an underwriter's limit.`}</p>
+        {rules?.hits.length ? <ul>{rules.hits.map((h) => <li key={h.id + h.text}>{h.text} <See at={spotsFor(h.id, view.facts, { ...rules, hits: [h] }, docs)} show={show} /></li>)}</ul> : <p>{`Nothing stops a quote. ${money(view.totalValue)} is within an underwriter's limit.`}</p>}
       </div>
     </details>
   );

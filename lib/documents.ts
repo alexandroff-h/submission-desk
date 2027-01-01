@@ -97,7 +97,9 @@ async function pdfText(fileName: string, data: Uint8Array, look?: Look) {
   const pages = await pdfPages(data, fileName, LONGEST_TEXT);
   const pictures = pages.flatMap((p, i) => (p.picture ? [i + 1] : []));
   const text = pages.map((p) => p.text);
-  if (!pictures.length) return { text: text.join("\n") };
+  // Where each page starts, so the original can open at the right one.
+  const starts = () => (text.length > 1 ? { pages: text.map((_, i) => text.slice(0, i).reduce((n, t) => n + t.split("\n").length, 0)) } : {});
+  if (!pictures.length) return { text: text.join("\n"), ...starts() };
   const all = pictures.length === pages.length;
   let typed: string[] | undefined;
   // The page count in a PDF can be wrong on purpose, so this counts the pages in the file too.
@@ -111,13 +113,13 @@ async function pdfText(fileName: string, data: Uint8Array, look?: Look) {
   else if (look && all) throw new DocumentError(`${fileName} is a scan of ${pages.length} pages. This version reads scans of up to ${MOST_SCANNED} pages.`);
   if (!typed && all) throw isPicture(fileName);
   pictures.forEach((n, i) => (text[n - 1] = typed ? typed[i] : [text[n - 1], `[Page ${n} is a picture, and nobody has read it.]`].filter(Boolean).join("\n")));
-  return { text: text.join("\n"), ...(typed ? { scanned: true as const } : { unseen: pictures }) };
+  return { text: text.join("\n"), ...starts(), ...(typed ? { scanned: true as const } : { unseen: pictures }) };
 }
 
 /** Reads one file a broker sent. Without `look`, a scan or a photo is refused. */
 export async function readFile(fileName: string, data: Uint8Array, id: string, look?: Look): Promise<Doc> {
   const ext = fileName.toLowerCase().split(".").pop() ?? "";
-  let read: { text: string; scanned?: true; unseen?: number[] };
+  let read: { text: string; scanned?: true; unseen?: number[]; pages?: number[] };
   try {
     if (ext === "pdf") read = await pdfText(fileName, data, look);
     else if (ext in photos) {
@@ -137,5 +139,7 @@ export async function readFile(fileName: string, data: Uint8Array, id: string, l
   const text = read.text.replace(/[^\S\n]{3,}/g, "  ").trim();
   if (!text) throw new DocumentError(`${fileName} has no readable text.`);
   if (text.length > LONGEST_TEXT) throw new DocumentError(`${fileName} is too long for this version. The limit is ${LONGEST_TEXT.toLocaleString("en-US")} characters.`);
+  const above = read.text.slice(0, read.text.length - read.text.trimStart().length).split("\n").length - 1;
+  if (read.pages) read.pages = read.pages.map((n) => Math.max(0, n - above));
   return { ...read, id, kind: guessKind(fileName, text), fileName, text, sha256: sha256(data) };
 }

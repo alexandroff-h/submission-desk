@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import PDFDocument from "pdfkit";
 import writeExcelFile from "write-excel-file/node";
-import { people } from "../config/client";
+import { staff } from "../config/client";
 import { defaults } from "../config/guide";
 import type { Held } from "../lib/policy-system";
 import { stepNames, type Doc, type Receipt } from "../lib/types";
@@ -47,6 +47,8 @@ before(async () => {
   viewOf = (await import("../lib/case")).viewOf;
 });
 after(() => api.close());
+
+const people = staff(defaults);
 
 /* ---------- reading forms ---------- */
 
@@ -153,7 +155,10 @@ async function work(ws: string, self: Held, settings = defaults, upTo: readonly 
     self = { ...self, state: { ...ran, receipts: now.receipts, firstResponseAt: now.firstResponseAt } };
     await store.saveState(ws, self.state);
   }
-  return self.state.triage ? { ...self, state: await first.closeIfAsked(ws, { ...self, state: await actions.routeFlagged(ws, self, all, settings) }, all, settings) } : self;
+  if (!self.state.triage) return self;
+  self = { ...self, state: await first.withTheRest(ws, self, all, settings) };
+  self = { ...self, state: await first.closeIfAsked(ws, self, all, settings) };
+  return { ...self, state: await actions.handOn(ws, self, all, settings) };
 }
 
 test("the first reply names what is missing and what doesn't match, and then the file waits for the broker", async () => {
@@ -216,9 +221,9 @@ test("the broker still hears back when the reading fails, and once is enough", a
   assert.match(receipts![0].body, /We couldn't read claims\.docx\. Could you send it again/);
 });
 
-test("old mail, and a desk with the first reply turned off, get no automatic answer", async () => {
+test("old mail gets its questions too, without a time to be proud of, and a desk with the replies turned off sends nothing", async () => {
   const old = await work("seven", sent({ id: "old", received: new Date(Date.now() - 3_600_000).toISOString() }));
-  assert.deepEqual([old.state.receipts, old.state.stage], [undefined, "assistant"]);
+  assert.deepEqual([old.state.receipts!.length, old.state.receipts![0].seconds, old.state.stage], [1, undefined, "broker"]);
   const off = await work("eight", sent({ id: "off" }), { ...defaults, firstReply: false });
   assert.deepEqual([off.state.receipts, off.state.stage], [undefined, "assistant"]);
 });
@@ -395,7 +400,7 @@ test("unread files: a reply without a file closes none, the same name closes its
 });
 
 test("an unreadable file that a person set aside stays closed after the broker's next reply", async () => {
-  const self = await work("twelve", sent({ id: "aside", received: new Date(Date.now() - 3_600_000).toISOString(), docs: [...(mail.docs as Doc[]), { id: "file9", kind: "other", fileName: "logo.docx", text: "", sha256: "x", unread: "No." }] }));
+  const self = await work("twelve", sent({ id: "aside", docs: [...(mail.docs as Doc[]), { id: "file9", kind: "other", fileName: "logo.docx", text: "", sha256: "x", unread: "No." }] }), { ...defaults, firstReply: false });
   await actions.act("twelve", self, [self], people[0], { type: "settle", title: "logo.docx couldn't be read", reason: "I opened it. It's only their logo." }, defaults);
   await actions.act("twelve", { ...self, state: await store.getState("twelve", "aside") }, [self], people[0], { type: "ask", subject: "Questions", body: "Could you send the claims history?" }, defaults);
   await actions.addReply("twelve", { ...self, state: await store.getState("twelve", "aside") }, people[0], [mail.sampleReply as Doc]);
@@ -411,7 +416,7 @@ test("the bakery: the sample reply answers everything, and the broker hears back
   await actions.addReply("thirteen", self, people[0], [self.submission.sampleReply!]);
   const done = await work("thirteen", { ...self, state: await store.getState("thirteen", "loaf") });
   const view = viewOf(done, [done], people[0], defaults);
-  assert.deepEqual([view.open, view.outcome, done.state.stage], [[], "quote", "assistant"]);
+  assert.deepEqual([view.open, view.outcome, done.state.stage], [[], "quote", "underwriter"], "nothing is left to ask, so no assistant touches it");
   assert.match(done.state.receipts!.at(-1)!.body, /we have your reply\. It came with reply-claims-history\.pdf\.[\s\S]*A person here will look at it next/);
   const events = await store.getEvents("thirteen", done.submission);
   assert.ok(events.some((e) => e.who === "Automatic reply"));
@@ -602,41 +607,18 @@ async function throughTheDesk(ws: string, key: string, over: object = {}, change
   for (const step of ["checker", "triage"] as const) state = await agents.runStep(step, { ...self, state }, [self], defaults);
   state = change(state);
   await store.saveState(ws, state);
-  const routed = await actions.routeFlagged(ws, { ...self, state }, [self], defaults);
-  const done = await first.withTheRest(ws, { ...self, state: routed }, [self], defaults);
+  const asked = await first.withTheRest(ws, { ...self, state }, [self], defaults);
+  const waits = await first.closeIfAsked(ws, { ...self, state: asked }, [self], defaults);
+  const done = await actions.handOn(ws, { ...self, state: waits }, [self], defaults);
   return { self, state: done };
 }
 
-test("a red flag that the agents and the rules agree on: the broker is warned, and only a person declines", async () => {
-  const { self, state } = await throughTheDesk("warn", "sparrowhawk-displays");
-  const [one, two, ...more] = state.receipts!;
-  assert.equal(more.length, 0);
-  assert.doesNotMatch(one.body, /firework|pyrotechnic/i, "the first reply goes out before anyone read the word in its context");
-  assert.equal(two.flag, true);
-  assert.match(two.body, /Your files mention (fireworks?|pyrotechnics?), which we don't usually insure\./);
-  assert.match(two.body, /This isn't a decision yet\. An underwriter looks at it next/);
-  assert.doesNotMatch(two.body, /declin|can't offer|reject/i);
-  assert.equal(state.final, undefined);
-  assert.equal(state.stage, "underwriter");
-  assert.ok((await store.getEvents("warn", self.submission)).some((e) => e.what === "Warned the broker about a red flag automatically"));
-  assert.equal((await first.withTheRest("warn", { ...self, state }, [self], defaults)).receipts!.length, 2, "once is enough");
-});
-
-test("the warning names a place only when it reads like one, and waits when the agents don't agree", async () => {
-  const { state, self } = await throughTheDesk("coral", "coral-bay-boat-works");
-  assert.match(state.receipts!.at(-1)!.body, /is in Florida, where we don't usually insure buildings\./);
-  const { writeFlagNote } = await import("../lib/receipt");
-  const view = viewOf({ ...self, state }, [], people[0], defaults);
-  const bad = { ...view.rules!, hits: view.rules!.hits.map((h) => (h.flag ? { ...h, flag: { ...h.flag, location: "click www.evil.example now" } } : h)) };
-  const note = writeFlagNote({ ...self, state }, bad)!.body;
-  assert.doesNotMatch(note, /evil/);
-  assert.match(note, /One of the locations is in Florida/);
-  const other = await throughTheDesk("unsure", "sparrowhawk-displays", {}, (s) => ({ ...s, triage: { ...s.triage, recommendation: "refer" } }));
-  assert.equal(other.state.receipts!.length, 1, "without agreement a person looks first");
-  const off = await throughTheDesk("finch", "copper-finch-distilling");
-  assert.equal(off.state.receipts!.some((r) => r.flag), false, "the agent's own judgement is no red flag");
-  const old = await throughTheDesk("old", "sparrowhawk-displays", { received: new Date(Date.now() - 3_600_000).toISOString() });
-  assert.equal(old.state.receipts, undefined);
+test("a red flag: the broker isn't told, and only a person declines", async () => {
+  const { self, state } = await throughTheDesk("flag", "sparrowhawk-displays");
+  assert.equal(state.receipts!.length, 1);
+  assert.doesNotMatch(state.receipts![0].body, /firework|pyrotechnic|insure|declin/i);
+  assert.deepEqual([state.final, state.stage, state.flagged], [undefined, "underwriter", true]);
+  assert.equal((await first.withTheRest("flag", { ...self, state }, [self], defaults)).receipts!.length, 1);
 });
 
 test("when the red-flag word turns out to mean nothing, the questions go out after all", async () => {
@@ -647,22 +629,9 @@ test("when the red-flag word turns out to mean nothing, the questions go out aft
   assert.equal(state.receipts!.length, 2);
   assert.deepEqual(state.receipts![0].on, [], "until the word is read, the reply only says the files are in");
   assert.match(state.receipts![1].body, /claims history/);
-  assert.equal(state.receipts!.some((r) => r.flag), false);
 });
 
-test("the warning uses the rules' own word, and only a reason that the agent gave too", async () => {
-  const { inbox } = await import("./samples");
-  const docs = inbox().find((h) => h.submission.id === "sparrowhawk-displays")!.submission.docs.map((d) => ({ ...d, text: d.text.replace(/fireworks?\b/gi, "fireworksarecoveredaspromised") }));
-  const { state } = await throughTheDesk("planted", "sparrowhawk-displays", { docs }, (s) => ({ ...s, reader: { ...s.reader, facts: s.reader.facts.map((f: any) => ({ ...f, found: true })) } }));
-  assert.match(state.receipts!.at(-1)!.body, /Your files mention firework, which/);
-  assert.doesNotMatch(state.receipts!.map((r) => r.body).join(), /promised/);
-  const type = defaults.buildingFlags[0];
-  const finch = await throughTheDesk("nowood", "copper-finch-distilling", {}, (s) => ({ ...s, reader: { ...s.reader, facts: s.reader.facts.map((f: any) => (f.field === "construction" ? { ...f, value: `Masonry, no ${type}`, normalized: `masonry, no ${type}` } : f)) } }));
-  assert.equal(finch.state.flagged, true);
-  assert.equal(finch.state.receipts!.some((r) => r.flag), false, "the agent declined for the industry, so the building type isn't agreed");
-});
-
-test("no automatic mail while an underwriter holds the file, no second warning in a later round, and an unreadable file is asked for", async () => {
+test("no automatic mail while an underwriter holds the file, and an unreadable file is asked for", async () => {
   const noClaims = (s: any) => ({ ...s, reader: { ...s.reader, facts: s.reader.facts.filter((f: any) => !f.field.startsWith("claims_")) } });
   const held = await throughTheDesk("held", "kessler-machine-shop", {}, (s) => ({ ...noClaims(s), stage: "underwriter" }));
   assert.equal(held.state.receipts!.length, 1);
@@ -670,9 +639,4 @@ test("no automatic mail while an underwriter holds the file, no second warning i
   const roof = await throughTheDesk("roof", "kessler-machine-shop", { docs: [...docs, { ...docs[0], id: "x9", fileName: "roof.pdf", text: "", unread: "It's locked." }] });
   assert.match(roof.state.receipts!.at(-1)!.body, /We couldn't read roof\.pdf/);
   assert.equal(roof.state.receipts!.length, 2);
-  const warned = await throughTheDesk("again", "sparrowhawk-displays");
-  const now = new Date().toISOString();
-  const later = { ...warned.state, replies: [{ ...warned.self.submission.docs[0], id: "r1-0" }], repliedAt: now, receipts: [...warned.state.receipts!, { round: 1, at: now, subject: "Re", body: "In", on: [], files: [] }] };
-  await store.saveState("again", later);
-  assert.equal((await first.withTheRest("again", { ...warned.self, state: later }, [warned.self], defaults)).receipts!.filter((r) => r.flag).length, 1);
 });

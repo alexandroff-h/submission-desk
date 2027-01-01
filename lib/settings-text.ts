@@ -17,7 +17,7 @@ export const settingLabel: Record<keyof Settings, string> = {
   claimsHistoryDays: "Claims history older than",
   quickAt: "A quick look is enough from",
   readAt: "Read the whole file below",
-  firstReply: "Answer a new email right away",
+  firstReply: "Answer and ask the broker automatically",
 };
 export const settingUnit: Partial<Record<keyof Settings, "$" | "sq ft" | "days" | "claims" | "%">> = { underwriterAuthority: "$", seniorAuthority: "$", areaNeedingSprinklers: "sq ft", referClaims: "claims", referClaimsTotal: "$", maxRevenue: "$", maxLiabilityLimit: "$", claimsHistoryDays: "days", quickAt: "%", readAt: "%" };
 

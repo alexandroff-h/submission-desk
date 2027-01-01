@@ -6,6 +6,7 @@
  */
 export type Release = { version: string; date: string; what: string; approvedBy: string | null };
 export const releases: Release[] = [
+  { version: "4122bf95", date: "2027-01-01", what: "The triage agent can say that it can't tell what a red-flag word is about. The broker then gets a neutral question. Before, the agent had to call that a red flag.", approvedBy: null },
   { version: "197dd39c", date: "2027-01-01", what: "After the first live test: the reader takes every fact from a broker's reply, the triage agent knows that a reply settles a point, and the guide says what light manufacturing means.", approvedBy: null },
   { version: "c4aebba2", date: "2027-01-01", what: "The agents run on Claude Haiku 5.5, a smaller and much cheaper model. The instructions and the rules are the same. In the first live test, 12 of 14 samples came out as expected.", approvedBy: null },
   { version: "de959425", date: "2027-01-01", what: "The reader knows how filled-in forms look, ACORD forms among them, and a fourth instruction types out scans. A new rule answers each new email right away, with fixed sentences from plain code.", approvedBy: null },

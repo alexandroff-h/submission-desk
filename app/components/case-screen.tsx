@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { CaseView } from "@/lib/case";
 import { stepNames, type StepName } from "@/lib/types";
 import { Documents, type Mark } from "./documents";
+import type { Spot } from "@/lib/proof";
 import { Facts, factCount } from "./facts";
 import { focusOn, switched } from "./focus";
 import { Matters } from "./matters";
@@ -72,11 +73,11 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
   const origin = useRef<{ tab: Tab; column: number; page: number; from: HTMLElement | null } | null>(null);
   const returning = useRef(false);
 
-  /** Opens a document at the quoted words, and remembers where the reader was. */
-  const show = (m: Mark) => {
+  /** Opens a document at the quoted words, or the fact itself, and remembers where the reader was. */
+  const show = (m: Spot) => {
     origin.current = { tab, column: column.current?.scrollTop ?? 0, page: window.scrollY, from: document.activeElement as HTMLElement | null };
-    setMark(m);
-    setTab("docs");
+    setMark({ ...m, key: JSON.stringify(m) });
+    setTab(m.fact ? "facts" : "docs");
   };
   const back = () => {
     returning.current = true;
@@ -105,6 +106,13 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
     origin.current.from?.focus({ preventScroll: true });
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mark) way.current?.focus({ preventScroll: true }); }, [mark]);
+  // Esc leads back from a proof to the reason that it belongs to.
+  useEffect(() => {
+    if (!mark) return;
+    const leave = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !(e.target as HTMLElement).closest?.("input, textarea, select, dialog")) back(); };
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, [mark]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tabs: [Tab, string, number | null][] = [["matters", "What matters", null], ["docs", "Documents", docs.length], ["facts", "All facts", state.reader ? factCount(view) : null]];
   const move = (e: React.KeyboardEvent) => {
@@ -126,16 +134,16 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
           <p className="back"><Link href="/">All files</Link></p>
           <p className="title"><strong>{name}</strong> <span>from {sub.broker.name} at {sub.broker.firm}</span></p>
           <Link className="record" href={`/case/${id}/record`}>Record</Link>
-          {mark && <button className="link way" ref={way} onClick={back}>Back to where you were</button>}
+          {mark && <button className="link way" ref={way} onClick={back}>Back to where you were<kbd aria-hidden="true">Esc</kbd></button>}
           <div className="tabs" role="tablist" aria-label="Views of this file" onKeyDown={move}>
-            {tabs.map(([t, label, n]) => (
-              <button key={t} id={`view-${t}`} role="tab" aria-selected={t === tab} aria-controls={`panel-${t}`} tabIndex={t === tab ? 0 : -1} onClick={() => pick(t)}>{label}{n !== null && <span> {n}</span>}</button>
+            {tabs.map(([t, label, n], i) => (
+              <button key={t} data-key={i + 1} aria-keyshortcuts={`${i + 1}`} id={`view-${t}`} role="tab" aria-selected={t === tab} aria-controls={`panel-${t}`} tabIndex={t === tab ? 0 : -1} onClick={() => pick(t)}>{label}{n !== null && <span> {n}</span>}</button>
             ))}
           </div>
         </header>
         <div id="panel-matters" role="tabpanel" aria-labelledby="view-matters" hidden={tab !== "matters"}><Matters {...{ view, step, runError, show, act, setHot }} run={(steps) => run(steps, true)} /></div>
         <div id="panel-docs" role="tabpanel" aria-labelledby="view-docs" hidden={tab !== "docs"}><Documents docs={docs} mark={mark} /></div>
-        <div id="panel-facts" role="tabpanel" aria-labelledby="view-facts" hidden={tab !== "facts"}>{state.reader ? <Facts {...{ view, show, act }} /> : <p className="soft">The facts show here once the documents are read.</p>}</div>
+        <div id="panel-facts" role="tabpanel" aria-labelledby="view-facts" hidden={tab !== "facts"}>{state.reader ? <Facts {...{ view, show, act, mark }} /> : <p className="soft">The facts show here once the documents are read.</p>}</div>
       </section>
       <section className="col act" id="next" aria-label="Next step"><NextStep view={view} busy={step !== null} act={act} next={next} hot={hot} /></section>
       <Jump label={stepTitle(view, step !== null)} />

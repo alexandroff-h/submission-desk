@@ -1,4 +1,4 @@
-import { staff, type Person } from "../config/client";
+import { nextRole, staff, team as everyone, type Member, type Person, type Role } from "../config/client";
 import type { Outcome, Settings } from "../config/guide";
 import { anchorsOf, confidenceIn, draftDecline, openIssues, outcomeOf, routeTo, secondLook, suggestedBy, type Anchor, type Confidence } from "./advice";
 import { agentMode, docsOf } from "./agents";
@@ -6,6 +6,7 @@ import { current, find } from "./facts";
 import { findDuplicates, identity, type Held } from "./policy-system";
 import { checkRules, redFlagged } from "./rules";
 import { getSettings, loadAll } from "./store";
+import { freest, holderOf, isTheirs } from "./team";
 import type { CaseState, CheckedFact, Issue, RuleCheck, Submission } from "./types";
 
 /** Everything a screen needs about one submission. */
@@ -31,7 +32,14 @@ export type CaseView = {
   confidence: Confidence | null;
   anchors: Anchor[];
   /** Who may decide it under the rules, and why. */
-  route: { person: Person; why: string } | null;
+  route: { role: Role; person: Person; why: string } | null;
+  /** Who has the file now. Nobody when it's with a whole role, and never while the broker has to answer. */
+  holder: Person | null;
+  /** This person has the next step. */
+  mine: boolean;
+  /** Who would get it: to check again, when someone refers it, and when the broker disputes the decline. */
+  to: { assistant: Person; up: Person | null; again: Person };
+  team: Person[];
   declineMessage: string;
   settings: Settings;
   person: Person;
@@ -41,13 +49,20 @@ export type CaseView = {
 /** One press is enough only while the agents agree with the rule, have read the word, and a quick look is enough. */
 export const canPress = (state: CaseState, rules: RuleCheck | null, confidence: Confidence | null) => redFlagged(rules) && !rules?.unread && state.triage?.recommendation === "decline" && confidence?.level === "quick";
 
-export function viewOf(self: Held, all: Held[], person: Person, settings: Settings): CaseView {
+export function viewOf(self: Held, all: Held[], person: Member, settings: Settings, members: Member[] = everyone): CaseView {
+  const team = staff(settings, members);
+  const me = team.find((p) => p.id === person.id) ?? { ...team[0], ...person };
+  const held = holderOf(self.state, team) ?? null;
+  // A file that is already with the right role stays with the person who has it.
+  const give = (role: Role) => (held?.role === role ? held : (freest(role, team, all.filter((h) => h.submission.id !== self.submission.id)) ?? team.at(-1)!));
   const facts = current(self.state.reader?.facts ?? [], self.state.corrections);
   const twins = self.state.reader ? findDuplicates(all, self) : [];
   const over = self.state.brokerNamed?.over ?? [];
-  const rules = self.state.reader ? checkRules(facts, docsOf(self), twins.filter((t) => !over.includes(t.id)), self.submission.received, settings, self.state.triage, self.state.waived) : null;
+  const rules = self.state.reader ? checkRules(facts, docsOf(self), twins.filter((t) => !over.includes(t.id)), self.submission.received, settings, self.state.triage, self.state.waived, self.state.settled) : null;
   const totalValue = rules?.total ?? 0;
-  const confidence = rules && confidenceIn(self.state, facts, rules, settings, docsOf(self).filter((d) => d.scanned).length);
+  const confidence = rules && confidenceIn(self.state, facts, rules, settings, docsOf(self));
+  const way = rules && (self.state.dispute ? { role: secondLook(self.state.dispute.earlier.by, totalValue, settings, team), why: "The broker asked for a second look at the decline" } : routeTo(rules, totalValue, settings));
+  const above = nextRole(me.role, totalValue, settings);
   return {
     submission: self.submission,
     state: self.state,
@@ -66,15 +81,19 @@ export function viewOf(self: Held, all: Held[], person: Person, settings: Settin
     }),
     confidence,
     anchors: rules ? anchorsOf(facts, rules, settings, self.state.triage?.recommendation) : [],
-    route: rules && (self.state.dispute ? { person: secondLook(self.state.dispute.earlier.by, totalValue, settings), why: "The broker asked for a second look at the decline" } : routeTo(rules, totalValue, settings)),
+    route: way && { ...way, person: give(way.role) },
+    holder: held,
+    mine: self.state.stage !== "broker" && isTheirs(self.state, me, team),
+    to: { assistant: give("assistant"), up: above ? give(above) : null, again: give(secondLook(self.state.final?.by ?? "", totalValue, settings, team)) },
+    team,
     declineMessage: draftDecline(self.submission, identity(self).name, rules),
     settings,
-    person: staff(settings).find((p) => p.id === person.id)!,
+    person: me,
     mode: agentMode(),
   };
 }
 
 export async function loadCase(ws: string, id: string) {
-  const [all, { settings }] = await Promise.all([loadAll(ws), getSettings(ws)]);
-  return { all, settings, self: all.find((h) => h.submission.id === id) };
+  const [all, { settings, team }] = await Promise.all([loadAll(ws), getSettings(ws)]);
+  return { all, settings, team, self: all.find((h) => h.submission.id === id) };
 }

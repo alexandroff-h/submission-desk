@@ -1007,12 +1007,12 @@
     "flags": [
      {
       "word": "firework",
-      "applies": false,
+      "applies": "no",
       "why": "The covering note says there are no fireworks on site, and nothing else in the file suggests otherwise."
      },
      {
       "word": "explosive",
-      "applies": false,
+      "applies": "no",
       "why": "The covering note says there are no explosives on site, only cutting oil, and nothing else in the file suggests otherwise."
      }
     ],
@@ -2537,7 +2537,7 @@
     "flags": [
      {
       "word": "firework",
-      "applies": true,
+      "applies": "yes",
       "why": "The application says the business stores and packs display fireworks from April to September."
      }
     ],
@@ -3913,6 +3913,553 @@
     "next": "Once the underwriter quotes, the broker can take the quote to the client for the 1 March 2027 start date.",
     "flags": [],
     "seen": []
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "lanternhill-party-supply": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lanternhill Party Supply LLC",
+      "normalized": "lanternhill party supply llc",
+      "doc": "application",
+      "quote": "Insured | Lanternhill Party Supply LLC"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lanternhill Party Supply LLC",
+      "normalized": "lanternhill party supply llc",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lanternhill Party Supply LLC",
+      "normalized": "lanternhill party supply llc",
+      "doc": "claims",
+      "quote": "Policyholder | Lanternhill Party Supply LLC"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Wholesale of party supplies and seasonal goods",
+      "normalized": "wholesale of party supplies and seasonal goods",
+      "doc": "application",
+      "quote": "Business | Wholesale of party supplies and seasonal goods"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "sells party goods to shops across Indiana",
+      "normalized": "sells party goods to shops across indiana",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/01/2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Cover starts | 03/01/2027"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$2,300,000",
+      "normalized": "2300000",
+      "doc": "application",
+      "quote": "Buildings, total value | $2,300,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$3,950,000",
+      "normalized": "3950000",
+      "doc": "application",
+      "quote": "Total insured value | $3,950,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$5,300,000",
+      "normalized": "5300000",
+      "doc": "application",
+      "quote": "Yearly revenue | $5,300,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "application",
+      "quote": "Claims in the last five years | 1"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "claims",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "One small claim",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One small claim in five years, closed. The application, the schedule and the claims history are attached."
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$9,400",
+      "normalized": "9400",
+      "doc": "claims",
+      "quote": "Total paid | $9,400"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     },
+     {
+      "field": "address",
+      "location": "Fort Wayne",
+      "value": "415 Coliseum Court, Fort Wayne, IN",
+      "normalized": "415 coliseum court, fort wayne, in",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "year_built",
+      "location": "Fort Wayne",
+      "value": "2003",
+      "normalized": "2003",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "area_sqft",
+      "location": "Fort Wayne",
+      "value": "26,000 sq ft",
+      "normalized": "26000",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "construction",
+      "location": "Fort Wayne",
+      "value": "Masonry",
+      "normalized": "masonry",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "sprinklers",
+      "location": "Fort Wayne",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "location_value",
+      "location": "Fort Wayne",
+      "value": "$3,950,000",
+      "normalized": "3950000",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$2,300,000",
+      "normalized": "2300000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$3,950,000",
+      "normalized": "3950000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Lanternhill Party Supply LLC",
+      "address": "415 Coliseum Court, Fort Wayne, IN"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "Lanternhill is a party goods wholesaler in Indiana that fits the guide, but the files mention fireworks nights and don't say whether it supplies any.",
+    "reasons": [
+     {
+      "guideline": "D1",
+      "text": "The covering note says sales peak before the towns' fireworks nights, and no document says whether the business supplies fireworks."
+     },
+     {
+      "guideline": "A1",
+      "text": "It is a wholesaler of party supplies, and wholesale is an industry we insure."
+     },
+     {
+      "guideline": "A2",
+      "text": "The warehouse is in Fort Wayne, Indiana, a state we insure."
+     },
+     {
+      "guideline": "A3",
+      "text": "The building is masonry, which is an accepted building type."
+     }
+    ],
+    "next": "Ask the broker whether the business makes, sells, stores or uses fireworks.",
+    "flags": [
+     {
+      "word": "firework",
+      "applies": "unclear",
+      "why": "The note ties the busiest weeks to the towns' fireworks nights, but no document says whether the business supplies them."
+     }
+    ],
+    "seen": [
+     "firework/note/Their busiest weeks are before the Fourth of July, when the towns around them hold their fireworks nights. The rest of the year is steady."
+    ]
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "lanternhill-party-supply+reply": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lanternhill Party Supply LLC",
+      "normalized": "lanternhill party supply llc",
+      "doc": "application",
+      "quote": "Insured | Lanternhill Party Supply LLC"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lanternhill Party Supply LLC",
+      "normalized": "lanternhill party supply llc",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lanternhill Party Supply LLC",
+      "normalized": "lanternhill party supply llc",
+      "doc": "claims",
+      "quote": "Policyholder | Lanternhill Party Supply LLC"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Wholesale of party supplies and seasonal goods",
+      "normalized": "wholesale of party supplies and seasonal goods",
+      "doc": "application",
+      "quote": "Business | Wholesale of party supplies and seasonal goods"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "sells party goods to shops across Indiana",
+      "normalized": "sells party goods to shops across indiana",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/01/2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Cover starts | 03/01/2027"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$2,300,000",
+      "normalized": "2300000",
+      "doc": "application",
+      "quote": "Buildings, total value | $2,300,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$3,950,000",
+      "normalized": "3950000",
+      "doc": "application",
+      "quote": "Total insured value | $3,950,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$5,300,000",
+      "normalized": "5300000",
+      "doc": "application",
+      "quote": "Yearly revenue | $5,300,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Liability limit, per claim | $1,000,000"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "application",
+      "quote": "Claims in the last five years | 1"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "claims",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "One small claim",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One small claim in five years, closed. The application, the schedule and the claims history are attached."
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$9,400",
+      "normalized": "9400",
+      "doc": "claims",
+      "quote": "Total paid | $9,400"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "claims",
+      "quote": "Issued on | 12/15/2026"
+     },
+     {
+      "field": "address",
+      "location": "Fort Wayne",
+      "value": "415 Coliseum Court, Fort Wayne, IN",
+      "normalized": "415 coliseum court, fort wayne, in",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "year_built",
+      "location": "Fort Wayne",
+      "value": "2003",
+      "normalized": "2003",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "area_sqft",
+      "location": "Fort Wayne",
+      "value": "26,000 sq ft",
+      "normalized": "26000",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "construction",
+      "location": "Fort Wayne",
+      "value": "Masonry",
+      "normalized": "masonry",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "sprinklers",
+      "location": "Fort Wayne",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "location_value",
+      "location": "Fort Wayne",
+      "value": "$3,950,000",
+      "normalized": "3950000",
+      "doc": "schedule",
+      "quote": "Fort Wayne | 415 Coliseum Court, Fort Wayne, IN | 2003 | 26,000 | Masonry | Yes | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$2,300,000",
+      "normalized": "2300000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$3,950,000",
+      "normalized": "3950000",
+      "doc": "schedule",
+      "quote": "Total |  |  |  |  |  | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
+      "code": true
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "They sell paper lanterns, tableware and balloons",
+      "normalized": "they sell paper lanterns, tableware and balloons",
+      "doc": "reply-1",
+      "quote": "Hello, no, they don't make, sell, store or use fireworks. They sell paper lanterns, tableware and balloons. The towns buy their fireworks from someone else. Lena"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Lanternhill Party Supply LLC",
+      "address": "415 Coliseum Court, Fort Wayne, IN"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "quote",
+    "summary": "Lanternhill is a party goods wholesaler in Indiana, its broker says it has nothing to do with fireworks, and every value is within the guide.",
+    "reasons": [
+     {
+      "guideline": "A1",
+      "text": "It is a wholesaler of party supplies, and wholesale is an industry we insure."
+     },
+     {
+      "guideline": "A2",
+      "text": "The warehouse is in Fort Wayne, Indiana, a state we insure."
+     },
+     {
+      "guideline": "A3",
+      "text": "The building is masonry, which is an accepted building type."
+     },
+     {
+      "guideline": "Q1",
+      "text": "Nothing else in the guide applies: the value is $3,950,000, revenue is $5,300,000, the liability limit is $1,000,000, and the one claim paid $9,400."
+     }
+    ],
+    "next": "An underwriter can price it.",
+    "flags": [
+     {
+      "word": "firework",
+      "applies": "no",
+      "why": "The broker's reply says they don't make, sell, store or use fireworks."
+     }
+    ],
+    "seen": [
+     "firework/note/Their busiest weeks are before the Fourth of July, when the towns around them hold their fireworks nights. The rest of the year is steady.",
+     "firework/reply-1/Hello, no, they don't make, sell, store or use fireworks. They sell paper lanterns, tableware and balloons. The towns buy their fireworks from someone else. Lena"
+    ]
    },
    "toolCalls": [
     {

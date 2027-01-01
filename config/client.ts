@@ -8,22 +8,31 @@ export const client = {
   todayFirstResponse: "three working days",
 };
 
-export type Role = "assistant" | "underwriter" | "senior" | "chief";
-export type Person = { id: string; name: string; role: Role; title: string; authority: number };
+/** From the least authority to the most. */
+export const roles = ["assistant", "underwriter", "senior", "chief"] as const;
+export type Role = (typeof roles)[number];
+/** away: new files go to the others. */
+export type Member = { id: string; name: string; role: Role; away?: boolean };
+export type Person = Member & { title: string; authority: number };
 
-/** Authority is the largest total insured value a person may quote. The limits are Dana Whitfield's. */
-export const people: Person[] = [
-  { id: "nora", name: "Nora Pell", role: "assistant", title: "Underwriting assistant", authority: 0 },
-  { id: "owen", name: "Owen Marsh", role: "underwriter", title: "Underwriter", authority: 10_000_000 },
-  { id: "ruth", name: "Ruth Calder", role: "senior", title: "Senior underwriter", authority: 50_000_000 },
-  { id: "grant", name: "Grant Ellery", role: "chief", title: "Chief Underwriting Officer", authority: Number.MAX_SAFE_INTEGER },
+/** Where the team starts. The Chief Underwriting Officer changes it on the Team page, so another client needs no code for this. */
+export const team: Member[] = [
+  { id: "nora", name: "Nora Pell", role: "assistant" },
+  { id: "ben", name: "Ben Ashby", role: "assistant" },
+  { id: "owen", name: "Owen Marsh", role: "underwriter" },
+  { id: "priya", name: "Priya Nair", role: "underwriter" },
+  { id: "ruth", name: "Ruth Calder", role: "senior" },
+  { id: "hugh", name: "Hugh Lennox", role: "senior" },
+  { id: "grant", name: "Grant Ellery", role: "chief" },
 ];
-export const personById = (id: string | undefined) => people.find((p) => p.id === id) ?? people[0];
+
 export const roleTitle: Record<Role, string> = { assistant: "underwriting assistant", underwriter: "underwriter", senior: "senior underwriter", chief: "Chief Underwriting Officer" };
-/** The people with the limits that are set on the Rules page. */
-export const staff = (s: Settings): Person[] => people.map((p) => (p.role === "underwriter" ? { ...p, authority: s.underwriterAuthority } : p.role === "senior" ? { ...p, authority: s.seniorAuthority } : p));
-/** Who takes a file that this person can't or won't decide: the next person up whose authority covers it. */
-export const nextUp = (from: Person, totalValue: number, s: Settings) => {
-  const all = staff(s);
-  return all.slice(all.findIndex((p) => p.id === from.id) + 1).find((p) => p.role !== "assistant" && p.authority >= totalValue);
-};
+/** The role in the plural, for a list of people. */
+export const roleGroup: Record<Role, string> = { assistant: "Assistants", underwriter: "Underwriters", senior: "Senior underwriters", chief: "Chief Underwriting Officer" };
+
+/** The largest total insured value that someone in this role may quote. The limits are Dana Whitfield's, and the Rules page can change them. */
+export const limitOf = (role: Role, s: Settings) => ({ assistant: 0, underwriter: s.underwriterAuthority, senior: s.seniorAuthority, chief: Number.MAX_SAFE_INTEGER })[role];
+/** The team with titles and limits. */
+export const staff = (s: Settings, members: Member[] = team): Person[] => members.map((m) => ({ ...m, title: roleTitle[m.role].replace(/^./, (c) => c.toUpperCase()), authority: limitOf(m.role, s) }));
+/** The role that takes a file which this one can't or won't decide: the next one up whose limit covers it. */
+export const nextRole = (from: Role, totalValue: number, s: Settings): Role | undefined => roles.slice(Math.max(1, roles.indexOf(from) + 1)).find((r) => limitOf(r, s) >= totalValue);

@@ -16,7 +16,7 @@ export const docLabel: Record<DocKind, string> = {
   other: "Other document",
 };
 /** One document as text. A spreadsheet row is one line, with cells split by " | ". */
-export type Doc = { id: string; kind: DocKind; fileName: string; text: string; sha256: string; url?: string; /** The model typed it out from a scan or a photo. */ scanned?: true; /** Pages that are pictures and that nobody read. */ unseen?: number[]; /** Why nobody could read it. Then the text is empty, and it's an open question. */ unread?: string; /** Since when the model has been typing it out. Until that's done, the text is empty. */ pending?: string };
+export type Doc = { id: string; kind: DocKind; fileName: string; text: string; sha256: string; url?: string; /** The file as it came is in the store, and url opens it. */ kept?: true; /** The model typed it out from a scan or a photo. */ scanned?: true; /** The line on which each page starts, when there are several. */ pages?: number[]; /** Pages that are pictures and that nobody read. */ unseen?: number[]; /** Why nobody could read it. Then the text is empty, and it's an open question. */ unread?: string; /** Since when the model has been typing it out. Until that's done, the text is empty. */ pending?: string };
 
 export type Submission = {
   id: string;
@@ -78,7 +78,7 @@ export const Issue = z.object({
   title: z.string().describe("Under nine words."),
   detail: z.string().describe("One or two plain sentences: what was found, and why it matters to the decision."),
 });
-export type Issue = z.infer<typeof Issue> & { /** The file that nobody could read, when that is the question. */ file?: string };
+export type Issue = z.infer<typeof Issue> & { /** The file that nobody could read, when that is the question. */ file?: string; /** The red-flag words that could mean either, when that is the question: as the rules have them, and as our mail writes them. */ words?: string[]; names?: string[] };
 
 export const CheckerOutput = z.object({
   issues: z.array(Issue),
@@ -89,7 +89,7 @@ export type CheckerOutput = z.infer<typeof CheckerOutput>;
 /** How the agent reads one red-flag word in its context. */
 export const FlagRead = z.object({
   word: z.string().describe("The red-flag word, spelled as in the list."),
-  applies: z.boolean().describe("True when the business has anything to do with it, or when you can't tell. False when the documents only say there is none, or use the word for something else."),
+  applies: z.enum(["yes", "no", "unclear"]).describe("yes: the business has something to do with it. no: the documents only say there is none, or use the word for something else. unclear: the documents mention it, and don't say whether the business has anything to do with it."),
   why: z.string().describe("One short sentence that says what the documents say about it."),
 });
 export type FlagRead = z.infer<typeof FlagRead>;
@@ -110,10 +110,12 @@ export const stepNames: StepName[] = ["reader", "checker", "triage"];
 export type ToolCall = { name: string; input: unknown; result: string };
 export type RunInfo = { mode: "live" | "recorded"; model: string; ms: number; inputTokens: number; outputTokens: number; toolCalls: ToolCall[]; at: string; version: string };
 
-/** broker: the same reason in words for the broker, when it leads to a decline. on: the facts that an open question is about. flag: what a red flag is about, in pieces that are safe to put in our own mail. */
+/** broker: the same reason in words for the broker, when it leads to a decline. on: the facts that an open question is about. flag: what a red flag is about. */
 export type RuleHit = { id: string; outcome: Exclude<Outcome, "quote">; text: string; broker?: string; on?: { field: Field; location: string | null }[]; flag?: { kind: "word" | "state" | "building"; name: string; location: string | null }; /** The line with the red-flag word. */ line?: { doc: string; line: string } };
+/** A red-flag word, how it was read, and every line that has it. */
+export type WordRead = { /** As the rules have it, as the documents have it, and as our own mail writes it. */ rule: string; word: string; name: string; why: string; lines: { doc: string; line: string }[]; /** The person who said so, when it wasn't the agent. */ by?: string };
 /** total: the value that the limits are checked against. The larger of the stated total and the sum of the locations. */
-export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number; /** Red-flag words that the agent read as not about this business. A person still sees each one. */ cleared: { word: string; why: string; lines: { doc: string; line: string }[] }[]; /** The word behind the decline, when no agent has read it in its context. */ unread?: string; /** Files and pages that nobody could read. */ unopened: string[] };
+export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number; /** Red-flag words that the agent read as not about this business. A person still sees each one. */ cleared: WordRead[]; /** Words that the agent read and couldn't place. The broker is asked. */ unclear: WordRead[]; /** The word behind the decline, when no agent has read it in its context. */ unread?: string; /** Files and pages that nobody could read. */ unopened: string[] };
 
 export type Stage = "arrived" | "assistant" | "broker" | "underwriter" | "senior" | "chief" | "closed";
 /** Who holds the file at each stage. */
@@ -133,6 +135,8 @@ export type CaseState = {
   checker?: CheckerOutput & { run: RunInfo };
   /** seen: the red-flag lines the agent was shown. */
   triage?: TriageOutput & { run: RunInfo; seen?: string[] };
+  /** Who has it now: the id of one person. Without it, it's with everyone who has the role. */
+  assignee?: string;
   /** Set when a person changed a fact after the last run. */
   stale?: boolean;
   policy?: PolicyEntry;
@@ -141,7 +145,7 @@ export type CaseState = {
   /** Two brokers sent this business, and the insured has named this one. No document settles that, so a person says it. */
   brokerNamed?: { by: string; at: string; /** The other brokers' submissions this settles. One that arrives later asks again. */ over: string[] };
   /** Questions that a person closed with a reason, because no value or document answers them. */
-  settled?: { title: string; reason: string; by: string; at: string }[];
+  settled?: { title: string; reason: string; by: string; at: string; /** The red-flag words this was about. */ words?: string[] }[];
   /** The unread documents among them, by id. Unlike the other answers, these still hold after a new reply. */
   waived?: string[];
   /** The broker asked for a second look at a decline. */
@@ -153,11 +157,11 @@ export type CaseState = {
   /** The mail to the broker, as a person approved it. auto: the first reply had asked for everything, so nobody had to write. */
   asked?: { subject: string; body: string; by: string; at: string; auto?: true };
   /** Why the file moved to the person who holds it now. */
-  handover?: { reason: string; by: string; at: string; back: boolean };
+  handover?: { reason: string; by: string; at: string; back: boolean; /** The broker asked for a person to check a question. */ check?: true };
   final?: FinalDecision;
 };
 
-/** The first reply. Plain code writes it from fixed sentences and it goes out without a person, so it never gives a decision. */
+/** An automatic reply. Plain code writes it from fixed sentences and it goes out without a person, so it never gives a decision. */
 export type Receipt = {
   /** 0 for the submission, 1 for the broker's first reply, and so on. */
   round: number;
@@ -169,10 +173,10 @@ export type Receipt = {
   /** What it asks for. */
   on: { field: Field; location: string | null; kind: "missing" | "conflict" }[];
   files: string[];
+  /** The red-flag words it asks about. */
+  words?: string[];
   /** It only says that the files are in, because nobody had read them yet. */
   early?: true;
-  /** It names a red flag that the agents and the rules agree on. It's a warning, and a person still decides. */
-  flag?: true;
 };
 
 /** One line of the record. Each carries the hash of the line before it. */

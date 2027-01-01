@@ -1,9 +1,11 @@
-import { nextUp, people, staff, type Person } from "../config/client";
+import { nextRole, type Member, type Person, type Role } from "../config/client";
 import { stateNames, type Outcome, type Settings } from "../config/guide";
 import { current, find, freeText, isClear, locationsOf, newestRound, num, stateOf } from "./facts";
 import { money } from "./format";
+import { listed, unreadIn } from "./unread";
+import { docSpots, factSpots, lineSpots, spotsFor, type Spot } from "./proof";
 import { isSofter, mustRefer, openRules, redFlagged } from "./rules";
-import { fields, type CaseState, type CheckedFact, type Field, type Issue, type RuleCheck, type Submission } from "./types";
+import { fields, type CaseState, type CheckedFact, type Doc, type Field, type Issue, type RuleCheck, type Submission } from "./types";
 
 /* ---------- where the file stands now ---------- */
 
@@ -85,10 +87,13 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
   };
   const said = (i: Issue) => state.settled?.some((s) => s.title === i.title);
   const settled = (i: Issue) => (i.kind === "duplicate" ? !twice : (typed(i) || said(i)) && !rulesNeed(i, state, rules));
-  const open: Issue[] = state.checker.issues.filter((i) => !settled(i));
+  // The checker can ask about the same red-flag word. One question is enough.
+  const word = new RegExp(rules.unclear.map((u) => u.rule.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") || "(?!)", "i");
+  const open: Issue[] = state.checker.issues.filter((i) => !settled(i) && !(i.fields.every((f) => f === "operations") && word.test(`${i.title} ${i.detail}`)));
   const covered = (x: { field: Field; location: string | null }) => open.some((i) => targetsOf(i, state).some((t) => t.field === x.field && at(t.location, x.location)));
   for (const h of asks) {
     if (h.id === "K4" && !open.some((i) => i.kind === "duplicate")) open.push({ kind: "duplicate", fields: ["insured_name"], location: null, title: "Another broker sent the same business", detail: "Only the insured can say who acts for them, in a letter." });
+    if (h.id === "K5") open.push({ kind: "unclear", fields: ["operations"], location: null, title: `Do they make, sell or store ${listed(rules.unclear.map((u) => u.name))}?`, detail: [...new Set(rules.unclear.map((u) => u.why))].join(" "), words: rules.unclear.map((u) => u.rule), names: rules.unclear.map((u) => u.name) });
     if (h.id === "K1" && !h.on!.some(covered)) open.push({ kind: "missing", fields: h.on!.map((x) => x.field), location: null, title: h.text.replace(/\.$/, ""), detail: "The rules need a recent one before anyone quotes." });
     if (h.id === "K2" || h.id === "K3")
       for (const x of h.on!.filter((x) => !covered(x))) {
@@ -98,7 +103,7 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
   }
   for (const file of rules.unopened) {
     const title = `${file} couldn't be read`;
-    if (!said({ title } as Issue)) open.push({ kind: "missing", fields: [], location: null, title, detail: "Nobody knows what's in it. Ask for it again, or open it in the broker's email and say why it doesn't matter.", file });
+    if (!said({ title } as Issue)) open.push({ kind: "missing", fields: [], location: null, title, detail: "Nobody knows what's in it. Ask for it again, or open the original and say why it doesn't matter.", file });
   }
   return open;
 }
@@ -109,9 +114,12 @@ export const flagReason = (rules: RuleCheck | null) => `Red flag confirmed. ${ru
 /** What a fact is called in the middle of a sentence, where its label doesn't fit. */
 export const inWords: Partial<Record<Field, string>> = { insured_name: "insured's legal name", operations: "work the business does", start_date: "start date of the cover", claims_count: "number of claims in the last five years", claims_total: "amount paid in claims", claims_issued: "date of the claims history", liability_limit: "liability limit per claim", address: "full address with the state" };
 export const askAgain = (file: string) => `We couldn't read ${file}. Could you send ${file.startsWith("pages ") ? "them" : "it"} again as a PDF with text in it, or as an .xlsx spreadsheet?`;
+/** A neutral question. It doesn't say that the answer can end in a decline, and asks for nothing that the files have already said. */
+export const askAbout = (names: string[]) => `Your files mention ${listed(names)}. Does the business make, sell, store or use any?`;
 /** A question in words for the broker, for one that the agents' message doesn't have. */
 export function askBroker(issue: Issue, s: Settings): string {
   if (issue.file) return askAgain(issue.file);
+  if (issue.names) return askAbout(issue.names);
   const what = (issue.fields.length ? issue.fields.map((f) => inWords[f] ?? fields[f].label.toLowerCase()).join(" and ") : "business") + (issue.location ? ` for ${issue.location}` : "");
   if (issue.kind === "duplicate") return "Another broker has sent us this business too. Could you send a letter from the insured that names who acts for them?";
   if (issue.kind === "missing" && (issue.fields.includes("claims_issued") || issue.fields.includes("claims_count"))) return `Could you send five years of claims history, issued in the last ${s.claimsHistoryDays} days?`;
@@ -135,7 +143,11 @@ export function whyNoQuote({ person, rules, outcome, open, state }: { person: Pe
 
 /* ---------- how sure ---------- */
 
-export type Confidence = { score: number; level: "quick" | "check" | "read"; reasons: string[] };
+/** points: what it takes off the score. see: where a person can check it. */
+export type Reason = { text: string; points?: number; see: Spot[] };
+export type Confidence = { score: number; level: "quick" | "check" | "read"; reasons: Reason[] };
+/** The record keeps the words, and the documents are in it anyway. */
+export const inRecord = (c: Confidence | null | undefined) => c && { ...c, reasons: c.reasons.map((r) => r.text) };
 export const levelText: Record<Confidence["level"], string> = { quick: "A quick look is enough", check: "Check the key facts", read: "Read the whole file" };
 
 /**
@@ -144,31 +156,36 @@ export const levelText: Record<Confidence["level"], string> = { quick: "A quick 
  * it is, because a model can be sure and wrong. The weights are our guess and
  * have to be tuned on files the client has already decided.
  */
-export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: RuleCheck, s: Settings, scans = 0): Confidence | null {
+export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: RuleCheck, s: Settings, docs: Doc[] = []): Confidence | null {
   if (!state.triage || !state.checker) return null;
   const says = suggestedBy(state, rules)!;
-  const reasons: string[] = [];
+  const reasons: Reason[] = [];
   let score = 97;
-  const minus = (n: number, why: string) => ((score -= n), reasons.push(why));
-  const unfound = facts.filter((f) => !f.found).length;
-  const vague = openIssues(state, rules).filter((i) => i.kind === "unclear").length;
-  if (says === "decline" && !redFlagged(rules)) minus(32, "No red flag matches. The agent judged on its own that this isn't something you insure.");
-  else if (says !== rules.floor) minus(isSofter(says, rules.floor) ? 45 : 25, "The rule check came to a different answer.");
-  if (says === "quote") minus(6, "Only the agent judged that the industry fits.");
-  if (rules.cleared.length) minus(10, `Only the agent judged that ${rules.cleared.map((c) => `“${c.word}”`).join(" and ")} ${rules.cleared.length > 1 ? "aren't" : "isn't"} about this business.`);
-  if (rules.unread) minus(15, `No agent has read “${rules.unread}” in its context yet.`);
-  if (unfound) minus(Math.min(40, unfound * 10), `${unfound} ${unfound === 1 ? "value was" : "values were"} not found in the documents.`);
-  if (scans) minus(10, `${scans === 1 ? "One document is a scan" : `${scans} documents are scans`} that the AI typed out. Compare the key facts with the original in the broker's email.`);
-  if (rules.unopened.length) minus(15, `Nobody could read ${rules.unopened.join(" and ")}.`);
-  if (vague && says !== "decline") minus(vague * 8, "A document is vague on something.");
-  if (state.stale) minus(15, "A value was corrected after the agents finished.");
-  if (state.settled?.length) minus(5, "A person settled a question without a document.");
-  if (state.dispute) minus(30, "The broker says the first decline was wrong.");
-  if (!reasons.length) reasons.push(`The rule check agrees${rules.hits.some((h) => h.id === "D1" && / is a red flag/.test(h.text)) ? ", the agent read the red-flag word in its context" : ""}, and every quote was found in the documents.`);
+  const minus = (points: number, text: string, see: Spot[]) => ((score -= points), reasons.push({ text, points, see }));
+  const unfound = facts.filter((f) => !f.found);
+  const vague = openIssues(state, rules).filter((i) => i.kind === "unclear");
+  const scans = docs.filter((d) => d.scanned);
+  const business = factSpots(docs, find(facts, "operations"));
+  // What the rules found, strictest first, as the lines that it rests on.
+  const found = (...ids: string[]) => ids.flatMap((id) => spotsFor(id, facts, rules, docs)).slice(0, 4);
+  if (says === "decline" && !redFlagged(rules)) minus(32, "No red flag matches. The agent judged on its own that this isn't something you insure.", business);
+  else if (says !== rules.floor) minus(isSofter(says, rules.floor) ? 45 : 25, `The rule check came to a different answer. ${rules.hits.length ? rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.text).join(" ") : "No rule stops a quote."}`, rules.hits.length ? found(...rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.id)) : found(...(state.triage.reasons.slice(0, 1).map((r) => r.guideline))));
+  if (says === "quote") minus(6, "Only the agent judged that the industry fits.", business);
+  const words = rules.cleared.filter((c) => !c.by);
+  if (words.length) minus(10, `Only the agent judged that ${words.map((c) => `“${c.word}”`).join(" and ")} ${words.length > 1 ? "aren't" : "isn't"} about this business.`, lineSpots(docs, words.flatMap((c) => c.lines)));
+  if (rules.unread) minus(15, `No agent has read “${rules.unread}” in its context yet.`, found("D1"));
+  if (unfound.length) minus(Math.min(40, unfound.length * 10), `${unfound.length === 1 ? "One value isn't" : `${unfound.length} values aren't`} in the document the agent named.`, factSpots(docs, unfound, true));
+  if (scans.length) minus(10, `${scans.length === 1 ? "One document is a scan" : `${scans.length} documents are scans`} that the AI typed out. Compare the key facts with the original.`, docSpots(docs, scans.map((d) => d.id)));
+  if (rules.unopened.length) minus(15, `Nobody could read ${listed(rules.unopened)}.`, docSpots(docs, unreadIn(docs, state.waived).map((u) => u.id)));
+  if (vague.length && says !== "decline") minus(vague.length * 8, `Still vague: ${vague.map((i) => i.title.replace(/[.]$/, "")).join("; ")}.`.replace("?.", "?"), vague.flatMap((i) => (i.words ? found("K5") : factSpots(docs, targetsOf(i, state).flatMap((t) => find(facts, t.field, t.location))))).slice(0, 4));
+  if (state.stale) minus(15, "A value was corrected after the agents finished.", factSpots(docs, facts.filter((f) => f.by)));
+  if (state.settled?.length) minus(5, `A person settled this without a document: ${state.settled.map((x) => `${x.title.replace(/[.]$/, "")} (${x.by}: ${x.reason.replace(/[.]$/, "")})`).join("; ")}.`, []);
+  if (state.dispute) minus(30, `The broker says the first decline was wrong: “${state.dispute.text.length > 160 ? `${state.dispute.text.slice(0, 160).trim()}…` : state.dispute.text}”`, []);
+  if (!reasons.length) reasons.push({ text: `The rule check agrees${rules.hits.some((h) => h.id === "D1" && / is a red flag/.test(h.text)) ? ", the agent read the red-flag word in its context" : ""}, and every quote was found in the documents.`, see: rules.hits.length ? found(...rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.id)) : [{ label: "All facts", fact: "all" }] });
   score = Math.max(5, score);
   // Being sure isn't the same as being safe: a file that can end in a quote always gets its key facts checked.
   const risky = says === "quote" || says === "refer";
-  if (risky && score >= s.quickAt) reasons.push("It can end in a quote, so the key facts always need a check.");
+  if (risky && score >= s.quickAt) reasons.push({ text: "It can end in a quote, so the key facts always need a check.", see: [{ label: "All facts", fact: "all" }] });
   return { score, level: score < s.readAt ? "read" : score < s.quickAt || risky ? "check" : "quick", reasons };
 }
 
@@ -215,21 +232,18 @@ export function anchorsOf(facts: CheckedFact[], rules: RuleCheck, s: Settings, s
 
 /* ---------- who decides ---------- */
 
-/** The first person who may decide this file under the rules. A decline needs no higher authority, so it starts with an underwriter. */
-export function routeTo(rules: RuleCheck, totalValue: number, s: Settings): { person: Person; why: string } {
-  const [, underwriter] = staff(s);
-  if (redFlagged(rules)) return { person: underwriter, why: "It has a red flag, and an underwriter can decline it" };
-  if (totalValue <= underwriter.authority && !mustRefer(rules)) return { person: underwriter, why: `It's within the ${money(underwriter.authority)} limit and no rule sends it higher` };
-  const person = nextUp(underwriter, totalValue, s)!;
+/** The first role that may decide this file under the rules. A decline needs no higher authority, so it starts with an underwriter. */
+export function routeTo(rules: RuleCheck, totalValue: number, s: Settings): { role: Role; why: string } {
+  const limit = s.underwriterAuthority;
+  if (redFlagged(rules)) return { role: "underwriter", why: "It has a red flag, and an underwriter can decline it" };
+  if (totalValue <= limit && !mustRefer(rules)) return { role: "underwriter", why: `It's within the ${money(limit)} limit and no rule sends it higher` };
+  const role = nextRole("underwriter", totalValue, s)!;
   const rule = rules.hits.find((h) => h.outcome === "refer" && h.id !== "R1" && h.id !== "R6");
-  return { person, why: totalValue > underwriter.authority ? `${money(totalValue)} is above the ${money(totalValue > s.seniorAuthority ? s.seniorAuthority : underwriter.authority)} limit` : (rule?.text ?? "A rule sends it higher").replace(/\.$/, "") };
+  return { role, why: totalValue > limit ? `${money(totalValue)} is above the ${money(totalValue > s.seniorAuthority ? s.seniorAuthority : limit)} limit` : (rule?.text ?? "A rule sends it higher").replace(/\.$/, "") };
 }
 
 /** Who takes a second look: someone above the person who declined. Nobody is above the chief, so there it stays. */
-export const secondLook = (declinedBy: string, totalValue: number, s: Settings): Person => {
-  const who = people.find((p) => p.name === declinedBy) ?? people[1];
-  return nextUp(who, totalValue, s) ?? staff(s).at(-1)!;
-};
+export const secondLook = (declinedBy: string, totalValue: number, s: Settings, team: Member[]): Role => nextRole(team.find((p) => p.name === declinedBy)?.role ?? "underwriter", totalValue, s) ?? "chief";
 
 /* ---------- drafts ---------- */
 

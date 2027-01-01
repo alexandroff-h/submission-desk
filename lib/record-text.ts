@@ -13,7 +13,7 @@ export function describe({ detail }: RecordEvent): [string, string][] {
     add("", d.summary);
     add("Reasons", list(d.reasons.map((r: any) => `${r.guideline}: ${r.text}`)));
   }
-  if (d.flags?.length) add("Red-flag words in context", list(d.flags.map((f: any) => `“${f.word}” ${f.applies ? "applies" : "doesn't apply"}. ${f.why}`)));
+  if (d.flags?.length) add("Red-flag words in context", list(d.flags.map((f: any) => `“${f.word}” ${{ yes: "applies", true: "applies", unclear: "isn't clear" }[String(f.applies)] ?? "doesn't apply"}. ${f.why}`)));
   if (d.issues) add("Open questions", d.issues.length ? list(d.issues.map((i: any) => i.title)) : "None");
   if (d.before) add("Before", d.before.length ? d.before.join(" / ") : "Missing");
   add("After", d.after);
@@ -27,6 +27,7 @@ export function describe({ detail }: RecordEvent): [string, string][] {
   if (d.policySystem) add("Policy system", [`${d.policySystem.quoteNumber ?? d.policySystem.submissionNumber}, ${d.policySystem.status.toLowerCase()}`, ...d.policySystem.errors].join("\n"));
   if (d.otherBrokers) add("Also sent by", d.otherBrokers.join(", "));
   add("Sent there because", d.route);
+  add("Why this person", d.person);
   if (d.confidence) add("How sure", `${d.suggestionNow ? `${outcomeLabel[d.suggestionNow as Outcome]} after a person's changes, ` : ""}${d.confidence.score}%. ${d.confidence.reasons.join(" ")}`);
   if (d.quote) add("Quote", list([`$${d.quote.premium.toLocaleString("en-US")} a year${d.quote.deductible !== null ? `, $${d.quote.deductible.toLocaleString("en-US")} deductible` : ""}`, ...d.quote.conditions]));
   add("Message to the broker", d.declineMessage);

@@ -16,16 +16,16 @@ export const POST = (request: Request) =>
     const input = Input.safeParse(await request.json().catch(() => null));
     if (!input.success) return fail("Nothing to confirm.");
     const [ws, person] = await Promise.all([workspace(), currentPerson()]);
-    const [all, { settings }] = await Promise.all([loadAll(ws), getSettings(ws)]);
+    const [all, { settings, team }] = await Promise.all([loadAll(ws), getSettings(ws)]);
     let done = 0;
     for (const id of input.data.ids) {
       const held = all.find((h) => h.submission.id === id);
       if (!held) continue;
       await changeCase(ws, id, async () => {
         const self = { ...held, state: await getState(ws, id) };
-        const view = viewOf(self, all.map((h) => (h === held ? self : h)), person, settings);
-        if (!view.flagged) return;
-        await act(ws, self, all, person, { type: "decide", decision: "decline", reason: flagReason(view.rules) }, settings, true);
+        const view = viewOf(self, all.map((h) => (h === held ? self : h)), person, settings, team);
+        if (!view.flagged || !view.mine) return;
+        await act(ws, self, all, person, { type: "decide", decision: "decline", reason: flagReason(view.rules) }, settings, team, true);
         done++;
       });
     }

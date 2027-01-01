@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import { RulesForm } from "@/app/components/rules-form";
-import { client, people } from "@/config/client";
+import { client } from "@/config/client";
 import { makeGuide } from "@/config/guide";
 import { outcomeLabel, stamp } from "@/lib/format";
-import { currentPerson } from "@/lib/person";
-import { getSettings } from "@/lib/store";
-import { workspace } from "@/lib/workspace";
+import { desk } from "@/lib/desk";
 
 export const metadata: Metadata = { title: "Rules" };
 
 export default async function RulesPage() {
-  const [person, { settings, log }] = await Promise.all([currentPerson(), workspace().then(getSettings)]);
-  const chief = people.find((p) => p.role === "chief")!;
+  const { person, settings, log, team } = await desk();
+  const chief = team.find((p) => p.role === "chief")!;
   return (
     <div className="page narrow">
       <div className="page-head"><div><h1>Rules</h1><p>What is always a no, who decides what, and what to ask the broker. {person.role === "chief" ? "A change counts once you approve it, on open files too." : `Only ${chief.name}, ${chief.title}, can approve a change.`}</p></div></div>

@@ -1,8 +1,8 @@
 import type { Outcome, Settings } from "../config/guide";
 import { stateNames } from "../config/guide";
-import { mentionsOf, readingOf } from "./flags";
+import { keyOf, mentionsOf, readingOf } from "./flags";
 import { disagree, find, isClear, isoDate, locationsOf, num, stateOf } from "./facts";
-import { unreadIn } from "./unread";
+import { listed as listing, unreadIn } from "./unread";
 import { fieldNames, fields, locationFields, type CheckedFact, type Doc, type Field, type RuleCheck, type RuleHit, type CaseState, type Submission } from "./types";
 
 /**
@@ -25,7 +25,7 @@ export const openRules = (r: RuleCheck | null) => r?.hits.filter((h) => h.outcom
 /** True when a rule that the client set, and not an agent, says no. */
 export const redFlagged = (r: RuleCheck | null) => Boolean(r?.hits.some((h) => h.outcome === "decline"));
 
-export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings, read?: CaseState["triage"], waived?: string[]): RuleCheck {
+export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings, read?: CaseState["triage"], waived?: string[], settled?: CaseState["settled"]): RuleCheck {
   const hits: RuleHit[] = [];
   const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"], flag?: RuleHit["flag"], line?: RuleHit["line"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }), ...(flag && { flag }), ...(line && { line }) });
   const history: RuleHit["on"] = [{ field: "claims_issued", location: null }, { field: "claims_count", location: null }];
@@ -35,7 +35,9 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
 
   // The code can judge states, building types and red-flag words. Whether an industry fits is left to the agent and the people.
   // A word can mislead: "no fireworks on site". So the agent reads it in context, and only a clear "not about them" takes the flag away.
+  // When the documents leave it open, the broker is asked. A person who knows can settle it too.
   const cleared: RuleCheck["cleared"] = [];
+  const unclear: RuleCheck["unclear"] = [];
   let [word, unread, listed] = ["", "", ""];
   const mentions = mentionsOf(facts, docs, limits.redFlags);
   const where = (w: string) => mentions.filter((m) => m.found === w).map(({ doc, line }) => ({ doc, line }))[0];
@@ -43,17 +45,24 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
     const here = mentions.filter((m) => m.word === w);
     if (!here.length) continue;
     const says = readingOf(w, here, read, limits.redFlags);
-    if (says && !says.applies) cleared.push({ word: here[0].found, why: says.why, lines: here.map(({ doc, line }) => ({ doc, line })) });
+    const lines = here.map(({ doc, line }) => ({ doc, line }));
+    // Our mail uses the word from the rules. What stands in a document could be anything that starts with it.
+    const name = here[0].found === `${w}s` ? `${w}s` : w;
+    const person = settled?.find((x) => x.words?.includes(w));
+    // What a person typed after that is news, so it counts again.
+    if (person && says?.applies !== "yes" && here.every((m) => m.doc || read?.seen?.includes(keyOf(m)))) cleared.push({ rule: w, word: here[0].found, name, why: person.reason, lines, by: person.by });
+    else if (says?.applies === "no") cleared.push({ rule: w, word: here[0].found, name, why: says.why, lines });
+    else if (says?.applies === "unclear") unclear.push({ rule: w, word: here[0].found, name, why: says.why, lines });
     else if (says) {
       word ||= here[0].found;
-      // Our mail uses the word from the rules. What stands in a document could be anything that starts with it.
-      listed ||= here[0].found === `${w}s` ? `${w}s` : w;
+      listed ||= name;
     }
     else unread ||= here[0].found;
   }
   if (word) unread = "";
   word ||= unread;
   if (word) hit("D1", "decline", `The documents mention “${word}”, which is a red flag.`, `the documents mention ${word}, which we don't insure`, undefined, listed ? { kind: "word", name: listed, location: null } : undefined, where(word));
+  if (unclear.length) hit("K5", "ask", `The documents mention ${listing(unclear.map((u) => u.name))}, and don't say whether the business has anything to do with ${unclear.length > 1 ? "them" : "it"}.`);
   for (const l of locations) {
     const state = find(facts, "address", l).map((f) => stateOf(f.value) ?? stateOf(f.normalized)).find((c) => c && !limits.states.includes(c));
     if (state) hit("D1", "decline", `${l} is in ${stateNames[state] ?? state}, which is not on the list of states.`, `${l} is in ${stateNames[state] ?? state}, where we don't insure buildings`, undefined, { kind: "state", name: stateNames[state] ?? state, location: l });
@@ -99,5 +108,5 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   if (duplicates.length) hit("K4", "ask", "Another broker has sent the same business.");
 
   const unopened = unreadIn(docs, waived).map((u) => u.label);
-  return { floor: hits.reduce<Outcome>((m, h) => (isSofter(m, h.outcome) ? h.outcome : m), "quote"), hits, total, cleared, unopened, ...(unread && { unread }) };
+  return { floor: hits.reduce<Outcome>((m, h) => (isSofter(m, h.outcome) ? h.outcome : m), "quote"), hits, total, cleared, unclear, unopened, ...(unread && { unread }) };
 }

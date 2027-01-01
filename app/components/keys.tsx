@@ -1,0 +1,117 @@
+"use client";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { focusOn } from "./focus";
+
+/** What the keys do, in the words of the help window. */
+const groups: [string, [string[], string][]][] = [
+  ["In the list", [[["J", "K"], "Next or previous file. The arrow keys work too"], [["Enter"], "Open the file"]]],
+  ["In a file", [[["J", "K"], "Next or previous file"], [["1", "2", "3"], "What matters, documents, all facts"], [["E"], "Go to the next proof. Enter opens it, Esc comes back"], [["O"], "Show the original file, or its text"], [["A"], "Answer the first open question"]]],
+  ["The next step", [[["N"], "Go to the main button. Enter presses it"], [["Q", "D", "R"], "Quote, decline or refer"], [["B"], "Send it back to an assistant"]]],
+  ["While you type", [[["Ctrl", "Enter"], "Save or send. On a Mac, Command and Enter"], [["Esc"], "Leave the field"]]],
+  ["Anywhere", [[["F"], "All files"], [["W"], "Work as someone else"], [["?"], "Show this list"]]],
+];
+
+const visible = (el: HTMLElement) => el.checkVisibility() && !el.closest("details:not([open]) > :not(summary)");
+const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => visible(el) && !(el as HTMLButtonElement).disabled);
+const typing = "input:not([type=radio], [type=checkbox], [type=file]), textarea, select, [contenteditable=true]";
+
+/** Goes one on from where the keyboard is. Before the first one, it starts at the first. */
+function step(list: HTMLElement[], by: number) {
+  if (!list.length) return false;
+  const at = list.indexOf(document.activeElement as HTMLElement);
+  const to = list[at < 0 ? (by > 0 ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + by))];
+  to.focus({ preventScroll: true });
+  to.scrollIntoView({ block: "nearest" });
+  return true;
+}
+
+/**
+ * Keys for the whole desk. A control names its key in data-key, and the key
+ * presses it. A key never decides, sends or confirms anything by itself: on
+ * those controls (data-press="focus") it only moves there, and Enter presses.
+ */
+export function Keys() {
+  const path = usePathname();
+  const box = useRef<HTMLDialogElement>(null);
+  const [on, setOn] = useState(true);
+  const moved = useRef(false);
+
+  useEffect(() => setOn(localStorage.getItem("keys") !== "off"), []);
+  useEffect(() => void (document.body.dataset.keys = on ? "on" : "off"), [on]);
+  // After a key has opened another file, the keyboard starts at its top.
+  useEffect(() => { if (moved.current) { moved.current = false; focusOn("#main h1"); } }, [path]);
+
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      const el = e.target instanceof HTMLElement ? e.target : document.body;
+      if (e.defaultPrevented || e.isComposing || box.current?.open) return;
+      const field = el.closest<HTMLElement>(typing);
+      if (field) {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          const form = field.closest("form");
+          if (form) form.requestSubmit();
+          else field.closest("#next")?.querySelector<HTMLElement>(".bar .btn.main")?.click();
+        } else if (e.key === "Escape" && field.tagName !== "SELECT") field.blur();
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || !on) return;
+      // On a keyboard with other letters, the place of the key counts.
+      const k = e.key.length === 1 && e.key.charCodeAt(0) > 127 ? e.code.replace(/^Key|^Digit/, "").toLowerCase() : e.key.toLowerCase();
+      const done = () => e.preventDefault();
+
+      if (k === "?" || (e.shiftKey && e.code === "Slash")) return done(), box.current?.showModal();
+      if (k === "j" || k === "k" || k === "arrowdown" || k === "arrowup") {
+        const by = k === "j" || k === "arrowdown" ? 1 : -1;
+        const inFile = document.querySelector(".desk");
+        if (!inFile) return void (step(all(".entry a[href]"), by) && done());
+        // In a file the arrow keys scroll, and the list can be hidden on a narrow screen.
+        if (k.startsWith("arrow")) return;
+        const files = [...document.querySelectorAll<HTMLElement>(".queue a[href]")].filter((a) => !a.closest("details:not([open])"));
+        const at = files.findIndex((a) => a.getAttribute("aria-current") === "page");
+        const to = files[at < 0 ? 0 : at + by];
+        if (!to || e.repeat) return;
+        done();
+        moved.current = true;
+        return to.click();
+      }
+      if (e.repeat) return;
+      if (k === "e") return void (step(all(".file .source"), e.shiftKey ? -1 : 1) && done());
+      if (k === "n") {
+        const to = ["#next .bar .btn.main", "#next .opts input:checked", "#next .opts input", "#next .btn", ".page .btn.main"].flatMap((s) => all(s))[0];
+        if (to) { done(); to.focus(); }
+        return;
+      }
+      const to = all(`[data-key="${CSS.escape(k)}"]`)[0];
+      if (!to) return;
+      done();
+      to.focus();
+      if (to.dataset.press !== "focus") to.click();
+      if (to.dataset.then) focusOn(to.dataset.then);
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, [on]);
+
+  return (
+    <>
+      <button className="keys-open" aria-keyshortcuts="?" aria-haspopup="dialog" onClick={() => box.current?.showModal()}>Keys <kbd aria-hidden="true">?</kbd></button>
+      <dialog className="keys" ref={box} aria-labelledby="keys-title" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+        <div>
+          <div className="keys-head"><h2 id="keys-title">Keyboard</h2><button className="btn" autoFocus onClick={() => box.current?.close()}>Close</button></div>
+          <p className="soft">A key never saves a decision or sends anything by itself. Enter does.</p>
+          <div className="keys-groups">
+            {groups.map(([title, rows]) => (
+              <section key={title}>
+                <h3>{title}</h3>
+                <dl>{rows.map(([keys, what]) => <div key={what}><dt>{keys.map((x) => <kbd key={x}>{x}</kbd>)}</dt><dd>{what}</dd></div>)}</dl>
+              </section>
+            ))}
+          </div>
+          <label className="keys-on"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); localStorage.setItem("keys", e.target.checked ? "on" : "off"); }} />Use single keys</label>
+        </div>
+      </dialog>
+    </>
+  );
+}

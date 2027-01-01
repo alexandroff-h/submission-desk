@@ -64,5 +64,8 @@ export function readingOf(word: string, mentions: Mention[], read: { flags?: Fla
   const names = new Set([word, ...own].map(plain));
   const about = (read?.flags ?? []).filter((f) => names.has(plain(f.word)));
   if (!about.length || !mentions.every((m) => read!.seen?.includes(keyOf(m)))) return undefined;
-  return about.find((f) => f.applies) ?? about[0];
+  const says = (v: string) => about.find((f) => String(f.applies) === v);
+  // An answer that was saved before "unclear" existed is true or false.
+  const found = says("yes") ?? says("true") ?? says("unclear") ?? about[0];
+  return { ...found, applies: { true: "yes", false: "no" }[String(found.applies)] as FlagRead["applies"] ?? found.applies };
 }

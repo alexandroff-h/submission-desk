@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { stepNames, type StepName } from "@/lib/types";
 import { focusOn } from "./focus";
+import { Key } from "./key";
 import { send } from "./send";
 
 /** Which row is being worked on. Shared, because the button and the rows sit far apart. */
@@ -65,7 +66,7 @@ export function PrepareAll({ ids }: { ids: string[] }) {
   return (
     <>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn main" onClick={go} aria-disabled={busy}>{busy ? "Preparing" : `Prepare all ${ids.length}`}</button>
+      <button className="btn main" aria-keyshortcuts="n" onClick={go} aria-disabled={busy}>{busy ? "Preparing" : `Prepare all ${ids.length}`}{!busy && <Key k="n" />}</button>
     </>
   );
 }

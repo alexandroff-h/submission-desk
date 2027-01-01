@@ -2,7 +2,7 @@ import { after, NextResponse } from "next/server";
 import { ActionError } from "./actions";
 import { AgentError, lookWith } from "./agents";
 import { DocumentError, readFile, sha256 } from "./documents";
-import { saveTyped, scanAllowed } from "./store";
+import { saveOriginal, saveTyped, scanAllowed } from "./store";
 import type { Doc } from "./types";
 
 /** field: the id of the field that needs another look, so the screen can point at it. */
@@ -32,9 +32,10 @@ export const finishLater = (ws: string, id: string, later: Later) =>
 /**
  * The covering note and the files of a form post, as documents. One bad file
  * doesn't stop the others: it comes back without text, and the desk asks for
- * it again. With `later`, nobody waits here for a scan either.
+ * it again. With `later`, nobody waits here for a scan either. With `id`, each
+ * file is also kept as it came, so a person can compare the words with it.
  */
-export async function docsFrom(ws: string, form: FormData, prefix: string, noteKind: "note" | "reply", later?: Later): Promise<Doc[]> {
+export async function docsFrom(ws: string, form: FormData, prefix: string, noteKind: "note" | "reply", later?: Later, id?: string): Promise<Doc[]> {
   const note = String(form.get("note") ?? "").trim();
   const files = form.getAll("files").filter((f): f is File => typeof f !== "string" && f.size > 0);
   if (files.length > 6) throw new DocumentError("Add up to six files at a time.");
@@ -46,11 +47,13 @@ export async function docsFrom(ws: string, form: FormData, prefix: string, noteK
   let known = 0;
   const docs = await Promise.all(
     files.map(async (f, i): Promise<Doc> => {
-      const [fileName, data, id] = [f.name.replace(/[^\p{L}\p{N} ._()&+-]+/gu, " ").trim().slice(-80) || "file", new Uint8Array(await f.arrayBuffer()), `${prefix}file${i + 1}`];
-      const blank = { id, kind: "other" as const, fileName, text: "", sha256: sha256(data) };
+      const [fileName, data, doc] = [f.name.replace(/[^\p{L}\p{N} ._()&+-]+/gu, " ").trim().slice(-80) || "file", new Uint8Array(await f.arrayBuffer()), `${prefix}file${i + 1}`];
+      // The reader of a PDF can empty the bytes it was given, so this takes its own copy first.
+      const kept = id && (await saveOriginal(ws, id, doc, data.slice())) ? { kept: true as const, url: `/api/cases/${id}/files/${doc}` } : {};
+      const blank = { id: doc, kind: "other" as const, fileName, text: "", sha256: sha256(data), ...kept };
       let typing = (_: number) => {};
       const starts = new Promise<number>((r) => (typing = r));
-      const read = readFile(fileName, data, id, look && ((f) => (typing(f.known), look(f)))).catch((e): Doc => {
+      const read = readFile(fileName, data, doc, look && ((f) => (typing(f.known), look(f)))).then((d) => ({ ...d, ...kept })).catch((e): Doc => {
         if (!(e instanceof DocumentError) && !(e instanceof AgentError)) console.error(e);
         return { ...blank, unread: e instanceof DocumentError || e instanceof AgentError ? e.message : `${fileName} couldn't be opened.` };
       });

@@ -1,20 +1,31 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { docName } from "@/lib/evidence";
+import type { Spot } from "@/lib/proof";
 import { tableOf } from "@/lib/schedule";
 import type { Doc, Field } from "@/lib/types";
+import { Key } from "./key";
 
-/** The words to highlight, and which fact asked for them. */
-export type Mark = { doc: string; quote: string; field: Field; key: string };
+/** The place that proves something, and which button asked for it. */
+export type Mark = Omit<Spot, "label"> & { key: string };
 
 const flat = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+/** What a browser can show by itself. Anything else is a download. */
+const shows = (d: Doc) => (!d.url ? null : /\.pdf$/i.test(d.fileName) ? "pdf" : /\.(png|jpe?g)$/i.test(d.fileName) ? "image" : null);
+/** The page of the original that the words are on. */
+const pageOf = (d: Doc, quote: string) => {
+  const line = quote ? d.text.split("\n").findIndex((l) => flat(l).includes(flat(quote))) : -1;
+  return line < 0 || !d.pages ? 1 : Math.max(1, d.pages.filter((start) => start <= line).length);
+};
 
 export function Documents({ docs, mark }: { docs: Doc[]; mark: Mark | null }) {
   const [open, setOpen] = useState(docs[0].id);
+  /** The file as the broker sent it, in place of its text. */
+  const [original, setOriginal] = useState(false);
   const [seen, setSeen] = useState(mark);
   if (mark !== seen) {
     setSeen(mark);
-    if (mark?.doc && docs.some((d) => d.id === mark.doc)) setOpen(mark.doc);
+    if (mark?.doc && docs.some((d) => d.id === mark.doc)) { setOpen(mark.doc); setOriginal(false); }
   }
   const [count, setCount] = useState(docs.length);
   if (docs.length !== count) {
@@ -24,9 +35,9 @@ export function Documents({ docs, mark }: { docs: Doc[]; mark: Mark | null }) {
   const doc = docs.find((d) => d.id === open) ?? docs[0];
   const paper = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!mark) return;
+    if (!mark || original) return;
     paper.current?.querySelector(".marked, .marked-cell")?.scrollIntoView({ block: "center" });
-  }, [mark]);
+  }, [mark, original]);
 
   const move = (e: React.KeyboardEvent) => {
     const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -35,6 +46,10 @@ export function Documents({ docs, mark }: { docs: Doc[]; mark: Mark | null }) {
     setOpen(next.id);
     document.getElementById(`tab-${next.id}`)?.focus();
   };
+  const quote = mark?.doc === doc.id ? (mark.quote ?? "") : "";
+  const kind = shows(doc);
+  const page = kind === "pdf" ? pageOf(doc, quote) : 1;
+  const inText = !quote || flat(doc.text).includes(flat(quote)) || doc.text.split("\n").some((l) => flat(l).includes(flat(quote)));
   return (
     <>
       <div className="pills" role="tablist" aria-label="Documents" onKeyDown={move}>
@@ -46,10 +61,21 @@ export function Documents({ docs, mark }: { docs: Doc[]; mark: Mark | null }) {
       </div>
       <div className="paper" id="paper" role="tabpanel" aria-labelledby={`tab-${doc.id}`} ref={paper}>
         {doc.fileName !== "Email" && (
-          <p className="name"><span>{doc.fileName}</span>{doc.url && <a href={doc.url} target="_blank" rel="noreferrer">Open the original file</a>}</p>
+          <div className="name">
+            <span>{doc.fileName}</span>
+            {kind && <button className="btn small-btn" aria-keyshortcuts="o" data-key="o" onClick={() => setOriginal(!original)}>{original ? "Show the text" : "Show the original"}<Key k="o" /></button>}
+            {doc.url && <a href={page > 1 ? `${doc.url}#page=${page}` : doc.url} target="_blank" rel="noreferrer" download={kind ? undefined : doc.fileName}>{kind ? "Open in a new tab" : "Download the original"}</a>}
+          </div>
         )}
-        {doc.scanned && <p className="warn">This is a scan. The AI typed it out, so compare a figure with the original in the broker&apos;s email before you rely on it.</p>}
-        {doc.pending ? <p role="status">The AI is typing out this scan.</p> : doc.unread ? <p>{doc.unread}</p> : <Body doc={doc} quote={mark?.doc === doc.id ? mark.quote : ""} markKey={mark?.key ?? ""} field={mark?.field} />}
+        {doc.scanned && !original && <p className="warn">This is a scan. The AI typed it out, so compare a figure with the original before you rely on it.</p>}
+        {doc.fileName !== "Email" && !doc.url && !doc.pending && <p className="warn">The demo had no room to keep this original, so only its text is here.</p>}
+        {!inText && !original && !doc.pending && !doc.unread && <p className="warn">The agent gave these words, but they aren&apos;t in this document: “{quote}”.{doc.url && " Compare with the original."}</p>}
+        {original && kind ? (
+          <>
+            {quote && inText && <p className="look">Look for <mark>{quote}</mark>{page > 1 && ` on page ${page}`}</p>}
+            {kind === "pdf" ? <iframe key={`${doc.id} ${page}`} className="original" src={`${doc.url}#page=${page}&view=FitH`} title={`${doc.fileName}, the original`} /> : <img className="original" src={doc.url} alt={`${doc.fileName}, the original`} />}
+          </>
+        ) : doc.pending ? <p role="status">The AI is typing out this scan.</p> : doc.unread ? <p>{doc.unread}</p> : <Body doc={doc} quote={quote} markKey={mark?.key ?? ""} field={mark?.field} />}
       </div>
     </>
   );

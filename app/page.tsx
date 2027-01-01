@@ -1,17 +1,14 @@
 import Link from "next/link";
 import { client } from "@/config/client";
-import { currentPerson } from "@/lib/person";
+import { desk } from "@/lib/desk";
 import { queueOf, waitingFor, type Group } from "@/lib/queue";
-import { getSettings, loadAll } from "@/lib/store";
-import { workspace } from "@/lib/workspace";
 import { ConfirmAll } from "./components/confirm-all";
 import { PrepareAll, PrepareProgress, RowStatus } from "./components/prepare";
 import { ResetButton } from "./components/reset-button";
 
 export default async function Inbox() {
-  const ws = await workspace();
-  const [all, person, { settings }] = await Promise.all([loadAll(ws), currentPerson(), getSettings(ws)]);
-  const groups = queueOf(all, person, settings);
+  const { all, person, settings, team } = await desk();
+  const groups = queueOf(all, person, settings, team);
   const waiting = waitingFor(groups).length;
   const fresh = groups.find((g) => g.key === "new")?.rows ?? [];
   const title = !waiting ? "Nothing waits for you" : fresh.length === waiting ? `${waiting} new ${waiting === 1 ? "submission" : "submissions"}` : `${waiting} ${waiting === 1 ? "file needs" : "files need"} you`;

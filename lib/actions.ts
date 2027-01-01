@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { nextUp, people, roleTitle, type Person } from "../config/client";
-import type { Settings } from "../config/guide";
-import { draftQuote, flagReason, rulesNeed, secondLook, whyNoQuote } from "./advice";
+import { roleTitle, staff, team as everyone, type Member, type Person } from "../config/client";
+import { defaults, type Settings } from "../config/guide";
+import { draftQuote, flagReason, inRecord, rulesNeed, whyNoQuote } from "./advice";
 import { docsOf } from "./agents";
 import { canPress, viewOf } from "./case";
 import { find, newestRound, readTyped } from "./facts";
@@ -9,7 +9,8 @@ import { closeIfAsked } from "./first-reply";
 import { outcomeLabel } from "./format";
 import { createSubmission, declineSubmission, requestQuote, toPolicySystem, type Held } from "./policy-system";
 import { isSofter, redFlagged } from "./rules";
-import { addEvent, getState, nextEntryNumber, saveState } from "./store";
+import { addEvent, changeCase, getState, nextEntryNumber, saveState } from "./store";
+import { freest, holderOf, isTheirs, openFiles } from "./team";
 import { fieldNames, fields, holder, type CaseState, type Doc } from "./types";
 import { docRows, unreadIn } from "./unread";
 import { versionOf } from "./version";
@@ -26,6 +27,7 @@ export const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("named") }),
   z.object({ type: z.literal("wait") }),
   z.object({ type: z.literal("pass") }),
+  z.object({ type: z.literal("take") }),
   z.object({
     type: z.literal("decide"),
     decision: z.enum(["quote", "decline", "refer", "return"], "Choose what happens next."),
@@ -39,18 +41,25 @@ export const Action = z.discriminatedUnion("type", [
 export type Action = z.infer<typeof Action>;
 
 /** Makes one change by a person, after checking that the file is theirs to change. Every change is written to the record. */
-export async function act(ws: string, self: Held, all: Held[], person: Person, action: Action, settings: Settings, fromList = false) {
+export async function act(ws: string, self: Held, all: Held[], person: Person, action: Action, settings: Settings, team: Member[] = everyone, fromList = false) {
   const { submission: sub, state } = self;
-  if (action.type === "dispute") return dispute(ws, self, all, person, action.text, settings);
-  if (holder[state.stage] !== person.role) throw new ActionError(state.stage === "closed" ? "This submission is already decided." : `This submission is with the ${roleTitle[holder[state.stage]!]} now.`);
-  const view = viewOf(self, all, person, settings);
+  if (action.type === "dispute") return dispute(ws, self, all, person, action.text, settings, team);
+  const has = holderOf(state, team);
+  if (action.type === "take") {
+    if (holder[state.stage] !== person.role || !has || state.stage === "broker") throw new ActionError("This submission isn't with a colleague in your role.");
+    await saveState(ws, { ...state, assignee: person.id });
+    return addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: `Took it over from ${has.name}`, detail: null });
+  }
+  if (!isTheirs(state, person, team)) throw new ActionError(state.stage === "closed" ? "This submission is already decided." : `This submission is with ${has?.name ?? `the ${roleTitle[holder[state.stage]!]}`} now.`);
+  const view = viewOf(self, all, person, settings, team);
   // What the suggestion became once a person typed or settled something.
   const moved = view.suggested && view.suggested !== self.state.triage?.recommendation ? view.suggested : undefined;
   person = view.person;
   const payload = toPolicySystem(self, view.facts);
   const at = new Date().toISOString();
   const save = async (next: CaseState, what: string, detail: unknown) => {
-    await saveState(ws, next);
+    // Whoever works on a file that nobody had yet keeps it.
+    await saveState(ws, next.stage === state.stage && next.stage !== "broker" ? { ...next, assignee: person.id } : next);
     await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what, detail });
   };
   const same = (f: { field: string; location: string | null }, a: { field: string; location: string | null }) => f.field === a.field && (f.location ?? "") === (a.location ?? "");
@@ -74,7 +83,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (issue.kind === "duplicate" || rulesNeed(issue, state, view.rules!)) throw new ActionError("The rules need this answer. Type the value, or ask the broker.");
       // Nobody has to say twice that an unreadable file doesn't matter.
       const files = issue.file ? unreadIn(docsOf(self)).filter((u) => u.label === issue.file).map((u) => u.id) : [];
-      return save({ ...state, ...(files.length && { waived: [...(state.waived ?? []), ...files] }), settled: [...(state.settled ?? []), { title: issue.title, reason: action.reason, by: person.name, at }] }, `Settled a question: ${issue.title}`, { reason: action.reason });
+      return save({ ...state, ...(files.length && { waived: [...(state.waived ?? []), ...files] }), settled: [...(state.settled ?? []), { title: issue.title, reason: action.reason, by: person.name, at, ...(issue.words && { words: issue.words }) }] }, `Settled a question: ${issue.title}`, { reason: action.reason });
     }
     case "named": {
       if (view.twins.every((t) => t.settled)) throw new ActionError("No other broker's submission is open here.");
@@ -92,11 +101,11 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (state.stage !== "assistant") throw new ActionError("This submission isn't ready for a mail to the broker.");
       const edited = action.body !== state.checker?.email?.body || action.subject !== state.checker?.email?.subject;
       const asked = { subject: action.subject, body: action.body, by: person.name, at };
-      return save({ ...state, stage: "broker", asked, handover: undefined, firstResponseAt: state.firstResponseAt ?? at }, "Approved the mail to the broker", { ...asked, changedByPerson: edited, confidence: view.confidence, suggestionNow: moved });
+      return save({ ...state, stage: "broker", assignee: undefined, asked, handover: undefined, firstResponseAt: state.firstResponseAt ?? at }, "Approved the mail to the broker", { ...asked, changedByPerson: edited, confidence: inRecord(view.confidence), suggestionNow: moved });
     }
     case "wait": {
       // The automatic reply asked for all of it, so there is nothing new to write.
-      const next = await closeIfAsked(ws, self, all, settings, person);
+      const next = await closeIfAsked(ws, self, all, settings, team, person);
       if (next.stage !== "broker") throw new ActionError("Something is still open that the automatic reply didn't ask for. Write to the broker.");
       return;
     }
@@ -104,16 +113,16 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       if (!state.triage) throw new ActionError("Wait until the agents finish.");
       const { person: to, why } = view.route!;
       const policy = state.policy ?? createSubmission(await nextEntryNumber(ws), payload);
-      return save({ ...state, stage: to.role as CaseState["stage"], policy, handover: undefined, flagged: false }, `Passed to ${to.name}`, { route: why, confidence: view.confidence, suggestionNow: moved, rulesVersion: versionOf(settings), policySystem: policy, sent: payload, facts: snapshot(view.facts), openQuestions: view.open.map((i) => i.title) });
+      return save({ ...state, stage: to.role as CaseState["stage"], assignee: to.id, policy, handover: undefined, flagged: false }, `Passed to ${to.name}`, { route: why, person: whoGotIt(to, team, all), confidence: inRecord(view.confidence), suggestionNow: moved, rulesVersion: versionOf(settings), policySystem: policy, sent: payload, facts: snapshot(view.facts), openQuestions: view.open.map((i) => i.title) });
     }
     case "decide": {
       if (person.role === "assistant") throw new ActionError("An underwriter decides. Pass the file on.");
-      const basis = { reason: action.reason, agentSuggestion: state.triage?.recommendation, confidence: view.confidence, suggestionNow: moved, guideCheck: view.rules, rulesVersion: versionOf(settings), rules: settings, agentVersion: state.triage?.run.version, facts: snapshot(view.facts), documents: docRows(docsOf(self)) };
-      if (action.decision === "return") return save({ ...state, stage: "assistant", handover: { reason: action.reason, by: person.name, at, back: true } }, "Sent back to the assistant", { reason: action.reason });
+      const basis = { reason: action.reason, agentSuggestion: state.triage?.recommendation, confidence: inRecord(view.confidence), suggestionNow: moved, guideCheck: view.rules, rulesVersion: versionOf(settings), rules: settings, agentVersion: state.triage?.run.version, facts: snapshot(view.facts), documents: docRows(docsOf(self)) };
+      if (action.decision === "return") return save({ ...state, stage: "assistant", assignee: view.to.assistant.id, handover: { reason: action.reason, by: person.name, at, back: true } }, `Sent back to ${view.to.assistant.name}`, { reason: action.reason });
       if (action.decision === "refer") {
-        const to = nextUp(person, view.totalValue, settings);
+        const to = view.to.up;
         if (!to) throw new ActionError("Nobody has higher authority than you. Quote, decline or send it back.");
-        return save({ ...state, stage: to.role as "senior" | "chief", handover: { reason: action.reason, by: person.name, at, back: false } }, `Referred to ${to.name}`, basis);
+        return save({ ...state, stage: to.role as "senior" | "chief", assignee: to.id, handover: { reason: action.reason, by: person.name, at, back: false } }, `Referred to ${to.name}`, basis);
       }
       const stop = action.decision === "quote" ? whyNoQuote(view) : "";
       if (stop) throw new ActionError(stop);
@@ -132,43 +141,92 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
 }
 
 /** The broker says a decline is wrong. Dana: any exception goes up, so someone senior looks again. */
-async function dispute(ws: string, self: Held, all: Held[], person: Person, text: string, settings: Settings) {
+async function dispute(ws: string, self: Held, all: Held[], person: Person, text: string, settings: Settings, team: Member[]) {
   const { submission: sub, state } = self;
   if (state.stage !== "closed" || state.final?.decision !== "decline") throw new ActionError("Only a declined submission can get a second look.");
   if (person.role !== "assistant") throw new ActionError("An assistant adds the broker's message.");
-  const to = secondLook(state.final.by, viewOf(self, all, person, settings).totalValue, settings);
+  const to = viewOf(self, all, person, settings, team).to.again;
   const { final, ...rest } = state;
-  await saveState(ws, { ...rest, stage: to.role as CaseState["stage"], flagged: false, ...(state.policy && { policy: { ...state.policy, status: "Draft" as const } }), dispute: { text, at: new Date().toISOString(), earlier: final }, handover: { reason: text, by: sub.broker.name, at: new Date().toISOString(), back: false } });
+  await saveState(ws, { ...rest, stage: to.role as CaseState["stage"], assignee: to.id, flagged: false, ...(state.policy && { policy: { ...state.policy, status: "Draft" as const } }), dispute: { text, at: new Date().toISOString(), earlier: final }, handover: { reason: text, by: sub.broker.name, at: new Date().toISOString(), back: false } });
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: `Broker asked for a second look, sent to ${to.name}`, detail: { message: text, earlierDecision: final } });
 }
 
+/** Why this person and not a colleague, for the record. */
+const whoGotIt = (to: Person, team: Member[], all: Held[]) => {
+  const same = team.filter((p) => p.role === to.role);
+  const n = openFiles(all, to.id);
+  return same.length < 2 ? `${to.name} is the only ${roleTitle[to.role]}` : `${to.name} had the fewest open files (${n}) of ${same.length} people in this role${same.some((p) => p.away) ? `. Away: ${same.filter((p) => p.away).map((p) => p.name).join(", ")}` : ""}`;
+};
+
 /**
- * A red flag needs no assistant: the file goes straight to an underwriter.
- * When the agents agree and a quick look is enough, one press confirms the
- * decline. Otherwise the underwriter opens it and decides.
+ * Gives a prepared file to one person, without anyone pressing a button.
+ * A red flag goes straight to an underwriter, and so does a file with nothing
+ * left to ask: the first person who may decide it. An assistant gets only what
+ * the desk couldn't settle with the broker by itself.
+ * known: the agents saw the rules in force. hold: a person is working on it and
+ * keeps it. Only a red flag still moves it.
  */
-async function sendFlagged(ws: string, self: Held, all: Held[], settings: Settings, what: (name: string, clear: boolean) => string, press: boolean) {
+export async function handOn(ws: string, self: Held, all: Held[], settings: Settings, team: Member[] = everyone, { known = true, hold = false } = {}): Promise<CaseState> {
   const { state, submission } = self;
   // A file that a person sent back, or a broker disputed, stays with the person who has it.
   if (state.stage !== "assistant" || !state.triage || state.dispute || state.handover) return state;
-  const view = viewOf(self, all, people[0], settings);
-  if (!redFlagged(view.rules)) return state;
+  const view = viewOf(self, all, team[0], settings, team);
+  const red = redFlagged(view.rules);
+  const ready = !red && known && !hold && view.outcome !== "ask" && !view.open.length;
+  if (!red && !ready && view.holder) return state;
   // Someone may have changed the file since it was loaded. Then this starts again from what is there now.
   const latest = await getState(ws, submission.id);
-  if (JSON.stringify(latest) !== JSON.stringify(state)) return sendFlagged(ws, { submission, state: latest }, all, settings, what, press);
-  const clear = press && canPress(state, view.rules, view.confidence);
+  if (JSON.stringify(latest) !== JSON.stringify(state)) return handOn(ws, { submission, state: latest }, all, settings, team, { known, hold });
+  const event = async (next: CaseState, who: string, what: string, detail: object) => {
+    await saveState(ws, next);
+    await addEvent(ws, submission, { who, role: "rule", what, detail });
+    return next;
+  };
+  if (!red && !ready) {
+    const to = view.to.assistant;
+    return event({ ...state, assignee: to.id }, "Routing", `Given to ${to.name}`, { person: whoGotIt(to, team, all), openQuestions: view.open.map((i) => i.title), confidence: inRecord(view.confidence) });
+  }
   const to = view.route!.person;
-  const next: CaseState = { ...state, stage: to.role as CaseState["stage"], flagged: clear };
-  await saveState(ws, next);
-  await addEvent(ws, submission, { who: "Red flag", role: "rule", what: what(to.name, clear), detail: { reason: view.rules!.hits.filter((h) => h.outcome === "decline").map((h) => h.text).join(" "), confidence: view.confidence, rulesVersion: versionOf(settings) } });
-  return next;
+  const stage = to.role as CaseState["stage"];
+  const person = whoGotIt(to, team, all);
+  if (red) {
+    const clear = known && canPress(state, view.rules, view.confidence);
+    return event({ ...state, stage, assignee: to.id, flagged: clear }, "Red flag", !known ? `A changed rule sent it to ${to.name}` : clear ? `Sent to ${to.name} to confirm a decline` : `Sent to ${to.name} to decide`, { reason: view.rules!.hits.filter((h) => h.outcome === "decline").map((h) => h.text).join(" "), person, confidence: inRecord(view.confidence), rulesVersion: versionOf(settings) });
+  }
+  const payload = toPolicySystem(self, view.facts);
+  const policy = state.policy ?? createSubmission(await nextEntryNumber(ws), payload);
+  return event({ ...state, stage, assignee: to.id, policy, flagged: false }, "Routing", `Went straight to ${to.name}, because nothing is left to ask`, { route: view.route!.why, person, confidence: inRecord(view.confidence), rulesVersion: versionOf(settings), policySystem: policy, sent: payload, facts: snapshot(view.facts) });
 }
-export const routeFlagged = (ws: string, self: Held, all: Held[], settings: Settings) => sendFlagged(ws, self, all, settings, (name, clear) => (clear ? `Sent to ${name} to confirm a decline` : `Sent to ${name} to decide`), true);
 
 /** A changed rule can put a red flag on a file that was already prepared. An underwriter opens it, because the agents hadn't seen that rule. */
-export const routeNewFlag = (ws: string, self: Held, all: Held[], settings: Settings) => sendFlagged(ws, self, all, settings, (name) => `A changed rule sent it to ${name}`, false);
-export async function routeNewFlags(ws: string, all: Held[], settings: Settings) {
-  for (const self of all) await routeNewFlag(ws, self, all, settings);
+export async function routeNewFlags(ws: string, all: Held[], settings: Settings, team: Member[] = everyone) {
+  let now = all;
+  for (const self of all) {
+    if (self.state.stage !== "assistant" || !self.state.triage || !redFlagged(viewOf(self, now, team[0], settings, team).rules)) continue;
+    const state = await handOn(ws, self, now, settings, team, { known: false });
+    now = now.map((h) => (h.submission.id === self.submission.id ? { ...h, state } : h));
+  }
+}
+
+/** Someone is away or has left, so colleagues take their open files. */
+export async function shareOut(ws: string, all: Held[], from: Member, by: Person, team: Member[]) {
+  let now = all;
+  let moved = 0;
+  for (const { submission, state } of all.filter((h) => h.state.assignee === from.id && h.state.stage !== "closed" && h.state.stage !== "broker")) {
+    const to = freest(from.role, staff(defaults, team), now, from.id);
+    // With no colleague in the role it stays. A higher role gets it only when its rules say so.
+    if (!to || to.role !== from.role || to.away) break;
+    await changeCase(ws, submission.id, async () => {
+      const latest = await getState(ws, submission.id);
+      if (latest.assignee !== from.id || latest.stage !== state.stage) return;
+      const next = { ...latest, assignee: to.id };
+      await saveState(ws, next);
+      await addEvent(ws, submission, { who: by.name, role: roleTitle[by.role], what: `Moved from ${from.name} to ${to.name}`, detail: { person: whoGotIt(to, team, now) } });
+      now = now.map((h) => (h.submission.id === submission.id ? { ...h, state: next } : h));
+      moved++;
+    });
+  }
+  return moved;
 }
 
 const snapshot = (facts: ReturnType<typeof viewOf>["facts"]) => facts.map((f) => ({ fact: fields[f.field].label, location: f.location, value: f.value, source: f.by ? `corrected by ${f.by}` : `${f.doc}: "${f.quote}"`, foundInDocument: f.by ? null : f.found }));
@@ -179,6 +237,16 @@ export function canAddReply(state: CaseState, person: Person) {
 /** Adds what the broker sent back. The agents start again with every document. */
 export async function addReply(ws: string, { submission: sub, state }: Held, person: Person, docs: Doc[]) {
   canAddReply(state, person);
-  await saveState(ws, { ...state, stage: "assistant", replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false, repliedAt: new Date().toISOString() });
+  await saveState(ws, { ...state, stage: "assistant", assignee: undefined, handover: undefined, replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false, repliedAt: new Date().toISOString() });
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: "Added the broker's reply", detail: { documents: docs.map((d) => ({ name: d.fileName, sha256: d.sha256 })) } });
+}
+
+/** The broker says an automatic question is wrong, for example because the answer is in the files. A person looks, and the agents don't run again. */
+export async function askPerson(ws: string, self: Held, all: Held[], text: string, settings: Settings, team: Member[] = everyone) {
+  const { submission: sub, state } = self;
+  if (state.stage !== "broker") throw new ActionError(state.stage === "closed" ? "This one is decided already. Reply to our last message and tell us what we missed." : "A person has your files already.");
+  const to = viewOf(self, all, team[0], settings, team).to.assistant;
+  const at = new Date().toISOString();
+  await saveState(ws, { ...state, stage: "assistant", assignee: to.id, handover: { reason: text || "They say that the answer is in the files already.", by: sub.broker.name, at, back: true, check: true } });
+  await addEvent(ws, sub, { who: `${sub.broker.name}, ${sub.broker.firm}`, role: "broker", what: `Asked for a person to check, given to ${to.name}`, detail: { message: text || null, person: whoGotIt(to, team, all) } });
 }

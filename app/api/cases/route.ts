@@ -37,7 +37,7 @@ export const POST = (request: Request) =>
     const input = Input.safeParse(Object.fromEntries(["name", "firm", "subject"].map((k) => [k, String(form.get(k) ?? "")])));
     if (!input.success) return fail(input.error.issues[0].message, 400, String(input.error.issues[0].path[0]));
     const later: Later = [];
-    const docs = await docsFrom(ws, form, "", "note", later);
+    const docs = await docsFrom(ws, form, "", "note", later, id);
     finishLater(ws, id, later);
     if (!docs.length) return fail("Add at least one file or the broker's message.", 400, "note");
     const { name, firm, subject } = input.data;

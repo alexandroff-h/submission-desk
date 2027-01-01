@@ -13,10 +13,10 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
     const [ws, person, { id }] = await Promise.all([workspace(), currentPerson(), ctx.params]);
     const found = await changeCase(ws, id, async () => {
       const before = await loadCase(ws, id);
-      if (before.self) await act(ws, before.self, before.all, person, action.data, before.settings);
+      if (before.self) await act(ws, before.self, before.all, person, action.data, before.settings, before.team);
       return Boolean(before.self);
     });
     if (!found) return fail("This submission doesn't exist any more.", 404);
-    const { all, self, settings } = await loadCase(ws, id);
-    return NextResponse.json(viewOf(self!, all, person, settings));
+    const { all, self, settings, team } = await loadCase(ws, id);
+    return NextResponse.json(viewOf(self!, all, person, settings, team));
   });

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/app/components/print-button";
 import { docsOf } from "@/lib/agents";
-import { people } from "@/config/client";
 import { loadCase, viewOf } from "@/lib/case";
 import { between, outcomeLabel, stamp } from "@/lib/format";
 import { identity } from "@/lib/policy-system";
@@ -17,11 +16,11 @@ export const metadata: Metadata = { title: "Record" };
 
 export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   const ws = await workspace();
-  const { all, self, settings } = await loadCase(ws, (await params).id);
+  const { all, self, settings, team } = await loadCase(ws, (await params).id);
   if (!self) notFound();
   const { submission: sub, state } = self;
   // A decided file keeps the suggestion as it was at that moment.
-  const view = viewOf(self, all, people[0], settings);
+  const view = viewOf(self, all, team[0], settings, team);
   const said = state.final?.suggested ?? (state.triage && view.suggested && view.confidence ? { outcome: state.triage.recommendation, now: view.suggested === state.triage.recommendation ? undefined : view.suggested, sure: view.confidence.score } : null);
   const events = await getEvents(ws, sub);
   const intact = recordIntact(events);
@@ -76,6 +75,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         {docsOf(self).map((d) => (
           <details key={d.id}>
             <summary>{docLabel[d.kind]}, {d.fileName}{docNote(d) && `, ${docNote(d)}`}</summary>
+            {d.url && <p><a href={d.url} target="_blank" rel="noreferrer">Open the original file</a></p>}
             <p className="sent">{d.text || d.unread}</p>
             <p className="hash">File fingerprint (SHA-256) {d.sha256}</p>
           </details>

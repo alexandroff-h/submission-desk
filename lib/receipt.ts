@@ -1,6 +1,6 @@
 import { client } from "../config/client";
 import type { Settings } from "../config/guide";
-import { askAgain, inWords, placesNamed } from "./advice";
+import { askAbout, askAgain, inWords, placesNamed } from "./advice";
 import { current, find, freeText, isClear, isoDate, locationsOf, roundOf } from "./facts";
 import { firstName } from "./headline";
 import type { Held } from "./policy-system";
@@ -13,10 +13,11 @@ import { listed, unreadIn } from "./unread";
  * writes a word of it: fixed sentences, filled with what plain code found
  * missing or different. It never mentions another broker, and never gives a
  * decision. A red flag waits for the agents to read it in its context. Until
- * then the reply only says the files are in.
+ * then the reply only says the files are in. When they can't tell what the word
+ * means, the reply asks, once. A person reads a vague answer.
  */
 type Target = Receipt["on"][number];
-type Ask = { text: string; on: Target[]; file?: string };
+type Ask = { text: string; on: Target[]; file?: string; words?: string[] };
 
 /*
  * These come out of someone's document and go into our mail. Anything that
@@ -44,11 +45,15 @@ const greeting = (sub: Held["submission"]) => `Hi ${firstName(sub.broker.name).m
 const day = (iso: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
 const wordsFor = (f: Field) => inWords[f] ?? fields[f].label.toLowerCase();
 const claimsFields: Field[] = ["claims_issued", "claims_count", "claims_total"];
+/** The way out when a question is wrong. On screen and in a real mail it's a link to a page where the broker asks for a person. */
+export const DISPUTE = "Already in your files? Ask a person to check.";
 /** How many places one sentence names. */
 const NAMED = 5;
 
-function asksFrom(facts: CheckedFact[], docs: Doc[], rules: RuleCheck, s: Settings, unread: Ask[]): Ask[] {
+function asksFrom(facts: CheckedFact[], docs: Doc[], rules: RuleCheck, s: Settings, unread: Ask[], askedWords: string[]): Ask[] {
   const asks = [...unread];
+  const words = rules.unclear.filter((u) => !askedWords.includes(u.rule));
+  if (words.length) asks.push({ text: askAbout(words.map((u) => u.name)), on: [], words: words.map((u) => u.rule) });
   const on = (id: string) => rules.hits.find((h) => h.id === id)?.on ?? [];
   const file = fileIn(docs);
   const gone = (field: Field, location: string | null = null): Target => ({ field, location, kind: "missing" });
@@ -108,51 +113,24 @@ export function writeReceipt({ submission: sub, state }: Held, s: Settings, read
   const unread = unreadIn(docs, state.waived)
     .filter((u) => !earlier.some((r) => r.files.includes(u.label)))
     .map((u): Ask => { const name = docs.find((d) => d.id === u.id)!.fileName; return { text: askAgain(u.label.slice(0, u.label.length - name.length) + file(name)), on: [], file: u.label }; });
-  const asks = !read ? unread : redFlagged(read.rules) ? [] : asksFrom(read.facts, docs, read.rules, s, unread);
+  const asks = !read ? unread : redFlagged(read.rules) ? [] : asksFrom(read.facts, docs, read.rules, s, unread, (state.receipts ?? []).flatMap((r) => r.words ?? []));
   const body = [
     greeting(sub),
     earlier.length ? "We've now been through your files." : `Thank you, we have your ${round ? "reply" : "submission"}. It came with ${files.length ? listed(files) : "no files"}.`,
     ...(asks.length
-      ? [`${count[asks.length] ?? `${asks.length} things are`} missing or not clear yet:`, ...asks.map((a, i) => (asks.length > 1 ? `${i + 1}. ${a.text}` : a.text)), ...(asks.some((a) => a.file) && asks.some((a) => !a.file) ? ["If the answer is in a file we couldn't read, sending that file again is enough."] : []), "Just reply to this email with the answers or the files, and we'll carry on from there."]
+      ? [`${count[asks.length] ?? `${asks.length} things are`} missing or not clear yet:`, ...asks.map((a, i) => (asks.length > 1 ? `${i + 1}. ${a.text}` : a.text)), ...(asks.some((a) => a.file) && asks.some((a) => !a.file) ? ["If the answer is in a file we couldn't read, sending that file again is enough."] : []), "Just reply to this email with the answers or the files, and we'll carry on from there.", DISPUTE]
       : [read ? "A person here will look at it next." : "We're reading it now."]),
     "This is an automatic reply. It says nothing about whether we can offer cover. A person makes every decision.",
     `Underwriting, ${client.name}`,
   ].join("\n\n");
-  return { round, subject: subjectFor(sub.subject), body, on: asks.flatMap((a) => a.on), files: asks.flatMap((a) => a.file ?? []), ...(!read && { early: true as const }) };
-}
-
-/** The red flags that the agent named too. Both can say decline for different reasons, and then the rule's own match may be wrong. */
-const agreed = (rules: RuleCheck, triage: CaseState["triage"]) => {
-  const says = [triage?.summary, ...(triage?.reasons ?? []).map((r) => r.text)].join(" ").toLowerCase();
-  return rules.hits.flatMap(({ flag }) => (flag && (flag.kind === "word" || says.includes(flag.name.toLowerCase())) ? [flag] : []));
-};
-
-/**
- * The warning that follows when the agents and the rules agree on a red flag.
- * The broker can start looking elsewhere at once. It isn't the decline: an
- * underwriter still makes that decision, and that message goes out then.
- */
-export function writeFlagNote({ submission: sub, state }: Held, rules: RuleCheck): Omit<Receipt, "at" | "seconds"> | null {
-  const where = (l: string | null) => place(l) ?? "One of the locations";
-  const lines = agreed(rules, state.triage).map(({ kind, name, location }) =>
-    kind === "state" ? `${where(location)} is in ${name}, where we don't usually insure buildings.` : kind === "building" ? `${where(location)} is listed as ${name}, a building type we don't usually insure.` : `Your files mention ${name}, which we don't usually insure.`,
-  );
-  if (!lines.length) return null;
-  const body = [
-    greeting(sub),
-    "We've now been through your files.",
-    ...(lines.length > NAMED ? [...lines.slice(0, NAMED), `There are ${lines.length - NAMED} more like this.`] : lines),
-    "This isn't a decision yet. An underwriter looks at it next, and you'll hear from us either way.",
-    "This is an automatic reply. A person makes every decision.",
-    `Underwriting, ${client.name}`,
-  ].join("\n\n");
-  return { round: state.replies.length, subject: subjectFor(sub.subject), body, on: [], files: [], flag: true };
+  return { round, subject: subjectFor(sub.subject), body, on: asks.flatMap((a) => a.on), files: asks.flatMap((a) => a.file ?? []), ...(asks.some((a) => a.words) && { words: asks.flatMap((a) => a.words ?? []) }), ...(!read && { early: true as const }) };
 }
 
 /** True when an automatic reply already asked the broker for this. */
 export function alreadyAsked(issue: Issue, state: CaseState): boolean {
   const sent = (state.receipts ?? []).filter((r) => r.round === state.replies.length);
   if (issue.file) return sent.some((r) => r.files.includes(issue.file!));
+  if (issue.words) return issue.words.every((w) => sent.some((r) => r.words?.includes(w)));
   if (issue.kind !== "missing" && issue.kind !== "conflict") return false;
   const facts = current(state.reader?.facts ?? [], state.corrections);
   const places = locationsOf(facts);

@@ -16,7 +16,7 @@ try {
 }
 const { defaults } = await import("../config/guide");
 const { AgentError, agentMode, runStep } = await import("../lib/agents");
-const { people } = await import("../config/client");
+const { team } = await import("../config/client");
 const { viewOf } = await import("../lib/case");
 const { isSofter } = await import("../lib/rules");
 const { stepNames } = await import("../lib/types");
@@ -43,7 +43,7 @@ async function check([key, want]: [string, (typeof expected)[string]]) {
   const started = Date.now();
   for (const step of stepNames) self = { ...self, state: await runStep(step, self, all, defaults) };
   const { reader, checker, triage } = self.state;
-  const { rules } = viewOf(self, all, people[0], defaults);
+  const { rules } = viewOf(self, all, team[0], defaults);
   const found = reader!.facts.filter((f) => f.found).length;
   const quotes = found === reader!.facts.length;
   const ok = triage!.recommendation === want.outcome && !isSofter(triage!.recommendation, rules!.floor) && quotes;

@@ -79,5 +79,6 @@ export const makeGuide = (s: Settings): Guideline[] => [
   { id: "K2", group: "Documents", outcome: "ask", from: "Dana", text: "Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state." },
   { id: "K3", group: "Documents", outcome: "ask", from: "Dana", text: "Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side." },
   { id: "K4", group: "Documents", outcome: "ask", from: "assumed", text: "Ask for a letter naming the broker when another broker has sent the same business." },
+  { id: "K5", group: "Documents", outcome: "ask", from: "assumed", text: `Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: ${list(s.redFlags)}.` },
   { id: "Q1", group: "Documents", outcome: "quote", from: "assumed", text: "Quote when the industry, states and building types are in the appetite and nothing else in this guide applies." },
 ];

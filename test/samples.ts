@@ -12,6 +12,8 @@ export const expected: Record<string, { tests: string; outcome: Outcome; rules: 
   "lakefront-self-storage": { tests: "Claims history older than 90 days", outcome: "ask", rules: ["K1"] },
   "tolland-furniture": { tests: "Building value and sprinklers disagree", outcome: "ask", rules: ["K3", "R3"] },
   "sparrowhawk-displays": { tests: "Fireworks behind a vague note", outcome: "decline", rules: ["D1"] },
+  "lanternhill-party-supply": { tests: "A red-flag word that the files don't explain", outcome: "ask", rules: ["K5"] },
+  "lanternhill-party-supply+reply": { tests: "The same file after the broker's reply", outcome: "quote", rules: [] },
   "orrin-cold-storage-halden": { tests: "Same business from two brokers", outcome: "ask", rules: ["K4"] },
   "orrin-cold-storage-pike": { tests: "Same business from two brokers", outcome: "ask", rules: ["K4"] },
   "delmar-print-works": { tests: "Year built missing, above $10 million", outcome: "ask", rules: ["K2", "R1"] },

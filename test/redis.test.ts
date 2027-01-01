@@ -16,7 +16,7 @@ const server = createServer((req, res) => {
       GET: () => data.get(k) ?? null, SET: () => (rest.includes("NX") && data.has(k) ? null : (data.set(k, rest[0]), "OK")), RPUSH: () => list().push(rest[0]), LRANGE: () => data.get(k) ?? [],
       // The one script the store sends: add lines only when the list is as long as the caller thinks.
       EVAL: () => { const [, name, length, , ...items] = rest; const now = data.get(name) ?? []; return now.length === length ? (data.set(name, [...now, ...items]), 1) : 0; },
-      EXPIRE: () => 1, INCR: () => (data.set(k, (data.get(k) ?? 0) + 1), data.get(k)), DEL: () => [k, ...rest].forEach((x) => data.delete(x)),
+      EXPIRE: () => 1, INCRBY: () => (data.set(k, (data.get(k) ?? 0) + Number(rest[0])), data.get(k)), DEL: () => [k, ...rest].forEach((x) => data.delete(x)),
     };
     const ok = req.headers.authorization === "Bearer secret";
     res.writeHead(ok ? 200 : 401, { "Content-Type": "application/json" });

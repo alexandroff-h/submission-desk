@@ -10,6 +10,7 @@ import { identity } from "@/lib/policy-system";
 import { describe, factRows } from "@/lib/record-text";
 import { getEvents, recordIntact } from "@/lib/store";
 import { docLabel } from "@/lib/types";
+import { docNote } from "@/lib/unread";
 import { workspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Record" };
@@ -43,7 +44,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       <section className="block">
         <h2>In short</h2>
         <dl className="sum">
-          <div><dt>Information used</dt><dd>{docsOf(self).map((d) => (d.kind === "other" ? d.fileName : docLabel[d.kind])).join(", ")}{state.corrections.length > 0 && `. ${state.corrections.length} ${state.corrections.length === 1 ? "value" : "values"} corrected by a person`}</dd></div>
+          <div><dt>Information used</dt><dd>{docsOf(self).map((d) => (d.kind === "other" ? d.fileName : docLabel[d.kind]) + (docNote(d) && ` (${docNote(d)})`)).join(", ")}{state.corrections.length > 0 && `. ${state.corrections.length} ${state.corrections.length === 1 ? "value" : "values"} corrected by a person`}</dd></div>
           <div><dt>What the agents suggested</dt><dd>{state.triage ? `${outcomeLabel[said?.outcome ?? state.triage.recommendation]}${said && !said.now ? `, ${said.sure}% sure` : ""}. ${state.triage.summary}${said?.now ? ` After a person's changes: ${outcomeLabel[said.now].toLowerCase()}, ${said.sure}% sure.` : ""}` : "Not prepared yet"}</dd></div>
           <div><dt>Who decided</dt><dd>{state.final ? `${state.final.by}, ${stamp(state.final.at)}` : "Nobody yet"}</dd></div>
           <div><dt>Decision and why</dt><dd>{state.final ? `${state.final.decision === "quote" ? "Quote" : "Decline"}. ${state.final.reason}${state.final.filledIn ? " The rule filled in this reason, and the person confirmed it." : ""}` : "Not decided yet"}</dd></div>
@@ -74,8 +75,8 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         <h2>Documents used</h2>
         {docsOf(self).map((d) => (
           <details key={d.id}>
-            <summary>{docLabel[d.kind]}, {d.fileName}</summary>
-            <p className="sent">{d.text}</p>
+            <summary>{docLabel[d.kind]}, {d.fileName}{docNote(d) && `, ${docNote(d)}`}</summary>
+            <p className="sent">{d.text || d.unread}</p>
             <p className="hash">File fingerprint (SHA-256) {d.sha256}</p>
           </details>
         ))}

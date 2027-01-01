@@ -1,6 +1,7 @@
 /**
  * Makes the sample files (real PDFs and spreadsheets) in public/samples and
- * reads them back into samples/data.json with the app's own reader.
+ * reads them back with the app's own reader: the inbox into samples/data.json,
+ * and the mail that a visitor can send into samples/mail.json.
  * Run it after a change here: npm run samples
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,6 +15,8 @@ type Spec = {
   id: string; hoursAgo: number; broker: { name: string; firm: string }; subject: string; note: string;
   insured: string; operations: string; start: string; revenue: number; staff: number; limit: number; claimsLine: string; claimsIssued?: string; formBuildings?: number;
   locations: Loc[]; claims: { date: string; cause: string; paid: number }[] | null; claimsInsurer: string;
+  /** It isn't in the inbox. A visitor sends it from the test page. Its application is a fillable form. */
+  mail?: true;
   reply?: { text: string; claims: { date: string; cause: string; paid: number }[] };
 };
 const usd = (n: number) => "$" + n.toLocaleString("en-US");
@@ -201,6 +204,24 @@ Pike and Lowe`,
     locations: [{ town: "Covington", address: "58 Cooper Row, Covington, KY", built: 2014, area: 18_500, construction: "Masonry", sprinklers: "Yes", building: 2_700_000, contents: 1_900_000, income: 600_000 }],
     claims: [], claimsInsurer: "Northfold Insurance",
   },
+  {
+    id: "marlow-bakery", mail: true, hoursAgo: 0, broker: { name: "Paul Denner", firm: "Carrow Partners" }, subject: "Marlow Street Bakery, new submission",
+    note: `Hi team,
+
+Marlow Street Bakery Inc bakes bread for shops and cafes around Columbus. They bought a second building in Akron last spring and want property and general liability for both from 1 March 2027.
+
+The application and their schedule are attached. I'm at my desk until five if you need anything.
+
+Paul Denner
+Carrow Partners`,
+    insured: "Marlow Street Bakery Inc", operations: "Baking of bread for shops and cafes", start: "03/01/2027", revenue: 8_600_000, staff: 64, limit: 1_000_000, claimsLine: "", formBuildings: 3_900_000,
+    locations: [
+      { town: "Columbus", address: "1420 Marlow Street, Columbus, OH", built: 1998, area: 31_000, construction: "Masonry", sprinklers: "Yes", building: 2_400_000, contents: 1_500_000, income: 500_000 },
+      { town: "Akron", address: "66 Canal Court, Akron, OH", built: null, area: 17_500, construction: "Steel frame", sprinklers: "Yes", building: 1_200_000, contents: 700_000, income: 200_000 },
+    ],
+    claims: null, claimsInsurer: "Bramwell Mutual",
+    reply: { text: "Hi, that was quick. The claims history from Bramwell Mutual is attached.\nThe Akron building was built in 2004.\nThe schedule is right: the buildings are worth $3,600,000 together.\nPaul", claims: [{ date: "08/22/2024", cause: "Oven fire, Columbus", paid: 18_700 }] },
+  },
 ];
 
 const value = (l: Loc) => l.building + l.contents + l.income;
@@ -234,6 +255,46 @@ function pdf(title: string, rows: [string, string][], foot: string, table?: stri
   });
 }
 
+/** A standard form, filled in on a computer: what was typed and ticked sits in form fields, not in the text of the page. */
+function fillable(s: Spec) {
+  return new Promise<Buffer>((done) => {
+    const doc = new PDFDocument({ size: "LETTER", margin: 48, info: { Title: "Commercial insurance application", CreationDate: new Date("2026-12-30T09:00:00Z") } });
+    const parts: Buffer[] = [];
+    doc.on("data", (d) => parts.push(d));
+    doc.on("end", () => done(Buffer.concat(parts)));
+    doc.font("Helvetica-Bold").fontSize(15).text("Commercial insurance application", 48, 48);
+    doc.font("Helvetica");
+    doc.initForm();
+    const box = (name: string, label: string, v: string, x: number, y: number, w: number) => {
+      doc.rect(x, y, w, 34).lineWidth(0.5).strokeColor("#888").stroke();
+      doc.fontSize(7).fillColor("#333").text(label, x + 4, y + 3, { lineBreak: false });
+      doc.formText(name, x + 2, y + 13, w - 4, 18, { value: v, fontSize: 10 });
+    };
+    const tick = (name: string, label: string, on: boolean, x: number, y: number) => {
+      doc.formCheckbox(name, x, y, 10, 10, on ? { value: "Yes", defaultValue: "Yes" } as never : {});
+      doc.fontSize(9).fillColor("#000").text(label, x + 15, y + 1, { lineBreak: false });
+    };
+    box("insured", "Named insured", s.insured, 48, 84, 300);
+    box("start", "Proposed effective date", s.start, 348, 84, 216);
+    box("business", "Description of operations", s.operations, 48, 118, 516);
+    box("broker", "Agency", s.broker.firm, 48, 152, 300);
+    box("staff", "Full-time employees", String(s.staff), 348, 152, 216);
+    doc.fontSize(9).fillColor("#000").text("Lines of business", 48, 200, { lineBreak: false });
+    tick("property", "Property", true, 48, 216);
+    tick("liability", "General liability", true, 150, 216);
+    tick("auto", "Business auto", false, 270, 216);
+    tick("umbrella", "Umbrella", false, 380, 216);
+    box("revenue", "Annual revenue", usd(s.revenue), 48, 244, 172);
+    box("limit", "Limit per occurrence", usd(s.limit), 220, 244, 172);
+    box("sites", "Number of premises", String(s.locations.length), 392, 244, 172);
+    box("buildings", "Buildings, total value", usd(s.formBuildings ?? sum(s, "building")), 48, 278, 258);
+    box("tiv", "Total insured value", usd(total(s)), 306, 278, 258);
+    box("claims", "Claims in the last five years", s.claimsLine, 48, 312, 516);
+    doc.fontSize(8).fillColor("#555").text("Made-up document for a demonstration. Not a real business or broker.", 48, 370, { lineBreak: false });
+    doc.end();
+  });
+}
+
 const claimsPdf = (s: Spec, claims: { date: string; cause: string; paid: number }[]) =>
   pdf(
     "Claims history",
@@ -249,7 +310,7 @@ for (const s of specs) {
   const dir = `public/samples/${s.id}`;
   mkdirSync(dir, { recursive: true });
   const files: [string, Buffer][] = [
-    ["application.pdf", await pdf("Commercial insurance application", [["Insured", s.insured], ["Business", s.operations], ["Cover requested", "Property and general liability"], ["Cover starts", s.start], ["Number of locations", String(s.locations.length)], ["Buildings, total value", usd(s.formBuildings ?? sum(s, "building"))], ["Total insured value", usd(total(s))], ["Yearly revenue", usd(s.revenue)], ["Employees", String(s.staff)], ["Liability limit, per claim", usd(s.limit)], ["Claims in the last five years", s.claimsLine], ["Broker", `${s.broker.name}, ${s.broker.firm}`]], "Made-up document for a demonstration. Not a real business or broker.")],
+    ["application.pdf", s.mail ? await fillable(s) : await pdf("Commercial insurance application", [["Insured", s.insured], ["Business", s.operations], ["Cover requested", "Property and general liability"], ["Cover starts", s.start], ["Number of locations", String(s.locations.length)], ["Buildings, total value", usd(s.formBuildings ?? sum(s, "building"))], ["Total insured value", usd(total(s))], ["Yearly revenue", usd(s.revenue)], ["Employees", String(s.staff)], ["Liability limit, per claim", usd(s.limit)], ["Claims in the last five years", s.claimsLine], ["Broker", `${s.broker.name}, ${s.broker.firm}`]], "Made-up document for a demonstration. Not a real business or broker.")],
   ];
   const header = ["Location", "Address", "Year built", "Floor area, sq ft", "Construction", "Sprinklers", "Building", "Contents", "Lost income", "Total"];
   const cell = (v: string | number | null) => (v === null ? null : typeof v === "number" ? { value: v, type: Number } : { value: v, type: String });
@@ -268,6 +329,10 @@ for (const s of specs) {
     writeFileSync(`${dir}/reply-claims-history.pdf`, data);
     const read = await readFile("reply-claims-history.pdf", new Uint8Array(data), "reply-1");
     sampleReply = { ...read, kind: "reply", text: `${s.reply.text}\n\n${read.text}`, url: `/samples/${s.id}/reply-claims-history.pdf` };
+  }
+  if (s.mail) {
+    writeFileSync("samples/mail.json", JSON.stringify({ id: s.id, broker: s.broker, subject: s.subject, docs, sampleReply }, null, 1));
+    continue;
   }
   out.push({ id: s.id, hoursAgo: s.hoursAgo, broker: s.broker, subject: s.subject, docs, sample: true, sampleReply });
 }

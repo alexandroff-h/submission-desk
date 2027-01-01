@@ -4,12 +4,14 @@ import type { Settings } from "../config/guide";
 import { draftQuote, flagReason, rulesNeed, secondLook, whyNoQuote } from "./advice";
 import { docsOf } from "./agents";
 import { canPress, viewOf } from "./case";
-import { find, readTyped } from "./facts";
+import { find, newestRound, readTyped } from "./facts";
+import { closeIfAsked } from "./first-reply";
 import { outcomeLabel } from "./format";
 import { createSubmission, declineSubmission, requestQuote, toPolicySystem, type Held } from "./policy-system";
 import { isSofter, redFlagged } from "./rules";
 import { addEvent, getState, nextEntryNumber, saveState } from "./store";
 import { fieldNames, fields, holder, type CaseState, type Doc } from "./types";
+import { docRows, unreadIn } from "./unread";
 import { versionOf } from "./version";
 
 /** An error whose message is meant for the person on screen. */
@@ -22,6 +24,7 @@ export const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ask"), subject: z.string().trim().min(3, "Add a subject.").max(200), body: z.string().trim().min(20, "The message is too short. Say what you need from the broker.").max(5000) }),
   z.object({ type: z.literal("settle"), title: z.string().max(300), reason }),
   z.object({ type: z.literal("named") }),
+  z.object({ type: z.literal("wait") }),
   z.object({ type: z.literal("pass") }),
   z.object({
     type: z.literal("decide"),
@@ -58,7 +61,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       const before = find(view.facts, action.field, action.location).map((f) => f.value);
       const typed = readTyped(action.field, action.value);
       if (typeof typed === "string") throw new ActionError(typed);
-      const fact = { field: action.field, location: action.location, ...typed, doc: "", quote: "", found: true, by: person.name, round: state.replies.length };
+      const fact = { field: action.field, location: action.location, ...typed, doc: "", quote: "", found: true, by: person.name, round: newestRound(state.replies) };
       return save({ ...state, corrections: [...state.corrections.filter((c) => !same(c, action)), fact], stale: true }, `Corrected ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, { before, after: typed.value });
     }
     case "undo": {
@@ -69,7 +72,9 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       const issue = view.open.find((i) => i.title === action.title);
       if (!issue) throw new ActionError("This question is already settled.");
       if (issue.kind === "duplicate" || rulesNeed(issue, state, view.rules!)) throw new ActionError("The rules need this answer. Type the value, or ask the broker.");
-      return save({ ...state, settled: [...(state.settled ?? []), { title: issue.title, reason: action.reason, by: person.name, at }] }, `Settled a question: ${issue.title}`, { reason: action.reason });
+      // Nobody has to say twice that an unreadable file doesn't matter.
+      const files = issue.file ? unreadIn(docsOf(self)).filter((u) => u.label === issue.file).map((u) => u.id) : [];
+      return save({ ...state, ...(files.length && { waived: [...(state.waived ?? []), ...files] }), settled: [...(state.settled ?? []), { title: issue.title, reason: action.reason, by: person.name, at }] }, `Settled a question: ${issue.title}`, { reason: action.reason });
     }
     case "named": {
       if (view.twins.every((t) => t.settled)) throw new ActionError("No other broker's submission is open here.");
@@ -89,6 +94,12 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
       const asked = { subject: action.subject, body: action.body, by: person.name, at };
       return save({ ...state, stage: "broker", asked, handover: undefined, firstResponseAt: state.firstResponseAt ?? at }, "Approved the mail to the broker", { ...asked, changedByPerson: edited, confidence: view.confidence, suggestionNow: moved });
     }
+    case "wait": {
+      // The automatic reply asked for all of it, so there is nothing new to write.
+      const next = await closeIfAsked(ws, self, all, settings, person);
+      if (next.stage !== "broker") throw new ActionError("Something is still open that the automatic reply didn't ask for. Write to the broker.");
+      return;
+    }
     case "pass": {
       if (!state.triage) throw new ActionError("Wait until the agents finish.");
       const { person: to, why } = view.route!;
@@ -97,7 +108,7 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
     }
     case "decide": {
       if (person.role === "assistant") throw new ActionError("An underwriter decides. Pass the file on.");
-      const basis = { reason: action.reason, agentSuggestion: state.triage?.recommendation, confidence: view.confidence, suggestionNow: moved, guideCheck: view.rules, rulesVersion: versionOf(settings), rules: settings, agentVersion: state.triage?.run.version, facts: snapshot(view.facts), documents: docsOf(self).map((d) => ({ name: d.fileName, sha256: d.sha256 })) };
+      const basis = { reason: action.reason, agentSuggestion: state.triage?.recommendation, confidence: view.confidence, suggestionNow: moved, guideCheck: view.rules, rulesVersion: versionOf(settings), rules: settings, agentVersion: state.triage?.run.version, facts: snapshot(view.facts), documents: docRows(docsOf(self)) };
       if (action.decision === "return") return save({ ...state, stage: "assistant", handover: { reason: action.reason, by: person.name, at, back: true } }, "Sent back to the assistant", { reason: action.reason });
       if (action.decision === "refer") {
         const to = nextUp(person, view.totalValue, settings);
@@ -162,9 +173,12 @@ export async function routeNewFlags(ws: string, all: Held[], settings: Settings)
 
 const snapshot = (facts: ReturnType<typeof viewOf>["facts"]) => facts.map((f) => ({ fact: fields[f.field].label, location: f.location, value: f.value, source: f.by ? `corrected by ${f.by}` : `${f.doc}: "${f.quote}"`, foundInDocument: f.by ? null : f.found }));
 
+export function canAddReply(state: CaseState, person: Person) {
+  if (state.stage !== "broker" || person.role !== "assistant") throw new ActionError("This submission isn't waiting for the broker.");
+}
 /** Adds what the broker sent back. The agents start again with every document. */
 export async function addReply(ws: string, { submission: sub, state }: Held, person: Person, docs: Doc[]) {
-  if (state.stage !== "broker" || person.role !== "assistant") throw new ActionError("This submission isn't waiting for the broker.");
-  await saveState(ws, { ...state, stage: "assistant", replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false });
+  canAddReply(state, person);
+  await saveState(ws, { ...state, stage: "assistant", replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false, repliedAt: new Date().toISOString() });
   await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: "Added the broker's reply", detail: { documents: docs.map((d) => ({ name: d.fileName, sha256: d.sha256 })) } });
 }

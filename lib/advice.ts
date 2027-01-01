@@ -1,6 +1,6 @@
 import { nextUp, people, staff, type Person } from "../config/client";
 import { stateNames, type Outcome, type Settings } from "../config/guide";
-import { current, find, freeText, isClear, locationsOf, num, stateOf } from "./facts";
+import { current, find, freeText, isClear, locationsOf, newestRound, num, stateOf } from "./facts";
 import { money } from "./format";
 import { isSofter, mustRefer, openRules, redFlagged } from "./rules";
 import { fields, type CaseState, type CheckedFact, type Field, type Issue, type RuleCheck, type Submission } from "./types";
@@ -28,12 +28,9 @@ const at = (a: string | null, b: string | null) => (a ?? "").toLowerCase() === (
 const plain = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
 /**
  * The locations a question names. An agent can write "Dayton" or "4 Hill St,
- * Dayton" where the schedule's name is "Dayton, 4 Hill St". When nothing
- * matches it's about all of them, so a question never points at a building
- * that isn't in the file.
+ * Dayton" where the schedule's name is "Dayton, 4 Hill St".
  */
-function placesIn(text: string | null, places: string[]) {
-  if (!text) return places;
+export function placesNamed(text: string, places: string[]) {
   const exact = places.find((p) => at(p, text.trim()));
   if (exact) return [exact];
   const says = plain(text);
@@ -41,7 +38,11 @@ function placesIn(text: string | null, places: string[]) {
   const street = (p: string) => p.split(",").slice(1).join(",").trim();
   const named = places.filter((p) => says.includes(plain(p)) || (street(p) && says.includes(plain(street(p)))));
   // A town with several sites stands for all of them, unless the text names one.
-  const found = places.filter((p) => named.includes(p) || (says.includes(town(p)) && !named.some((n) => town(n) === town(p))));
+  return places.filter((p) => named.includes(p) || (says.includes(town(p)) && !named.some((n) => town(n) === town(p))));
+}
+/** When nothing matches it's about all of them, so a question never points at a building that isn't in the file. */
+function placesIn(text: string | null, places: string[]) {
+  const found = text ? placesNamed(text, places) : [];
   return found.length ? found : places;
 }
 
@@ -53,7 +54,7 @@ export function targetsOf(issue: Issue, state: CaseState): { field: Field; locat
 type Target = ReturnType<typeof targetsOf>[number];
 
 /** True when a person typed this after the broker's newest reply. An older value stands next to the reply, so it answers nothing yet. */
-const isTyped = (t: Target, state: CaseState) => state.corrections.some((c) => c.field === t.field && at(c.location, t.location) && (c.round ?? 0) >= state.replies.length);
+const isTyped = (t: Target, state: CaseState) => state.corrections.some((c) => c.field === t.field && at(c.location, t.location) && (c.round ?? 0) >= newestRound(state.replies));
 
 /** What a person can still type to answer a question. A missing claims history has to be a document, and what a business does has no one value. */
 export function toType(issue: Issue, state: CaseState, rules: RuleCheck): Target[] {
@@ -84,7 +85,7 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
   };
   const said = (i: Issue) => state.settled?.some((s) => s.title === i.title);
   const settled = (i: Issue) => (i.kind === "duplicate" ? !twice : (typed(i) || said(i)) && !rulesNeed(i, state, rules));
-  const open = state.checker.issues.filter((i) => !settled(i));
+  const open: Issue[] = state.checker.issues.filter((i) => !settled(i));
   const covered = (x: { field: Field; location: string | null }) => open.some((i) => targetsOf(i, state).some((t) => t.field === x.field && at(t.location, x.location)));
   for (const h of asks) {
     if (h.id === "K4" && !open.some((i) => i.kind === "duplicate")) open.push({ kind: "duplicate", fields: ["insured_name"], location: null, title: "Another broker sent the same business", detail: "Only the insured can say who acts for them, in a letter." });
@@ -95,6 +96,10 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
         open.push(h.id === "K2" ? { kind: "missing", fields: [x.field], location: x.location, title: `Missing: ${what.charAt(0).toLowerCase()}${what.slice(1)}`, detail: "The rules can't be checked without it." } : { kind: "conflict", fields: [x.field], location: x.location, title: `${what}: two different answers`, detail: "Ask the broker which is right, or type it if you know." });
       }
   }
+  for (const file of rules.unopened) {
+    const title = `${file} couldn't be read`;
+    if (!said({ title } as Issue)) open.push({ kind: "missing", fields: [], location: null, title, detail: "Nobody knows what's in it. Ask for it again, or open it in the broker's email and say why it doesn't matter.", file });
+  }
   return open;
 }
 
@@ -102,9 +107,11 @@ export function openIssues(state: CaseState, rules: RuleCheck): Issue[] {
 export const flagReason = (rules: RuleCheck | null) => `Red flag confirmed. ${rules?.hits.find((h) => h.outcome === "decline")?.text ?? ""}`.trim();
 
 /** What a fact is called in the middle of a sentence, where its label doesn't fit. */
-const inWords: Partial<Record<Field, string>> = { insured_name: "insured's legal name", operations: "work the business does", start_date: "start date of the cover", claims_count: "number of claims in the last five years", claims_total: "amount paid in claims", claims_issued: "date of the claims history", liability_limit: "liability limit per claim", address: "full address with the state" };
+export const inWords: Partial<Record<Field, string>> = { insured_name: "insured's legal name", operations: "work the business does", start_date: "start date of the cover", claims_count: "number of claims in the last five years", claims_total: "amount paid in claims", claims_issued: "date of the claims history", liability_limit: "liability limit per claim", address: "full address with the state" };
+export const askAgain = (file: string) => `We couldn't read ${file}. Could you send ${file.startsWith("pages ") ? "them" : "it"} again as a PDF with text in it, or as an .xlsx spreadsheet?`;
 /** A question in words for the broker, for one that the agents' message doesn't have. */
 export function askBroker(issue: Issue, s: Settings): string {
+  if (issue.file) return askAgain(issue.file);
   const what = (issue.fields.length ? issue.fields.map((f) => inWords[f] ?? fields[f].label.toLowerCase()).join(" and ") : "business") + (issue.location ? ` for ${issue.location}` : "");
   if (issue.kind === "duplicate") return "Another broker has sent us this business too. Could you send a letter from the insured that names who acts for them?";
   if (issue.kind === "missing" && (issue.fields.includes("claims_issued") || issue.fields.includes("claims_count"))) return `Could you send five years of claims history, issued in the last ${s.claimsHistoryDays} days?`;
@@ -137,7 +144,7 @@ export const levelText: Record<Confidence["level"], string> = { quick: "A quick 
  * it is, because a model can be sure and wrong. The weights are our guess and
  * have to be tuned on files the client has already decided.
  */
-export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: RuleCheck, s: Settings): Confidence | null {
+export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: RuleCheck, s: Settings, scans = 0): Confidence | null {
   if (!state.triage || !state.checker) return null;
   const says = suggestedBy(state, rules)!;
   const reasons: string[] = [];
@@ -151,6 +158,8 @@ export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: Rule
   if (rules.cleared.length) minus(10, `Only the agent judged that ${rules.cleared.map((c) => `“${c.word}”`).join(" and ")} ${rules.cleared.length > 1 ? "aren't" : "isn't"} about this business.`);
   if (rules.unread) minus(15, `No agent has read “${rules.unread}” in its context yet.`);
   if (unfound) minus(Math.min(40, unfound * 10), `${unfound} ${unfound === 1 ? "value was" : "values were"} not found in the documents.`);
+  if (scans) minus(10, `${scans === 1 ? "One document is a scan" : `${scans} documents are scans`} that the AI typed out. Compare the key facts with the original in the broker's email.`);
+  if (rules.unopened.length) minus(15, `Nobody could read ${rules.unopened.join(" and ")}.`);
   if (vague && says !== "decline") minus(vague * 8, "A document is vague on something.");
   if (state.stale) minus(15, "A value was corrected after the agents finished.");
   if (state.settled?.length) minus(5, "A person settled a question without a document.");

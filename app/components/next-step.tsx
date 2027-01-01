@@ -9,6 +9,7 @@ import { money, stamp } from "@/lib/format";
 import { firstName } from "@/lib/headline";
 import { forget, isIn, placeIn, putIn, startMail, takeOut, type Mail } from "@/lib/mail";
 import { holder } from "@/lib/types";
+import { alreadyAsked } from "@/lib/receipt";
 import { focusOn } from "./focus";
 import { Message } from "./message";
 import type { Act } from "./send";
@@ -38,13 +39,14 @@ function useAct(act: Act) {
 }
 
 /** The step in a few words, for the button that leads to it on a phone. */
-export function stepTitle({ state, person, submission, outcome, flagged }: CaseView, busy: boolean) {
+export function stepTitle({ state, person, submission, outcome, flagged, open }: CaseView, busy: boolean) {
   if (state.stage === "closed") return "See the decision";
   const role = holder[state.stage]!;
   if (role !== person.role) return `With ${named(role).name}`;
   if (state.stage === "broker") return "Add the reply";
   if (person.role !== "assistant") return flagged ? "Confirm the decline" : "Decide";
   if (busy || !state.triage) return "Next step";
+  if (outcome === "ask" && open.length && open.every((o) => alreadyAsked(o, state))) return "Wait for the reply";
   return outcome === "ask" ? `Write to ${firstName(submission.broker.name)}` : "Pass it on";
 }
 
@@ -65,7 +67,7 @@ export function NextStep({ view, act, busy, next, hot }: Props & { busy: boolean
     return (
       <Panel bar={<>{next && <Link className="btn main" href={`/case/${next.id}`}>Next: {next.name}</Link>}<SwitchTo person={who} /></>}>
         <h2>{state.stage === "broker" ? "Waiting for the broker" : `With ${who.name}`}</h2>
-        <p className="to">{state.stage === "broker" ? `${who.name} asked for more on ${stamp(state.asked!.at)}.` : `${who.title}. The next step is theirs.`}</p>
+        <p className="to">{state.stage === "broker" ? `${state.asked!.auto ? "The automatic reply" : who.name} asked for more on ${stamp(state.asked!.at)}.` : `${who.title}. The next step is theirs.`}</p>
         {state.policy && <p className="note">The draft in the policy system is {state.policy.submissionNumber}.</p>}
       </Panel>
     );
@@ -92,7 +94,14 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
   const draft = state.checker?.email;
   const listed = (state.checker?.issues ?? []).map((i) => i.title);
   const [subject, setSubject] = useState(draft?.subject ?? `Question about ${sub.subject}`);
-  const [mail, setMail] = useState<Mail>(() => startMail(draft?.body ?? "", draft ? listed : []));
+  const [mail, setMail] = useState<Mail>(() => {
+    const mail = startMail(draft?.body ?? "", draft ? listed : []);
+    // What the first reply asked for isn't asked twice.
+    return open.filter((o) => alreadyAsked(o, state)).reduce((m, o) => takeOut(m, o.title), mail);
+  });
+  const told = open.filter((o) => alreadyAsked(o, state));
+  // The draft doesn't always show where a question is. Then only the person can see that it's still there.
+  const unsure = told.some((o) => mail.asks.includes(o.title));
   // The file decides which panel shows, until the person picks the other one.
   const [choice, setChoice] = useState<{ writing: boolean; when: typeof outcome } | null>(null);
   const writing = choice?.when === outcome ? choice.writing : outcome === "ask";
@@ -102,8 +111,39 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
   // The person reworded this one, or the draft doesn't show where it is, so only they can take it out.
   const loose = mail.asks.find((t) => !open.some((o) => o.title === t) && !isIn(mail, t));
   // A question can come back, or a rule can add one, after the message was written.
-  const absent = open.filter((o) => !mail.asks.includes(o.title));
+  const absent = open.filter((o) => !mail.asks.includes(o.title) && !told.includes(o));
   const pass = (label: string, main: boolean) => <button className={main ? "btn main" : "btn"} aria-disabled={busy} onClick={() => go("act", { type: "pass" })}>{label}</button>;
+  const allTold = outcome === "ask" && open.length > 0 && told.length === open.length;
+  const writeInstead = (
+    <button
+      className="btn"
+      onClick={() => {
+        // Whoever writes although everything was asked wants to ask it again, so the questions go back in.
+        if (allTold && !told.some((o) => mail.asks.includes(o.title))) setMail(startMail(draft?.body ?? "", draft ? listed : []));
+        setChoice({ writing: true, when: outcome });
+        focusOn("#next h2");
+      }}
+    >
+      Write to the broker instead
+    </button>
+  );
+  if (allTold && choice?.when !== outcome)
+    return (
+      <Panel
+        bar={
+          <>
+            <Failed error={error} />
+            <button className="btn main" aria-disabled={busy} onClick={() => go("act", { type: "wait" })}>Wait for the reply</button>
+            {writeInstead}
+            {pass(`Pass to ${to.name} without waiting`, false)}
+          </>
+        }
+      >
+        <Handover view={view} />
+        <h2>Wait for {sub.broker.name}</h2>
+        <p className="to">The automatic reply already asked for everything that is still open.</p>
+      </Panel>
+    );
   if (writing)
     return (
       <Panel
@@ -119,6 +159,7 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
         <Handover view={view} />
         <h2>Write to {sub.broker.name}</h2>
         <p className="to">{mail.body ? "Read it and change what you like." : "The agents had no question, so there is no draft."}</p>
+        {told.length > 0 && <p className="note">The automatic reply already asked for {told.length === 1 ? "this" : "these"}: {told.map((o) => o.title).join(", ")}.{unsure && " If the message still asks it, take it out."}</p>}
         {absent.map((o) => (
           <p className="note" role="status" key={o.title}>The message doesn&apos;t ask this: {o.title}. <button className="link" onClick={() => { setMail(putIn(mail, o.title, mail.cut[o.title] ?? askBroker(o, view.settings), listed)); focusOn("#body"); }}>Add it</button></p>
         ))}
@@ -139,7 +180,7 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
         <>
           <Failed error={error} />
           {pass(`Pass to ${to.name}`, true)}
-          <button className="btn" onClick={() => { setChoice({ writing: true, when: outcome }); focusOn("#next h2"); }}>Write to the broker instead</button>
+          {writeInstead}
         </>
       }
     >
@@ -154,6 +195,8 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
 /** Assistant: put in what the broker sent back. */
 function AddReply({ view, act, next }: Props & { next: Next }) {
   const { state, submission } = view;
+  const live = view.mode === "live";
+  const sample = submission.sampleReply && !state.replies.length;
   const { error, busy, go } = useAct(act);
   return (
     <form onSubmit={(e) => { e.preventDefault(); void go("reply", new FormData(e.currentTarget)); }}>
@@ -161,16 +204,20 @@ function AddReply({ view, act, next }: Props & { next: Next }) {
         bar={
           <>
             <Failed error={error} />
-            <button className="btn main" aria-disabled={busy}>{busy ? "Adding" : "Add the reply"}</button>
-            {submission.sampleReply && !state.replies.length && <button type="button" className="btn" aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("sample", "1"); void go("reply", f); }}>Use the sample reply</button>}
+            {live && <button className="btn main" aria-disabled={busy}>{busy ? "Adding" : "Add the reply"}</button>}
+            {sample && <button type="button" className={live ? "btn" : "btn main"} aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("sample", "1"); void go("reply", f); }}>Use the sample reply</button>}
             {next && <Link className="btn quiet" href={`/case/${next.id}`}>Next: {next.name}</Link>}
           </>
         }
       >
         <h2>Waiting for {submission.broker.name}</h2>
-        <p className="to">Add the reply when it comes. The agents read everything again.</p>
-        <div className="f"><label htmlFor="note">Reply</label><textarea id="note" name="note" rows={5} /></div>
-        <div className="f"><label htmlFor="files">Files</label><input id="files" name="files" type="file" multiple accept=".pdf,.xlsx,.csv,.txt" /></div>
+        <p className="to">{state.asked!.auto && "The automatic reply already asked for everything that is open. "}{live ? "Add the reply when it comes. The agents read everything again." : sample ? "This runs without an API key, so only the sample reply works." : "To read a reply, the agents need an API key."}</p>
+        {live && (
+          <>
+            <div className="f"><label htmlFor="note">Reply</label><textarea id="note" name="note" rows={5} /></div>
+            <div className="f"><label htmlFor="files">Files</label><input id="files" name="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.csv,.txt" /></div>
+          </>
+        )}
         <details><summary>What was asked</summary><p className="sent">{state.asked!.body}</p></details>
       </Panel>
     </form>

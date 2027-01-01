@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { ActionError } from "./actions";
-import { AgentError } from "./agents";
+import { AgentError, lookWith } from "./agents";
 import { DocumentError, readFile, sha256 } from "./documents";
+import { saveTyped, scanAllowed } from "./store";
 import type { Doc } from "./types";
 
 /** field: the id of the field that needs another look, so the screen can point at it. */
@@ -19,13 +20,47 @@ export async function guarded(job: () => Promise<Response>) {
   }
 }
 
-/** The covering note and the files of a form post, as documents. */
-export async function docsFrom(form: FormData, prefix: string, noteKind: "note" | "reply"): Promise<Doc[]> {
+/** All the text of one mail. Above this the agents would be slow and could miss things. */
+const LONGEST_MAIL = 180_000;
+
+/** Scans that the model still types out after the upload was answered. */
+export type Later = { since: string; doc: Promise<Doc> }[];
+/** Saves each scan once it's typed out. The request can end before that, so the host keeps the work going. */
+export const finishLater = (ws: string, id: string, later: Later) =>
+  void (later.length && after(() => Promise.all(later.map(async ({ doc, since }) => saveTyped(ws, id, await doc, since))).catch((e) => console.error("saving a scan failed", e))));
+
+/**
+ * The covering note and the files of a form post, as documents. One bad file
+ * doesn't stop the others: it comes back without text, and the desk asks for
+ * it again. With `later`, nobody waits here for a scan either.
+ */
+export async function docsFrom(ws: string, form: FormData, prefix: string, noteKind: "note" | "reply", later?: Later): Promise<Doc[]> {
   const note = String(form.get("note") ?? "").trim();
   const files = form.getAll("files").filter((f): f is File => typeof f !== "string" && f.size > 0);
   if (files.length > 6) throw new DocumentError("Add up to six files at a time.");
   if (files.reduce((n, f) => n + f.size, 0) > 4_000_000) throw new DocumentError("The files are over 4 MB together. Add smaller ones.");
   if (note.length > 8_000) throw new DocumentError("The message is over 8,000 characters.");
-  const docs = await Promise.all(files.map(async (f, i) => readFile(f.name.slice(0, 120), new Uint8Array(await f.arrayBuffer()), `${prefix}file${i + 1}`)));
+  const look = lookWith(() => scanAllowed(ws));
+  const since = new Date().toISOString();
+  // What the code has read already from files that wait for the model.
+  let known = 0;
+  const docs = await Promise.all(
+    files.map(async (f, i): Promise<Doc> => {
+      const [fileName, data, id] = [f.name.replace(/[^\p{L}\p{N} ._()&+-]+/gu, " ").trim().slice(-80) || "file", new Uint8Array(await f.arrayBuffer()), `${prefix}file${i + 1}`];
+      const blank = { id, kind: "other" as const, fileName, text: "", sha256: sha256(data) };
+      let typing = (_: number) => {};
+      const starts = new Promise<number>((r) => (typing = r));
+      const read = readFile(fileName, data, id, look && ((f) => (typing(f.known), look(f)))).catch((e): Doc => {
+        if (!(e instanceof DocumentError) && !(e instanceof AgentError)) console.error(e);
+        return { ...blank, unread: e instanceof DocumentError || e instanceof AgentError ? e.message : `${fileName} couldn't be opened.` };
+      });
+      const now = await (later ? Promise.race([read, starts]) : read);
+      if (typeof now !== "number") return now;
+      known += now;
+      later!.push({ since, doc: read });
+      return { ...blank, pending: since };
+    }),
+  );
+  if (docs.reduce((n, d) => n + d.text.length, note.length + known) > LONGEST_MAIL) throw new DocumentError("That's too much text for one email in this version. Send fewer files at a time.");
   return note ? [{ id: `${prefix}note`, kind: noteKind, fileName: "Email", text: note, sha256: sha256(note) }, ...docs] : docs;
 }

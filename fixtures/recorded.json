@@ -3225,5 +3225,361 @@
     }
    ]
   }
+ },
+ "marlow-bakery": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Marlow Street Bakery Inc",
+      "normalized": "marlow street bakery inc",
+      "doc": "note",
+      "quote": "Marlow Street Bakery Inc bakes bread"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Bakes bread for shops and cafes",
+      "normalized": "bakes bread for shops and cafes",
+      "doc": "note",
+      "quote": "bakes bread for shops and cafes around Columbus"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "want property and general liability for both from 1 March 2027"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Marlow Street Bakery Inc",
+      "normalized": "marlow street bakery inc",
+      "doc": "application",
+      "quote": "Named insured | Marlow Street Bakery Inc"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Baking of bread for shops and cafes",
+      "normalized": "baking of bread for shops and cafes",
+      "doc": "application",
+      "quote": "Description of operations | Baking of bread for shops and cafes"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/01/2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Proposed effective date | 03/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$3,900,000",
+      "normalized": "3900000",
+      "doc": "application",
+      "quote": "Buildings, total value | $3,900,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$6,500,000",
+      "normalized": "6500000",
+      "doc": "application",
+      "quote": "Total insured value | $6,500,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$8,600,000",
+      "normalized": "8600000",
+      "doc": "application",
+      "quote": "Annual revenue | $8,600,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Limit per occurrence | $1,000,000"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [
+     {
+      "kind": "missing",
+      "fields": [
+       "claims_issued",
+       "claims_count"
+      ],
+      "location": null,
+      "title": "No claims history",
+      "detail": "The box for claims on the form is empty and no claims history came with it. The rules need five years of it."
+     },
+     {
+      "kind": "missing",
+      "fields": [
+       "year_built"
+      ],
+      "location": "Akron",
+      "title": "No year built for Akron",
+      "detail": "The cell is empty in the schedule. An older building would have to go to a senior underwriter."
+     },
+     {
+      "kind": "conflict",
+      "fields": [
+       "building_value"
+      ],
+      "location": null,
+      "title": "The building values don't match",
+      "detail": "The form says $3,900,000 for both buildings and the schedule adds up to $3,600,000."
+     }
+    ],
+    "email": {
+     "subject": "Marlow Street Bakery: three questions",
+     "body": "Hi Paul,\n\nThank you for sending us Marlow Street Bakery. Before an underwriter can look at it, we need three things:\n\n1. Could you send five years of claims history, issued in the last 90 days? We can't quote without it.\n\n2. When was the building in Akron built? The schedule leaves it empty, and its age matters for the review.\n\n3. The form gives $3,900,000 for the buildings and the schedule $3,600,000. Which one is right, so we insure the right amount?\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Marlow Street Bakery Inc",
+      "address": "1420 Marlow Street, Columbus, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "ask",
+    "summary": "The claims history and one building's age are missing, and the building values don't match.",
+    "reasons": [
+     {
+      "guideline": "K1",
+      "text": "No claims history came with the submission."
+     },
+     {
+      "guideline": "K2",
+      "text": "The schedule gives no year built for Akron."
+     },
+     {
+      "guideline": "K3",
+      "text": "The form says $3,900,000 for the buildings and the schedule $3,600,000."
+     }
+    ],
+    "next": "With those answers an underwriter can look at it, unless Akron turns out to be built before 1960.",
+    "flags": []
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
+ },
+ "marlow-bakery+reply": {
+  "reader": {
+   "output": {
+    "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Marlow Street Bakery Inc",
+      "normalized": "marlow street bakery inc",
+      "doc": "note",
+      "quote": "Marlow Street Bakery Inc bakes bread"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Bakes bread for shops and cafes",
+      "normalized": "bakes bread for shops and cafes",
+      "doc": "note",
+      "quote": "bakes bread for shops and cafes around Columbus"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "want property and general liability for both from 1 March 2027"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Marlow Street Bakery Inc",
+      "normalized": "marlow street bakery inc",
+      "doc": "application",
+      "quote": "Named insured | Marlow Street Bakery Inc"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Baking of bread for shops and cafes",
+      "normalized": "baking of bread for shops and cafes",
+      "doc": "application",
+      "quote": "Description of operations | Baking of bread for shops and cafes"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "03/01/2027",
+      "normalized": "2027-03-01",
+      "doc": "application",
+      "quote": "Proposed effective date | 03/01/2027"
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$3,900,000",
+      "normalized": "3900000",
+      "doc": "application",
+      "quote": "Buildings, total value | $3,900,000"
+     },
+     {
+      "field": "total_value",
+      "location": null,
+      "value": "$6,500,000",
+      "normalized": "6500000",
+      "doc": "application",
+      "quote": "Total insured value | $6,500,000"
+     },
+     {
+      "field": "revenue",
+      "location": null,
+      "value": "$8,600,000",
+      "normalized": "8600000",
+      "doc": "application",
+      "quote": "Annual revenue | $8,600,000"
+     },
+     {
+      "field": "liability_limit",
+      "location": null,
+      "value": "$1,000,000",
+      "normalized": "1000000",
+      "doc": "application",
+      "quote": "Limit per occurrence | $1,000,000"
+     },
+     {
+      "field": "year_built",
+      "location": "Akron",
+      "value": "2004",
+      "normalized": "2004",
+      "doc": "reply-1",
+      "quote": "The Akron building was built in 2004."
+     },
+     {
+      "field": "building_value",
+      "location": null,
+      "value": "$3,600,000",
+      "normalized": "3600000",
+      "doc": "reply-1",
+      "quote": "the buildings are worth $3,600,000 together"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Marlow Street Bakery Inc",
+      "normalized": "marlow street bakery inc",
+      "doc": "reply-1",
+      "quote": "Policyholder | Marlow Street Bakery Inc"
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "reply-1",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$18,700",
+      "normalized": "18700",
+      "doc": "reply-1",
+      "quote": "Total paid | $18,700"
+     },
+     {
+      "field": "claims_issued",
+      "location": null,
+      "value": "12/15/2026",
+      "normalized": "2026-12-15",
+      "doc": "reply-1",
+      "quote": "Issued on | 12/15/2026"
+     }
+    ]
+   },
+   "toolCalls": []
+  },
+  "checker": {
+   "output": {
+    "issues": [],
+    "email": null
+   },
+   "toolCalls": [
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Marlow Street Bakery Inc",
+      "address": "1420 Marlow Street, Columbus, OH"
+     },
+     "result": "No other submission matches."
+    }
+   ]
+  },
+  "triage": {
+   "output": {
+    "recommendation": "quote",
+    "summary": "A bakery in Ohio that fits the appetite, and the reply answered all three questions.",
+    "reasons": [
+     {
+      "guideline": "A1",
+      "text": "Baking bread for shops and cafes is food processing, which we insure."
+     },
+     {
+      "guideline": "A2",
+      "text": "Both locations, Columbus and Akron, are in Ohio, a state we insure."
+     },
+     {
+      "guideline": "A3",
+      "text": "The buildings are masonry and steel frame, both types we insure."
+     },
+     {
+      "guideline": "Q1",
+      "text": "No other guideline applies: $6,500,000 in value, both buildings sprinklered, and one claim of $18,700."
+     }
+    ],
+    "next": "An underwriter can price it for a 1 March 2027 start.",
+    "flags": []
+   },
+   "toolCalls": [
+    {
+     "name": "read_appetite_guide",
+     "input": {
+      "group": "all"
+     },
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania, Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Explosives and fireworks are never in the appetite, in any season and any quantity. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+    }
+   ]
+  }
  }
 }

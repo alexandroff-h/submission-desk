@@ -1,3 +1,4 @@
+import { SHEET } from "./sheet";
 import { amount, stateOf } from "./facts";
 import { locationFields, type CheckedFact, type Doc, type Field } from "./types";
 
@@ -13,13 +14,13 @@ const columns: [Column, RegExp][] = [
   ["site", /^(location|site|premises)$/],
   ["state", /^(state|st)$/],
   ["zip", /^(zip|zip ?code|post(al)? ?code)$/],
-  ["address", /address|street/],
-  ["year_built", /year.*built|built|constructed/],
+  ["address", /address|street|^addr\b/],
+  ["year_built", /built|\bblt\b|constructed|^(year|yr)$/],
   ["area_sqft", /area|sq\.? ?ft|square f/],
-  ["construction", /construction|building type/],
-  ["sprinklers", /sprinkler/],
-  ["building_value", /^building( value|s)?$/],
-  ["location_value", /^(total|tiv|total value|total insured value)$/],
+  ["construction", /^const\b|construction|building type/],
+  ["sprinklers", /sprinkl|^spr?i?n?kl?r?s?\b/],
+  ["building_value", /^(building|bldg)s?( value| limit)?$/],
+  ["location_value", /^(total|tiv|total (insured )?values?|total tiv)$/],
 ];
 /** A name for the row of totals. "Allentown" and "Summit" are towns. */
 const total = /^((grand |sub)?totals?|sum|all( (locations|buildings|sites|premises))?)( value)?:?$/i;
@@ -31,9 +32,11 @@ const blank = /^(?:tb[acd]|to (?:follow|come|be (?:confirmed|advised|determined|
 /** The table in a spreadsheet, with the column that holds each fact. Null when it has no table of locations. */
 export function tableOf(doc: Doc) {
   // A PDF leaves no trace of an empty cell, so its rows can slip sideways. The reader agent takes those.
-  if (/\.pdf$/i.test(doc.fileName)) return null;
+  if (/\.(pdf|jpe?g|png)$/i.test(doc.fileName)) return null;
+  // The code reads one table. In a workbook with more sheets, the others can hold facts too, so the agent reads all of it.
+  if (doc.text.startsWith(SHEET)) return null;
   const rows = doc.text.split("\n").map((l) => l.split(" | ").map((c) => c.trim()));
-  const at = rows.findIndex((r) => r.length > 4 && r.some((c) => /address/i.test(c)));
+  const at = rows.findIndex((r) => r.length > 4 && r.some((c) => /address|street|^addr\b/i.test(c)));
   if (at < 0) return null;
   const where = new Map<Column, number>();
   rows[at].forEach((h, i) => {

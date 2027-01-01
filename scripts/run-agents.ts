@@ -19,14 +19,14 @@ const { isSofter } = await import("../lib/rules");
 const { stepNames } = await import("../lib/types");
 const { version } = await import("../lib/version");
 const { identity } = await import("../lib/policy-system");
-const { expected, inbox } = await import("../test/samples");
+const { expected, everySample } = await import("../test/samples");
 
 const mode = agentMode();
 console.log(mode === "live" ? "Live: calling the model.\n" : "Recorded: no API key found, so no model is called.\n");
 const saved = JSON.parse(readFileSync("fixtures/recorded.json", "utf8"));
 
 async function check([key, want]: [string, (typeof expected)[string]]) {
-  const all = inbox();
+  const all = everySample();
   let self: Held = all.find((h) => h.submission.id === key.split("+")[0])!;
   if (key.endsWith("+reply")) self = { ...self, state: { ...self.state, replies: [self.submission.sampleReply!] } };
   const started = Date.now();

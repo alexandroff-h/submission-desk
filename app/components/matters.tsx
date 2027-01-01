@@ -32,6 +32,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
             return <li key={s} data-state={now}><span>{stepText[s]}</span><span>{now === "now" ? "Working" : now === "done" ? "Done" : "Next"}</span></li>;
           })}
         </ol>
+        <FirstReply view={view} />
         {runError && <div className="warn" role="alert"><p>{runError}</p>{again && <button className="link" onClick={() => run(stepNames.filter((s) => !state[s]))}>Run the agents again</button>}</div>}
       </>
     );
@@ -74,6 +75,7 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
         )}
       </div>
 
+      <FirstReply view={view} />
       {spare && !state.final && <p className="note">The live model isn't available right now, so this shows a saved answer.</p>}
       {runError && <div className="warn" role="alert"><p>{runError}</p>{again && <button className="link" onClick={() => run(["checker", "triage"])}>Run the agents again</button>}</div>}
       {softer && <div className="warn"><p><b>The agents suggested something else: {outcomeLabel[suggested].toLowerCase()}.</b> The rules are stricter, so the rules count.</p>{!changed && again && <button className="link" onClick={() => run(["triage"])}>Let the agents read it again</button>}</div>}
@@ -114,6 +116,18 @@ export function Matters({ view, step, runError, show, act, run, setHot }: Props)
       {facts.some((f) => f.by) && <p className="note">{facts.filter((f) => f.by).length === 1 ? "One value was" : `${facts.filter((f) => f.by).length} values were`} typed by a person. See All facts.</p>}
     </>
   );
+}
+
+/** What the broker heard without a person, so nobody has to wonder. */
+function FirstReply({ view }: { view: CaseView }) {
+  const sent = view.state.receipts ?? [];
+  return sent.map((r) => (
+    <details className="checks" key={r.at}>
+      <summary>{r.round ? (r.early ? "A short automatic reply went out" : "The next automatic reply went out") : r.early ? "A short first reply went out" : "The first reply went out"}{r.seconds !== undefined && `, ${r.seconds} ${r.seconds === 1 ? "second" : "seconds"} after the ${r.round ? "broker's reply" : "email"} came`}. <span>Read it</span></summary>
+      <p className="sent">{r.body}</p>
+      <p className="note">Nobody approved this one. Its sentences are fixed, and the Rules page can turn it off. The demo sends nothing.</p>
+    </details>
+  ));
 }
 
 const settledText = (v: CaseView) => {

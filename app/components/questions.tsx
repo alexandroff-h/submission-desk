@@ -15,7 +15,7 @@ export function Questions({ view, mine, show, act, setHot }: { view: CaseView; m
     return (
       <section key={issue.title} className="q" onMouseEnter={() => setHot(issue.title)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(issue.title)} onBlur={() => setHot(null)}>
         <h2>{issue.title}</h2>
-        {issue.kind === "duplicate" ? <Twins view={view} /> : <Pair view={view} issue={issue} show={show} />}
+        {issue.file ? null : issue.kind === "duplicate" ? <Twins view={view} /> : <Pair view={view} issue={issue} show={show} />}
         <p className="why">{issue.detail}</p>
         {mine && (issue.kind === "duplicate" ? <Named view={view} act={act} /> : <Answer view={view} issue={issue} act={act} />)}
       </section>

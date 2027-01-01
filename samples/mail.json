@@ -1,0 +1,41 @@
+{
+ "id": "marlow-bakery",
+ "broker": {
+  "name": "Paul Denner",
+  "firm": "Carrow Partners"
+ },
+ "subject": "Marlow Street Bakery, new submission",
+ "docs": [
+  {
+   "id": "note",
+   "kind": "note",
+   "fileName": "Email",
+   "text": "Hi team,\n\nMarlow Street Bakery Inc bakes bread for shops and cafes around Columbus. They bought a second building in Akron last spring and want property and general liability for both from 1 March 2027.\n\nThe application and their schedule are attached. I'm at my desk until five if you need anything.\n\nPaul Denner\nCarrow Partners",
+   "sha256": "caad592c22a6c1db276253e565620034f425a2bbfa5b2070169df2fbd68c414c"
+  },
+  {
+   "text": "Commercial insurance application\nNamed insured | Marlow Street Bakery Inc\nProposed effective date | 03/01/2027\nDescription of operations | Baking of bread for shops and cafes\nAgency | Carrow Partners\nFull-time employees | 64\nLines of business\n[x] Property | [x] General liability | [ ] Business auto | [ ] Umbrella\nAnnual revenue | $8,600,000\nLimit per occurrence | $1,000,000\nNumber of premises | 2\nBuildings, total value | $3,900,000\nTotal insured value | $6,500,000\nClaims in the last five years | [empty]\nMade-up document for a demonstration. Not a real business or broker.",
+   "id": "application",
+   "kind": "application",
+   "fileName": "application.pdf",
+   "sha256": "8865c42b92845ac4f8b116c8f206c9f21fa79e7012b9c6895048a9100324764a",
+   "url": "/samples/marlow-bakery/application.pdf"
+  },
+  {
+   "text": "Location | Address | Year built | Floor area, sq ft | Construction | Sprinklers | Building | Contents | Lost income | Total\nColumbus | 1420 Marlow Street, Columbus, OH | 1998 | 31,000 | Masonry | Yes | 2,400,000 | 1,500,000 | 500,000 | 4,400,000\nAkron | 66 Canal Court, Akron, OH |  | 17,500 | Steel frame | Yes | 1,200,000 | 700,000 | 200,000 | 2,100,000\nTotal |  |  |  |  |  | 3,600,000 | 2,200,000 | 700,000 | 6,500,000",
+   "id": "schedule",
+   "kind": "schedule",
+   "fileName": "locations-and-values.xlsx",
+   "sha256": "820fb05ed216fd6f7b4a841db14c45e6636470df0e6a31debe40526b38e92813",
+   "url": "/samples/marlow-bakery/locations-and-values.xlsx"
+  }
+ ],
+ "sampleReply": {
+  "text": "Hi, that was quick. The claims history from Bramwell Mutual is attached.\nThe Akron building was built in 2004.\nThe schedule is right: the buildings are worth $3,600,000 together.\nPaul\n\nClaims history\nIssued by | Bramwell Mutual\nPolicyholder | Marlow Street Bakery Inc\nIssued on | 12/15/2026\nPeriod | 12/15/2021 to 12/15/2026\nNumber of claims | 1\nTotal paid | $18,700\nDate | Cause | Paid\n08/22/2024 | Oven fire, Columbus | $18,700\nMade-up document for a demonstration. Not a real insurer or policyholder.",
+  "id": "reply-1",
+  "kind": "reply",
+  "fileName": "reply-claims-history.pdf",
+  "sha256": "6d60e8f51768181f6016db07a3f3f64f641df68aff29dce2babc3891e0185933",
+  "url": "/samples/marlow-bakery/reply-claims-history.pdf"
+ }
+}

@@ -5,7 +5,7 @@ import { flagReason } from "@/lib/advice";
 import { viewOf } from "@/lib/case";
 import { fail, guarded } from "@/lib/http";
 import { currentPerson } from "@/lib/person";
-import { getSettings, loadAll } from "@/lib/store";
+import { changeCase, getSettings, getState, loadAll } from "@/lib/store";
 import { workspace } from "@/lib/workspace";
 
 const Input = z.object({ ids: z.array(z.string()).min(1).max(40) });
@@ -19,11 +19,15 @@ export const POST = (request: Request) =>
     const [all, { settings }] = await Promise.all([loadAll(ws), getSettings(ws)]);
     let done = 0;
     for (const id of input.data.ids) {
-      const self = all.find((h) => h.submission.id === id);
-      const view = self && viewOf(self, all, person, settings);
-      if (!self || !view?.flagged) continue;
-      await act(ws, self, all, person, { type: "decide", decision: "decline", reason: flagReason(view.rules) }, settings, true);
-      done++;
+      const held = all.find((h) => h.submission.id === id);
+      if (!held) continue;
+      await changeCase(ws, id, async () => {
+        const self = { ...held, state: await getState(ws, id) };
+        const view = viewOf(self, all.map((h) => (h === held ? self : h)), person, settings);
+        if (!view.flagged) return;
+        await act(ws, self, all, person, { type: "decide", decision: "decline", reason: flagReason(view.rules) }, settings, true);
+        done++;
+      });
     }
     if (!done) throw new ActionError("These files have changed. Open them one by one.");
     return NextResponse.json({ done });

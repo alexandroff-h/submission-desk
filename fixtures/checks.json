@@ -1,7 +1,7 @@
 {
- "at": "2026-12-31T21:08:23.234Z",
+ "at": "2027-01-01T10:20:18.406Z",
  "mode": "recorded",
- "version": "d290e253",
+ "version": "de959425",
  "rows": [
   {
    "key": "kessler-machine-shop",
@@ -122,6 +122,28 @@
    "guide": "quote",
    "found": 25,
    "quotes": 25,
+   "ok": true
+  },
+  {
+   "key": "marlow-bakery",
+   "name": "Marlow Street Bakery Inc",
+   "tests": "A fillable form with gaps, sent from the test page",
+   "expected": "ask",
+   "got": "ask",
+   "guide": "ask",
+   "found": 23,
+   "quotes": 23,
+   "ok": true
+  },
+  {
+   "key": "marlow-bakery+reply",
+   "name": "Marlow Street Bakery Inc, with reply",
+   "tests": "The same email after the broker's reply",
+   "expected": "quote",
+   "got": "quote",
+   "guide": "quote",
+   "found": 29,
+   "quotes": 29,
    "ok": true
   },
   {

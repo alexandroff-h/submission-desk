@@ -16,11 +16,12 @@ const sections: { title: string; text: string; keys: Key[]; then?: string }[] = 
   { title: "Who may quote what", text: "Every file goes straight to the first person whose limit covers it. Above both limits it goes to the Chief Underwriting Officer.", keys: ["underwriterAuthority", "seniorAuthority"] },
   { title: "Straight to a senior underwriter", text: "Whatever the size, when a file has any of these.", keys: ["oldestYearBuilt", "areaNeedingSprinklers", "referClaims", "referClaimsTotal", "maxRevenue", "maxLiabilityLimit"] },
   { title: "Ask the broker first", text: "Also when a document is missing, a building detail is missing, or two documents disagree.", keys: ["claimsHistoryDays"] },
+  { title: "The first reply", text: "A new email, and each later reply, gets an answer within about a minute, while the broker is still there. It says what came in, and what's missing or doesn't match. No person approves it, so the sentences are fixed. It never mentions a decline, a red flag or another broker.", keys: ["firstReply"] },
   { title: "How closely to look", text: "How sure the suggestion is decides how much a person reads. It never decides the file, and one that can end in a quote always gets its key facts checked.", keys: ["quickAt", "readAt"] },
 ];
 const isList = (k: Key) => k === "redFlags" || k === "states" || k === "buildingFlags";
 const hint: Partial<Record<Key, string>> = { redFlags: "Words, with commas between them. “Firework” also finds “fireworks”.", states: "Two letters each, with commas between them.", buildingFlags: "Words, with commas between them." };
-const typed = (s: Settings) => Object.fromEntries((Object.keys(settingLabel) as Key[]).map((k) => { const v = s[k]; return [k, Array.isArray(v) ? v.join(", ") : k === "oldestYearBuilt" ? String(v) : v.toLocaleString("en-US")]; })) as Record<Key, string>;
+const typed = (s: Settings) => Object.fromEntries((Object.keys(settingLabel) as Key[]).map((k) => { const v = s[k]; return [k, typeof v === "boolean" ? (v ? "on" : "off") : Array.isArray(v) ? v.join(", ") : k === "oldestYearBuilt" ? String(v) : v.toLocaleString("en-US")]; })) as Record<Key, string>;
 
 export function RulesForm({ saved, editable, chief }: { saved: Settings; editable: boolean; chief: Person }) {
   const router = useRouter();
@@ -53,6 +54,7 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
     for (const k of Object.keys(settingLabel) as Key[]) {
       const raw = values[k].trim();
       if (isList(k)) body[k] = [...new Set(raw.split(/[,\n]/).map((w) => w.trim()).filter(Boolean).map((w) => (k === "states" ? w.toUpperCase() : w.toLowerCase())))];
+      else if (k === "firstReply") body[k] = raw === "on";
       else {
         const n = Number(raw.replace(/[$%,\s]/g, ""));
         if (!raw || !Number.isFinite(n)) { setSaid({ error: "Type a number.", at: k }); return focusOn(`#${k}`); }
@@ -94,6 +96,8 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
                       {editable ? <textarea id={k} rows={2} aria-invalid={said.at === k} aria-describedby={said.at === k ? `${k}-error` : undefined} value={values[k]} onChange={(e) => edit(k, e.target.value)} /> : <ul className="words" id={k}>{saved[k].map((w) => <li key={w}>{k === "states" ? (stateNames[w] ?? w) : w}</li>)}</ul>}
                       {editable && <p className="note">{hint[k]}</p>}
                     </>
+                  ) : k === "firstReply" ? (
+                    editable ? <span className="unit"><input id={k} type="checkbox" checked={values[k] === "on"} onChange={(e) => edit(k, e.target.checked ? "on" : "off")} />{values[k] === "on" ? "On" : "Off"}</span> : <b id={k}>{saved[k] ? "On" : "Off"}</b>
                   ) : editable ? (
                     <span className="unit">{unit === "$" && "$"}<input id={k} inputMode="numeric" autoComplete="off" aria-invalid={said.at === k} aria-describedby={said.at === k ? `${k}-error` : undefined} value={values[k]} onChange={(e) => edit(k, e.target.value)} />{unit && unit !== "$" && unit}</span>
                   ) : (

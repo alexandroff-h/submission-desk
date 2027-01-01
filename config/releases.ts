@@ -6,6 +6,7 @@
  */
 export type Release = { version: string; date: string; what: string; approvedBy: string | null };
 export const releases: Release[] = [
+  { version: "de959425", date: "2027-01-01", what: "The reader knows how filled-in forms look, ACORD forms among them, and a fourth instruction types out scans. A new rule answers each new email right away, with fixed sentences from plain code.", approvedBy: null },
   { version: "d290e253", date: "2026-12-31", what: "The triage agent reads each red-flag word in its context, so “no fireworks on site” is no longer a reason to decline. A person still checks those lines.", approvedBy: null },
   { version: "d8437136", date: "2026-12-31", what: "The checker numbers its questions in the order it lists them, and spells a place as the reader does. An address without a state is a question for the broker.", approvedBy: null },
   { version: "9e036b20", date: "2026-12-31", what: "A broker's reply counts as newer than the first documents. Two buildings in one town are told apart by their street.", approvedBy: null },

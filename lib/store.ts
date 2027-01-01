@@ -6,7 +6,7 @@ import samples from "../samples/data.json";
 import { defaults, type Settings } from "../config/guide";
 import { sha256 } from "./hash";
 import type { Held } from "./policy-system";
-import type { CaseState, RecordEvent, Submission } from "./types";
+import type { CaseState, Doc, RecordEvent, Submission } from "./types";
 
 /**
  * Where work and records are kept. Two backends behind the same calls:
@@ -23,11 +23,13 @@ type Backend = {
   /** True for the first caller, until it lets go or the time is up. */
   claim(key: string, seconds: number): Promise<boolean>;
   list(key: string): Promise<string[]>;
-  count(key: string): Promise<number>;
+  /** One more, kept for so long after the last time. */
+  count(key: string, seconds: number): Promise<number>;
   drop(keys: string[]): Promise<void>;
 };
 
 const KEEP_SECONDS = 60 * 60 * 24 * 60; // 60 days, well past the 14 the link must work
+const TWO_DAYS = 60 * 60 * 48; // for what is counted by the day
 
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -62,9 +64,9 @@ const redisBackend: Backend = {
   },
   claim: async (k, seconds) => (await redis<string | null>("SET", k, "1", "NX", "EX", seconds)) === "OK",
   list: (k) => redis<string[]>("LRANGE", k, 0, -1),
-  count: async (k) => {
+  count: async (k, seconds) => {
     const n = await redis<number>("INCR", k);
-    if (n === 1) await redis("EXPIRE", k, 60 * 60 * 48);
+    await redis("EXPIRE", k, seconds);
     return n;
   },
   drop: async (keys) => void (keys.length && (await redis("DEL", ...keys))),
@@ -123,8 +125,12 @@ const key = {
   events: (ws: string, id: string) => `ws:${ws}:events:${id}`,
   settings: (ws: string) => `ws:${ws}:settings`,
   rulesLock: (ws: string) => `ws:${ws}:settings-lock`,
+  editLock: (ws: string, id: string) => `ws:${ws}:edit:${id}`,
   entries: (ws: string) => `ws:${ws}:entries`,
   lock: (ws: string, id: string) => `ws:${ws}:lock:${id}`,
+  read: (ws: string, id: string, doc: string) => `ws:${ws}:read:${id}:${doc}`,
+  scansHere: (ws: string) => `scans:${new Date().toISOString().slice(0, 10)}:${ws}`,
+  scans: () => `scans:${new Date().toISOString().slice(0, 10)}`,
   steps: () => `steps:${new Date().toISOString().slice(0, 10)}`,
 };
 
@@ -146,16 +152,41 @@ export async function addSubmission(ws: string, s: Submission) {
   await db.push(key.own(ws), JSON.stringify(s));
 }
 
+/** A scan gets typed out after the upload. Past this, nobody waits for it any more, and it counts as unread. */
+const SCAN_ENDS = 170_000;
+const late = (since: string, by = SCAN_ENDS) => Date.now() - Date.parse(since) > by;
+export async function saveTyped(ws: string, id: string, doc: Doc, since: string) {
+  // Saved only while someone waits, so a document can't change under a decision.
+  if (!late(since, SCAN_ENDS - 5_000)) await db.set(key.read(ws, id, doc.id), JSON.stringify({ since, doc }));
+}
+const typedOut = (ws: string, id: string, docs: Doc[]) =>
+  Promise.all(
+    docs.map(async (d): Promise<Doc> => {
+      if (!d.pending) return d;
+      const found = await db.get(key.read(ws, id, d.id));
+      const done = found && (JSON.parse(found) as { since: string; doc: Doc });
+      // After "Start over" a new file can have the id of an old one.
+      if (done && done.since === d.pending) return done.doc;
+      const { pending, ...rest } = d;
+      return late(pending) ? { ...rest, unread: `${d.fileName} is a scan, and typing it out took too long.` } : d;
+    }),
+  );
+
 export async function getState(ws: string, id: string): Promise<CaseState> {
   const found = await db.get(key.state(ws, id));
-  return found ? (JSON.parse(found) as CaseState) : { id, stage: "arrived", replies: [], corrections: [] };
+  if (found) {
+    const state = JSON.parse(found) as CaseState;
+    return { ...state, replies: await typedOut(ws, id, state.replies) };
+  }
+  return { id, stage: "arrived", replies: [], corrections: [] };
 }
+
 export const saveState = (ws: string, state: CaseState) => db.set(key.state(ws, state.id), JSON.stringify(state));
 
 /** Every submission with its state, oldest first. */
 export async function loadAll(ws: string): Promise<Held[]> {
   const subs = await listSubmissions(ws);
-  return Promise.all(subs.map(async (submission) => ({ submission, state: await getState(ws, submission.id) })));
+  return Promise.all(subs.map(async (s) => { const [docs, state] = await Promise.all([typedOut(ws, s.id, s.docs), getState(ws, s.id)]); return { submission: { ...s, docs }, state }; }));
 }
 
 export type SettingsChange = { at: string; who: string; version: string; changes: string[] };
@@ -164,31 +195,41 @@ export type Approval = { version: string; who: string; at: string };
 export type SavedSettings = { settings: Settings; log: SettingsChange[]; approvals?: Approval[] };
 export async function getSettings(ws: string): Promise<SavedSettings> {
   const found = await db.get(key.settings(ws));
-  return found ? (JSON.parse(found) as SavedSettings) : { settings: defaults, log: [] };
+  if (!found) return { settings: defaults, log: [] };
+  const saved = JSON.parse(found) as SavedSettings;
+  // A rule that was added to the desk later starts at its default.
+  return { ...saved, settings: { ...defaults, ...saved.settings } };
 }
 export const saveSettings = (ws: string, saved: SavedSettings) => db.set(key.settings(ws), JSON.stringify(saved));
 
-/** One change to the rules or approvals at a time, so two can't undo each other. */
-export async function changeSettings<T>(ws: string, job: (now: SavedSettings) => Promise<T>): Promise<T> {
+/** One job at a time, so two can't undo each other. */
+async function alone<T>(lock: string, job: () => Promise<T>): Promise<T> {
   for (let i = 0; i < 50; i++) {
-    if (await db.claim(key.rulesLock(ws), 15)) {
+    if (await db.claim(lock, 15)) {
       try {
-        return await job(await getSettings(ws));
+        return await job();
       } finally {
-        await db.drop([key.rulesLock(ws)]);
+        await db.drop([lock]);
       }
     }
     await new Promise((r) => setTimeout(r, 60 + Math.random() * 100));
   }
-  throw new Error("The rules are busy.");
+  throw new Error("Someone else is changing this.");
 }
+/** One change to the rules or approvals at a time. */
+export const changeSettings = <T>(ws: string, job: (now: SavedSettings) => Promise<T>) => alone(key.rulesLock(ws), async () => job(await getSettings(ws)));
+/** One change to a file at a time. The job has to load the file itself. */
+export const changeCase = <T>(ws: string, id: string, job: () => Promise<T>) => alone(key.editLock(ws, id), job);
 
-export const nextEntryNumber = (ws: string) => db.count(key.entries(ws));
+export const nextEntryNumber = (ws: string) => db.count(key.entries(ws), KEEP_SECONDS);
 /** One agent run at a time on a file. */
 export const claimRun = (ws: string, id: string) => db.claim(key.lock(ws, id), 300);
 export const endRun = (ws: string, id: string) => db.drop([key.lock(ws, id)]);
 /** Counts one agent step against today's limit. */
-export const stepAllowed = async () => (await db.count(key.steps())) <= Number(process.env.MAX_STEPS_PER_DAY || 150);
+export const stepAllowed = async () => (await db.count(key.steps(), TWO_DAYS)) <= stepsPerDay;
+const stepsPerDay = Number(process.env.MAX_STEPS_PER_DAY || 150);
+/** Scans cost a step too. One visitor can't use up the day, and all of them together leave room for the agents. */
+export const scanAllowed = async (ws: string) => (await db.count(key.scansHere(ws), TWO_DAYS)) <= 10 && (await db.count(key.scans(), TWO_DAYS)) <= stepsPerDay / 3 && (await stepAllowed());
 
 /* ---------- the record ---------- */
 
@@ -215,6 +256,6 @@ export async function addEvent(ws: string, sub: Submission, e: Pick<RecordEvent,
 export const recordIntact = (events: RecordEvent[]) => events.every(({ hash, ...rest }, i) => hash === hashOf(rest) && rest.previousHash === (events[i - 1]?.hash ?? ""));
 
 export async function resetWorkspace(ws: string) {
-  const all = await listSubmissions(ws);
-  await db.drop([...all.flatMap((s) => [key.state(ws, s.id), key.events(ws, s.id), key.lock(ws, s.id)]), key.own(ws), key.start(ws), key.entries(ws), key.settings(ws)]);
+  const all = await loadAll(ws);
+  await db.drop([...all.flatMap(({ submission: s, state }) => [key.state(ws, s.id), key.events(ws, s.id), key.lock(ws, s.id), ...[...s.docs, ...state.replies].filter((d) => d.scanned || d.unread || d.unseen || d.pending).map((d) => key.read(ws, s.id, d.id))]), key.own(ws), key.start(ws), key.entries(ws), key.settings(ws)]);
 }

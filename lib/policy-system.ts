@@ -38,7 +38,7 @@ function placeOf(address: string) {
 export function identity({ submission, state }: Held) {
   const facts = current(state.reader?.facts ?? [], state.corrections);
   const text = submission.docs.map((d) => d.text).join("\n");
-  const name = find(facts, "insured_name").at(-1)?.value ?? text.match(/^(?:insured|applicant)[ |:]+(.+)$/im)?.[1]?.trim() ?? "";
+  const name = find(facts, "insured_name").at(-1)?.value ?? text.match(/^(?:(?:first )?named insured|insured|applicant)(?: name)?\s*[|:]\s*(.+)$/im)?.[1]?.trim() ?? "";
   const read = (facts.length ? facts : submission.docs.flatMap(readSchedule)).filter((f) => f.field === "address").map((f) => f.value);
   const addresses = read.length ? read : (submission.docs.find((d) => d.kind === "schedule")?.text.split("\n").slice(1).map((l) => l.split(" | ")[1] ?? "").filter(Boolean) ?? []);
   return { name, addresses };

@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { runStepOrSaved } from "@/lib/agents";
+import { docsOf, runStepOrSaved } from "@/lib/agents";
 import type { Person } from "@/config/client";
-import { routeFlagged, routeNewFlag } from "@/lib/actions";
+import { ActionError, routeFlagged, routeNewFlag } from "@/lib/actions";
 import { loadCase, viewOf } from "@/lib/case";
+import { closeIfAsked, withFirstReply } from "@/lib/first-reply";
 import { fail, guarded } from "@/lib/http";
 import { currentPerson } from "@/lib/person";
-import { addEvent, claimRun, endRun, getSettings, getState, saveState, stepAllowed } from "@/lib/store";
+import { addEvent, changeCase, claimRun, endRun, getSettings, getState, saveState, stepAllowed } from "@/lib/store";
 import { stepNames, type CaseState, type StepName } from "@/lib/types";
+import type { Held } from "@/lib/policy-system";
+import { docRows } from "@/lib/unread";
 import { versionOf } from "@/lib/version";
 import { workspace } from "@/lib/workspace";
 
@@ -23,6 +26,7 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
     const input = Input.safeParse(await request.json().catch(() => null));
     if (!input.success) return fail("Unknown step.");
     const { step, again } = input.data;
+    const ends = Date.now() + 285_000;
     const [ws, id, person] = await Promise.all([workspace(), ctx.params.then((p) => p.id), currentPerson()]);
     // The same file can be open twice, or be part of "Prepare all". The second request waits and takes the first one's answer.
     let waited = false;
@@ -31,22 +35,44 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
       if (Date.now() > end) return fail("The agents are still busy with this file. Try again in a moment.", 409);
     }
     try {
-      return await run(ws, id, person, step, Boolean(again) && !waited);
+      return await run(ws, id, person, step, Boolean(again) && !waited, ends);
     } finally {
       await endRun(ws, id);
     }
   });
 
-async function run(ws: string, id: string, person: Person, step: StepName, again: boolean) {
+/** The first reply so far, for a screen that waits for a long read. */
+export const GET = (_: Request, ctx: { params: Promise<{ id: string }> }) =>
+  guarded(async () => NextResponse.json({ receipts: (await getState(await workspace(), (await ctx.params).id)).receipts ?? [] }));
+
+const fail404 = (): never => { throw new ActionError("This submission doesn't exist any more."); };
+
+async function run(ws: string, id: string, person: Person, step: StepName, again: boolean, ends: number) {
   const { all, self, settings } = await loadCase(ws, id);
   if (!self) return fail("This submission doesn't exist any more.", 404);
   if (self.state[step] && !again) return NextResponse.json(viewOf(self, all, person, settings));
   if (self.state.stage === "closed" || self.state.stage === "broker") return fail("There is nothing to prepare on this submission now.");
 
-  const next = await runStepOrSaved(step, self, all, settings, stepAllowed);
-  if (inputs(await getState(ws, self.submission.id)) !== inputs(self.state)) return fail("Someone changed this file while the agents worked. Run them again.", 409);
-  await saveState(ws, next);
-  const after = { submission: self.submission, state: next };
+  // A scan can still be with the model. The reader waits for it, and then gets the time that is left.
+  const work = async (): Promise<Held> => {
+    let ready = self;
+    while (docsOf(ready).some((d) => d.pending)) {
+      await pause(1500);
+      ready = (await loadCase(ws, id)).self ?? fail404();
+    }
+    return { submission: ready.submission, state: await runStepOrSaved(step, ready, all, settings, stepAllowed, Math.max(30_000, ends - Date.now())) };
+  };
+  const { submission, state: ran } = step === "reader" ? await withFirstReply(ws, self, all, settings, work) : await work();
+  const next = await changeCase(ws, id, async () => {
+    const latest = await getState(ws, id);
+    if (inputs(latest) !== inputs(self.state)) return undefined;
+    // The first reply can have gone out while the agent was reading.
+    const done: CaseState = { ...ran, receipts: latest.receipts, firstResponseAt: latest.firstResponseAt };
+    await saveState(ws, done);
+    return done;
+  });
+  if (!next) return fail("Someone changed this file while the agents worked. Run them again.", 409);
+  const after = { submission, state: next };
   // The record keeps how sure the suggestion was at the moment it was made.
   const sure = step === "triage" ? viewOf(after, all.map((h) => (h === self ? after : h)), person, settings).confidence : undefined;
   const result = next[step]!;
@@ -55,11 +81,11 @@ async function run(ws: string, id: string, person: Person, step: StepName, again
     who: run.mode === "live" ? run.model : "Saved agent answer",
     role: "agent",
     what: did[step],
-    detail: { ...output, ...(sure && { confidence: sure }), tools: run.toolCalls.map((t) => ({ name: t.name, input: t.input })), version: run.version, seconds: Math.round(run.ms / 1000), tokens: { input: run.inputTokens, output: run.outputTokens } },
+    detail: { ...output, ...(step === "reader" && { documents: docRows(docsOf(after)) }), ...(sure && { confidence: sure }), tools: run.toolCalls.map((t) => ({ name: t.name, input: t.input })), version: run.version, seconds: Math.round(run.ms / 1000), tokens: { input: run.inputTokens, output: run.outputTokens } },
   });
   // A rule may have changed while the agents worked. The file goes where the rules in force now send it.
   const now = (await getSettings(ws)).settings;
   const route = versionOf(now) === versionOf(settings) ? routeFlagged : routeNewFlag;
-  const self2 = step === "triage" ? { ...after, state: await route(ws, after, all, now) } : after;
+  const self2 = step === "triage" ? { ...after, state: await closeIfAsked(ws, { ...after, state: await route(ws, after, all, now) }, all, now) } : after;
   return NextResponse.json(viewOf(self2, all.map((h) => (h === self ? self2 : h)), person, now));
 }

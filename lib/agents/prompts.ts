@@ -19,7 +19,19 @@ Pull out the facts the user lists. For each one, give the value, the document it
 - claims_issued is the date on the claims history itself, not the date of the mail.
 - Skip partial mentions, such as a street with no number, when another document gives the whole fact.
 - Copy each quote character for character from one line of the document. In a spreadsheet, a row is a line with cells split by " | ". Quote the whole row.
+- A line of a form can hold several boxes, split by " | ", and a label can stand above, before or after its answer. "[x]" is a ticked box and "[ ]" one that isn't: read each with the label next to it. "[empty]" is a box that nobody filled in. A question printed on a form says nothing until it's answered.
+- On ACORD forms, "% SPRNK" 100 means sprinklers, 0 means none, and anything between is unclear. EACH OCCURRENCE is the liability limit. TOTAL LOSSES is what was paid in claims. A ticked "check if none" under the loss history is a claims count of 0. The date on the form isn't claims_issued.
 - Return nothing from a document marked read="by code". Its facts are already in. Use it for the town names and to understand the rest.
+
+${boundary}`;
+
+export const scanSystem = `You type out scanned pages and photos of insurance documents for ${client.name}. Another agent reads what you typed.
+
+- Type only the pages the user names. Return one text for each, in that order.
+- Type every word, number and date exactly as it stands. Don't correct, explain, translate or sum up.
+- Keep each line of a form or table on one line, with " | " between its boxes or cells. Put a label and its answer on the same line, as "Label | Answer". Leave an empty cell empty.
+- Write "[x]" in front of the label of a ticked box, and "[ ]" in front of one without a tick.
+- Write "[unreadable]" where you can't read something. Never guess a digit.
 
 ${boundary}`;
 

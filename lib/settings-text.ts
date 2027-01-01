@@ -17,10 +17,12 @@ export const settingLabel: Record<keyof Settings, string> = {
   claimsHistoryDays: "Claims history older than",
   quickAt: "A quick look is enough from",
   readAt: "Read the whole file below",
+  firstReply: "Answer a new email right away",
 };
 export const settingUnit: Partial<Record<keyof Settings, "$" | "sq ft" | "days" | "claims" | "%">> = { underwriterAuthority: "$", seniorAuthority: "$", areaNeedingSprinklers: "sq ft", referClaims: "claims", referClaimsTotal: "$", maxRevenue: "$", maxLiabilityLimit: "$", claimsHistoryDays: "days", quickAt: "%", readAt: "%" };
 
 const show = (k: keyof Settings, v: Settings[keyof Settings]) => {
+  if (typeof v === "boolean") return v ? "on" : "off";
   if (Array.isArray(v)) return v.join(", ") || "none";
   const unit = settingUnit[k];
   return unit === "$" ? money(v) : unit === "%" ? `${v}%` : unit ? `${v.toLocaleString("en-US")} ${unit}` : String(v);

@@ -16,7 +16,7 @@ export const docLabel: Record<DocKind, string> = {
   other: "Other document",
 };
 /** One document as text. A spreadsheet row is one line, with cells split by " | ". */
-export type Doc = { id: string; kind: DocKind; fileName: string; text: string; sha256: string; url?: string };
+export type Doc = { id: string; kind: DocKind; fileName: string; text: string; sha256: string; url?: string; /** The model typed it out from a scan or a photo. */ scanned?: true; /** Pages that are pictures and that nobody read. */ unseen?: number[]; /** Why nobody could read it. Then the text is empty, and it's an open question. */ unread?: string; /** Since when the model has been typing it out. Until that's done, the text is empty. */ pending?: string };
 
 export type Submission = {
   id: string;
@@ -25,6 +25,8 @@ export type Submission = {
   subject: string;
   docs: Doc[];
   sample: boolean;
+  /** Which saved answers belong to it, when its own id is a new one. */
+  sampleKey?: string;
   /** A made-up answer the demo can play when the broker is asked. */
   sampleReply?: Doc;
 };
@@ -76,7 +78,7 @@ export const Issue = z.object({
   title: z.string().describe("Under nine words."),
   detail: z.string().describe("One or two plain sentences: what was found, and why it matters to the decision."),
 });
-export type Issue = z.infer<typeof Issue>;
+export type Issue = z.infer<typeof Issue> & { /** The file that nobody could read, when that is the question. */ file?: string };
 
 export const CheckerOutput = z.object({
   issues: z.array(Issue),
@@ -111,7 +113,7 @@ export type RunInfo = { mode: "live" | "recorded"; model: string; ms: number; in
 /** broker: the same reason in words for the broker, when it leads to a decline. on: the facts that an open question is about. */
 export type RuleHit = { id: string; outcome: Exclude<Outcome, "quote">; text: string; broker?: string; on?: { field: Field; location: string | null }[] };
 /** total: the value that the limits are checked against. The larger of the stated total and the sum of the locations. */
-export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number; /** Red-flag words that the agent read as not about this business. A person still sees each one. */ cleared: { word: string; why: string; lines: { doc: string; line: string }[] }[]; /** The word behind the decline, when no agent has read it in its context. */ unread?: string };
+export type RuleCheck = { floor: Outcome; hits: RuleHit[]; total: number; /** Red-flag words that the agent read as not about this business. A person still sees each one. */ cleared: { word: string; why: string; lines: { doc: string; line: string }[] }[]; /** The word behind the decline, when no agent has read it in its context. */ unread?: string; /** Files and pages that nobody could read. */ unopened: string[] };
 
 export type Stage = "arrived" | "assistant" | "broker" | "underwriter" | "senior" | "chief" | "closed";
 /** Who holds the file at each stage. */
@@ -140,14 +142,35 @@ export type CaseState = {
   brokerNamed?: { by: string; at: string; /** The other brokers' submissions this settles. One that arrives later asks again. */ over: string[] };
   /** Questions that a person closed with a reason, because no value or document answers them. */
   settled?: { title: string; reason: string; by: string; at: string }[];
+  /** The unread documents among them, by id. Unlike the other answers, these still hold after a new reply. */
+  waived?: string[];
   /** The broker asked for a second look at a decline. */
   dispute?: { text: string; at: string; earlier: FinalDecision };
   firstResponseAt?: string;
-  /** The mail to the broker, as a person approved it. */
-  asked?: { subject: string; body: string; by: string; at: string };
+  receipts?: Receipt[];
+  /** When the newest reply came in. */
+  repliedAt?: string;
+  /** The mail to the broker, as a person approved it. auto: the first reply had asked for everything, so nobody had to write. */
+  asked?: { subject: string; body: string; by: string; at: string; auto?: true };
   /** Why the file moved to the person who holds it now. */
   handover?: { reason: string; by: string; at: string; back: boolean };
   final?: FinalDecision;
+};
+
+/** The first reply. Plain code writes it from fixed sentences and it goes out without a person, so it says nothing about the outcome. */
+export type Receipt = {
+  /** 0 for the submission, 1 for the broker's first reply, and so on. */
+  round: number;
+  at: string;
+  /** From the mail's arrival to this reply. Not set when a saved answer stood in for the reading. */
+  seconds?: number;
+  subject: string;
+  body: string;
+  /** What it asks for. */
+  on: { field: Field; location: string | null; kind: "missing" | "conflict" }[];
+  files: string[];
+  /** It only says that the files are in, because nobody had read them yet. */
+  early?: true;
 };
 
 /** One line of the record. Each carries the hash of the line before it. */

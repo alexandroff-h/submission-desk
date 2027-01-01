@@ -27,6 +27,7 @@ export const Settings = z
     claimsHistoryDays: amount.min(1, "Use at least one day."),
     quickAt: amount.max(100, "Use 100 at most."),
     readAt: amount.max(100, "Use 100 at most."),
+    firstReply: z.boolean().default(true),
   })
   .refine((s) => s.seniorAuthority > s.underwriterAuthority, "A senior's limit has to be above an underwriter's.")
   .refine((s) => s.quickAt > s.readAt, "The quick look has to start above the full read.");
@@ -47,6 +48,7 @@ export const defaults: Settings = {
   claimsHistoryDays: 90,
   quickAt: 90,
   readAt: 70,
+  firstReply: true,
 };
 
 export const stateNames: Record<string, string> = Object.fromEntries(

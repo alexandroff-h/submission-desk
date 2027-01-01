@@ -2,6 +2,7 @@ import type { Outcome, Settings } from "../config/guide";
 import { stateNames } from "../config/guide";
 import { mentionsOf, readingOf } from "./flags";
 import { disagree, find, isClear, isoDate, locationsOf, num, stateOf } from "./facts";
+import { unreadIn } from "./unread";
 import { fieldNames, fields, locationFields, type CheckedFact, type Doc, type Field, type RuleCheck, type RuleHit, type CaseState, type Submission } from "./types";
 
 /**
@@ -24,7 +25,7 @@ export const openRules = (r: RuleCheck | null) => r?.hits.filter((h) => h.outcom
 /** True when a rule that the client set, and not an agent, says no. */
 export const redFlagged = (r: RuleCheck | null) => Boolean(r?.hits.some((h) => h.outcome === "decline"));
 
-export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings, read?: CaseState["triage"]): RuleCheck {
+export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submission[], received: string, limits: Settings, read?: CaseState["triage"], waived?: string[]): RuleCheck {
   const hits: RuleHit[] = [];
   const hit = (id: string, outcome: RuleHit["outcome"], text: string, broker?: string, on?: RuleHit["on"]) => hits.push({ id, outcome, text, ...(broker && { broker }), ...(on && { on }) });
   const history: RuleHit["on"] = [{ field: "claims_issued", location: null }, { field: "claims_count", location: null }];
@@ -62,8 +63,9 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   const claims = max("claims_count");
   const paid = max("claims_total") ?? 0;
   const issued = values("claims_issued").map(isoDate).filter((d) => d !== null).sort().at(-1);
-  if (claims === null || !issued) hit("K1", "ask", "There is no claims history with a date on it.", undefined, history);
+  if (!issued) hit("K1", "ask", "There is no claims history with a date on it.", undefined, history);
   else if (Date.parse(received) - Date.parse(issued) > limits.claimsHistoryDays * 86_400_000) hit("K1", "ask", `The claims history is more than ${limits.claimsHistoryDays} days old.`, undefined, history.slice(0, 1));
+  else if (claims === null) hit("K1", "ask", "The claims history doesn't say how many claims there were.", undefined, history.slice(1));
   if ((claims ?? 0) >= limits.referClaims || paid > limits.referClaimsTotal) hit("R4", "refer", "The claims need a senior underwriter.");
 
   if ((max("revenue") ?? 0) > limits.maxRevenue || (max("liability_limit") ?? 0) > limits.maxLiabilityLimit) hit("R5", "refer", "The liability side needs a senior underwriter.");
@@ -90,5 +92,6 @@ export function checkRules(facts: CheckedFact[], docs: Doc[], duplicates: Submis
   if (clashes.length) hit("K3", "ask", `The documents disagree on ${clashes.map((c) => `the ${name(c)}`).join(" and ")}.`, undefined, clashes);
   if (duplicates.length) hit("K4", "ask", "Another broker has sent the same business.");
 
-  return { floor: hits.reduce<Outcome>((m, h) => (isSofter(m, h.outcome) ? h.outcome : m), "quote"), hits, total, cleared, ...(unread && { unread }) };
+  const unopened = unreadIn(docs, waived).map((u) => u.label);
+  return { floor: hits.reduce<Outcome>((m, h) => (isSofter(m, h.outcome) ? h.outcome : m), "quote"), hits, total, cleared, unopened, ...(unread && { unread }) };
 }

@@ -26,7 +26,7 @@ export default async function Inbox() {
         <PrepareProgress />
         <div className="actions">
           {fresh.length > 0 && <PrepareAll ids={fresh.map((r) => r.id)} />}
-          {person.role === "assistant" && <Link className="btn" href="/new">Add a submission</Link>}
+          {person.role === "assistant" && <Link className="btn" href="/new">Send a test email</Link>}
         </div>
       </div>
       {groups.map((g) => <Files key={g.key} group={g} />)}

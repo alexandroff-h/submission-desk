@@ -363,3 +363,14 @@ summary > span { color: var(--soft); font-weight: 400; }
   .tests.stack tr:last-child { border-bottom: 0; }
   .tests.stack td { padding: 0.1rem 0; border: 0; }
 }
+
+/* ---------- the reply to a test email ---------- */
+.mail > .head { display: grid; gap: 0.1rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); }
+.mail > .head span { font-size: var(--t-small); color: var(--soft); font-variant-numeric: tabular-nums; }
+.mail > .sent { padding: 0.9rem 1rem 1.1rem; color: var(--ink); max-width: 68ch; }
+.working li span:last-child { font-variant-numeric: tabular-nums; }
+.unit input[type="checkbox"] { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; accent-color: var(--accent); box-shadow: none; padding: 0; }
+.checks > .sent { margin-top: 0.5rem; }
+.checks > .note, .mail + .note { margin-top: 0.75rem; }
+.block > .actions { margin-top: 1.25rem; }
+.block > .actions > .btn.main { margin-top: 0; }

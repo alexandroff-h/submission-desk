@@ -1,9 +1,12 @@
 import { stateNames } from "../config/guide";
 import type { CheckedFact, Field } from "./types";
 
+/** No amount or address is longer. Matching a pattern against a whole page could take seconds. */
+const LONG = 300;
 const units: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9 };
 /** A whole amount as a person writes it: "$62.2 million", "62,200,000", "36,000 sq ft". Anything else gives null. */
 export function amount(s: string) {
+  if (s.length > LONG) return null;
   const m = s.trim().toLowerCase().match(/^(?:usd?\s*)?\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(thousand|million|billion|mn|bn|k|m|b)?\s*(?:usd|dollars|sq\.?\s*ft\.?|sf|square feet)?$/);
   return m ? Math.round(Number(m[1].replaceAll(",", "") + (m[2] ?? "")) * (units[m[3]] ?? 1)) : null;
 }
@@ -17,7 +20,9 @@ const sameTown = (a: string | null, b: string | null) => (a ?? "").trim().toLowe
 
 const same = (a: CheckedFact, b: CheckedFact) => a.field === b.field && sameTown(a.location, b.location);
 /** Which reply a document came with. 0 is the first submission. */
-const roundOf = (doc: string) => Number(doc.match(/^reply-?(\d+)/)?.[1] ?? 0);
+export const roundOf = (doc: string) => Number(doc.match(/^reply-?(\d+)/)?.[1] ?? 0);
+/** The broker's newest reply. One reply can hold several documents. */
+export const newestRound = (replies: { id: string }[]) => Math.max(0, ...replies.map((d) => roundOf(d.id)));
 
 /**
  * The facts in force. A person's correction replaces every reading of the same
@@ -71,6 +76,7 @@ const stateLike = new RegExp(`([\\s,]+)(${stateWords})(?:(?=[\\s,.]+(\\d{5})(?!\
  * because a guess could let a building through or stop a good one.
  */
 export function stateOf(address: string): string | null {
+  if (address.length > LONG) return null;
   const text = `, ${address.trim().replace(/\bD\.\s?C\b\.?/gi, "DC").replace(/[\s,]*\b(?:usa?|u\.s\.?(?:a\.?)?|united states(?: of america)?)\.?$/i, "")}`;
   const found = [...text.matchAll(stateLike)].flatMap((m) => {
     const [, gap, word, zip] = m;

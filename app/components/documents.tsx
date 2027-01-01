@@ -48,7 +48,8 @@ export function Documents({ docs, mark }: { docs: Doc[]; mark: Mark | null }) {
         {doc.fileName !== "Email" && (
           <p className="name"><span>{doc.fileName}</span>{doc.url && <a href={doc.url} target="_blank" rel="noreferrer">Open the original file</a>}</p>
         )}
-        <Body doc={doc} quote={mark?.doc === doc.id ? mark.quote : ""} markKey={mark?.key ?? ""} field={mark?.field} />
+        {doc.scanned && <p className="warn">This is a scan. The AI typed it out, so compare a figure with the original in the broker&apos;s email before you rely on it.</p>}
+        {doc.pending ? <p role="status">The AI is typing out this scan.</p> : doc.unread ? <p>{doc.unread}</p> : <Body doc={doc} quote={mark?.doc === doc.id ? mark.quote : ""} markKey={mark?.key ?? ""} field={mark?.field} />}
       </div>
     </>
   );

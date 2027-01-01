@@ -9,7 +9,7 @@ import { nextUp, people } from "../config/client";
 import { defaults } from "../config/guide";
 import type { Held } from "../lib/policy-system";
 import { stepNames } from "../lib/types";
-import { expected, inbox } from "./samples";
+import { everySample, expected, inbox } from "./samples";
 
 // Work in a throwaway folder, against a stand-in for the model's API.
 const root = process.cwd();
@@ -52,7 +52,7 @@ const prepare = async (self: Held, all: Held[]) => {
 
 for (const [key, want] of Object.entries(expected))
   test(`${key}: the agents and the guide check both lead to ${want.outcome}`, async () => {
-    const all = inbox();
+    const all = everySample();
     let self = all.find((h) => h.submission.id === key.split("+")[0])!;
     if (key.endsWith("+reply")) self = { ...self, state: { ...self.state, replies: [self.submission.sampleReply!] } };
     self = await prepare(self, all);
@@ -78,7 +78,7 @@ test("files: a PDF and a spreadsheet are read, and bad files get a clear message
   const sheet = await readFile("locations-and-values.xlsx", readFileSync(path.join(folder, "locations-and-values.xlsx")), "b");
   assert.equal(sheet.kind, "schedule");
   assert.match(sheet.text, /Akron/);
-  await assert.rejects(readFile("photo.png", new Uint8Array([1]), "c"), /use a PDF/);
+  await assert.rejects(readFile("photo.png", new Uint8Array([1]), "c"), /scan or a photo/);
   await assert.rejects(readFile("broken.pdf", new TextEncoder().encode("not a pdf"), "d"), /couldn't be opened/);
 });
 

@@ -20,7 +20,9 @@ export function describe({ detail }: RecordEvent): [string, string][] {
   if (d.body) {
     add("Subject", d.subject);
     add("Message", d.body);
-    add("Changed by a person before approval", d.changedByPerson ? "Yes" : "No");
+    if (d.automatic) add("Approved by", "Nobody. The sentences are fixed");
+    else add("Changed by a person before approval", d.changedByPerson ? "Yes" : "No");
+    if (d.secondsAfterArrival) add("After the email came", `${d.secondsAfterArrival} s`);
   } else add("Subject", d.subject);
   if (d.policySystem) add("Policy system", [`${d.policySystem.quoteNumber ?? d.policySystem.submissionNumber}, ${d.policySystem.status.toLowerCase()}`, ...d.policySystem.errors].join("\n"));
   if (d.otherBrokers) add("Also sent by", d.otherBrokers.join(", "));
@@ -39,7 +41,8 @@ export function describe({ detail }: RecordEvent): [string, string][] {
   add("Rules in force", d.rulesVersion && `Version ${d.rulesVersion}`);
   add("Agents ran on", (d.agentVersion || d.version) && `Version ${d.agentVersion || d.version}`);
   if (d.agentSuggestion && !d.agentVersion) add("Agents", "A saved answer. They didn't run on this file");
-  if (d.documents) add("Documents", list(d.documents.map((x: any) => x.name)));
+  if (d.waitingFor?.length) add("Asked the broker for", list(d.waitingFor));
+  if (d.documents) add("Documents", list(d.documents.map((x: any) => x.name + (x.note ? ` (${x.note})` : ""))));
   if (d.tools?.length) add("Tools used", list(d.tools.map((t: any) => `${t.name.replaceAll("_", " ")}: ${Object.values(t.input).join(", ")}`)));
   return out;
 }

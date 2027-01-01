@@ -45,9 +45,9 @@ export function viewOf(self: Held, all: Held[], person: Person, settings: Settin
   const facts = current(self.state.reader?.facts ?? [], self.state.corrections);
   const twins = self.state.reader ? findDuplicates(all, self) : [];
   const over = self.state.brokerNamed?.over ?? [];
-  const rules = self.state.reader ? checkRules(facts, docsOf(self), twins.filter((t) => !over.includes(t.id)), self.submission.received, settings, self.state.triage) : null;
+  const rules = self.state.reader ? checkRules(facts, docsOf(self), twins.filter((t) => !over.includes(t.id)), self.submission.received, settings, self.state.triage, self.state.waived) : null;
   const totalValue = rules?.total ?? 0;
-  const confidence = rules && confidenceIn(self.state, facts, rules, settings);
+  const confidence = rules && confidenceIn(self.state, facts, rules, settings, docsOf(self).filter((d) => d.scanned).length);
   return {
     submission: self.submission,
     state: self.state,

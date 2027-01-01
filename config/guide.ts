@@ -65,7 +65,7 @@ export type Outcome = "quote" | "refer" | "ask" | "decline";
 export type Guideline = { id: string; group: "Appetite" | "Value" | "Buildings" | "Claims" | "Liability" | "Documents"; outcome: Outcome; from: "Dana" | "assumed"; text: string };
 
 export const makeGuide = (s: Settings): Guideline[] => [
-  { id: "A1", group: "Appetite", outcome: "quote", from: "assumed", text: "Industries we insure: light manufacturing, printing, food processing, furniture, storage, wholesale, offices, shops and hotels." },
+  { id: "A1", group: "Appetite", outcome: "quote", from: "assumed", text: "Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels." },
   { id: "A2", group: "Appetite", outcome: "quote", from: "assumed", text: `States we insure: ${list(s.states.map((c) => stateNames[c] ?? c))}.` },
   { id: "A3", group: "Appetite", outcome: "quote", from: "assumed", text: `Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: ${list(s.buildingFlags)}.` },
   { id: "D1", group: "Appetite", outcome: "decline", from: "assumed", text: `Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: ${list(s.redFlags)}. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.` },

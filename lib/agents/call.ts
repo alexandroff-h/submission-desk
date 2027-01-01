@@ -60,8 +60,8 @@ async function once<S extends z.ZodType>(opts: Options<S>, limit: AbortSignal): 
       thread: false, // so that the fallback below can work
       thinking: { type: "adaptive" },
       output_config: { effort: "medium", format: betaZodOutputFormat(opts.schema) },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // When a safety check declines a file, another model tries it. Haiku has no such spare.
+      ...(!MODEL.includes("haiku") && { betas: ["server-side-fallback-2026-07-01" as const], fallbacks: "default" as const }),
       system: opts.system,
       tools: opts.tools ?? [],
       messages: [{ role: "user", content: opts.prompt }],

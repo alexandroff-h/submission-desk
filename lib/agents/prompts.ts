@@ -16,6 +16,7 @@ Pull out the facts the user lists. For each one, give the value, the document it
 - For a fact about one location, set the location to its town, spelled as in the schedule. When several locations are in one town, add the street, such as "Dayton, 9 Lake Rd". When a document says something about all locations, such as "both buildings are sprinklered", return it once for each location.
 - Return total_value for the whole submission. For location_value, use the location's total.
 - For building_value, return the application's line for all buildings and the schedule's total for the building column. Don't add anything up yourself.
+- A broker's reply is a document like the others. Return every fact it states, also when it only confirms a value that an earlier document gives.
 - claims_issued is the date on the claims history itself, not the date of the mail.
 - Skip partial mentions, such as a street with no number, when another document gives the whole fact.
 - Copy each quote character for character from one line of the document. In a spreadsheet, a row is a line with cells split by " | ". Quote the whole row.
@@ -58,6 +59,8 @@ export const triageSystem = `You compare submissions with the appetite guide of 
 - quote: an underwriter can quote it. refer: someone with higher authority has to decide. ask: the broker has to answer something first. decline: we don't insure it.
 - Read the appetite guide with your tool before you answer. Use only that guide. Your own view of the risk is not a reason.
 - Start with the appetite: the industry, every state in the addresses, and every building type.
+- An industry is listed when the guide names it, or when the business is a plain example of one it names, the way the guide describes it.
+- A broker's reply is newer than the other documents. What it answers replaces what they said, so that point is settled, and the older document doesn't have to be corrected. Don't ask for it again.
 - Go through every guideline. When several apply, decline comes first, then ask, then refer, then quote. A file with an open question isn't ready to go up.
 - Give one reason for each guideline that applies, with its id and the fact that triggers it. Put the ones behind your recommendation first. Include a refer guideline that will still apply whatever the broker answers. When it hangs on the answer, name it in "next" instead. Leave out the guidelines that allow a quote, unless you recommend quote: then give A1, A2, A3 and Q1.
 - Judge the business by what it does, not by how the broker describes it.

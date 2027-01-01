@@ -2,9 +2,12 @@
  * Runs all three agents on every sample and prints what came out.
  *   npm run agents            uses the key in .env.local
  *   npm run agents -- --save  also saves the answers, for the recorded mode
- * Each run also writes fixtures/checks.json, which the Agents page shows.
+ *   npm run agents -- marlow-bakery           runs only that sample, and pays for it again
+ * Live answers are kept in .data/agents-run.json as they come in, so a run that
+ * stops goes on where it was, and nothing is paid for twice.
+ * A run that covers every sample writes fixtures/checks.json, which the Agents page shows.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { Held } from "../lib/policy-system";
 try {
   process.loadEnvFile(".env.local");
@@ -23,7 +26,15 @@ const { expected, everySample } = await import("../test/samples");
 
 const mode = agentMode();
 console.log(mode === "live" ? "Live: calling the model.\n" : "Recorded: no API key found, so no model is called.\n");
-const saved = JSON.parse(readFileSync("fixtures/recorded.json", "utf8"));
+type Row = Awaited<ReturnType<typeof check>>;
+const keep = process.env.RUN_FILE || ".data/agents-run.json";
+let kept: { version: string; answers: Record<string, unknown>; rows: Record<string, Row> } = { version, answers: {}, rows: {} };
+try {
+  const before = JSON.parse(readFileSync(keep, "utf8"));
+  if (before.version === version) kept = before;
+} catch {
+  // Nothing kept yet.
+}
 
 async function check([key, want]: [string, (typeof expected)[string]]) {
   const all = everySample();
@@ -36,18 +47,24 @@ async function check([key, want]: [string, (typeof expected)[string]]) {
   const found = reader!.facts.filter((f) => f.found).length;
   const quotes = found === reader!.facts.length;
   const ok = triage!.recommendation === want.outcome && !isSofter(triage!.recommendation, rules!.floor) && quotes;
-  const tokens = stepNames.reduce((n, s) => n + self.state[s]!.run.inputTokens + self.state[s]!.run.outputTokens, 0);
-  console.log(`${ok ? "ok   " : "CHECK"} ${key}: ${triage!.recommendation} (expected ${want.outcome}), guide check ${rules!.floor}, ${checker!.issues.length} open, ${quotes ? "all quotes found" : "a quote is missing"}, ${((Date.now() - started) / 1000).toFixed(0)} s, ${tokens} tokens`);
+  const [sent, written] = (["inputTokens", "outputTokens"] as const).map((k) => stepNames.reduce((n, s) => n + self.state[s]!.run[k], 0));
+  console.log(`${ok ? "ok   " : "CHECK"} ${key}: ${triage!.recommendation} (expected ${want.outcome}), guide check ${rules!.floor}, ${checker!.issues.length} open, ${quotes ? "all quotes found" : "a quote is missing"}, ${((Date.now() - started) / 1000).toFixed(0)} s, ${sent} tokens in, ${written} out`);
   if (mode === "live") {
     const { run: checkerRun, ...checkerOutput } = checker!;
     const { run: triageRun, ...triageOutput } = triage!;
-    saved[key] = {
+    kept.answers[key] = {
       reader: { output: { facts: reader!.facts.map(({ found: _, ...f }) => f) }, toolCalls: [] },
       checker: { output: checkerOutput, toolCalls: checkerRun.toolCalls },
       triage: { output: triageOutput, toolCalls: triageRun.toolCalls },
     };
   }
-  return { key, name: identity(self).name + (key.endsWith("+reply") ? ", with reply" : ""), tests: want.tests, expected: want.outcome, got: triage!.recommendation, guide: rules!.floor, found, quotes: reader!.facts.length, ok };
+  const row = { key, name: identity(self).name + (key.endsWith("+reply") ? ", with reply" : ""), tests: want.tests, expected: want.outcome, got: triage!.recommendation, guide: rules!.floor, found, quotes: reader!.facts.length, ok };
+  if (mode === "live") {
+    kept.rows[key] = row;
+    mkdirSync(".data", { recursive: true });
+    writeFileSync(keep, JSON.stringify(kept, null, 1));
+  }
+  return row;
 }
 
 /** A new account has low limits for each minute, and one failed call shouldn't cost the whole run. */
@@ -62,17 +79,25 @@ async function patiently(job: [string, (typeof expected)[string]], tries = 3): R
   }
 }
 
-const jobs = Object.entries(expected);
-const results: Awaited<ReturnType<typeof check>>[] = [];
+const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const order = Object.keys(expected);
+const unknown = only.filter((k) => !order.includes(k));
+if (unknown.length) throw new Error(`No such sample: ${unknown.join(", ")}`);
+const done = only.length || mode !== "live" ? [] : Object.values(kept.rows);
+if (done.length) console.log(`${done.length} answered before by this version, so not paid for again.\n`);
+const jobs = Object.entries(expected).filter(([k]) => (only.length ? only.includes(k) : !done.some((r) => r.key === k)));
+const results: Row[] = [...done];
 await Promise.all([0, 1, 2].map(async () => { for (let job = jobs.shift(); job; job = jobs.shift()) results.push(await patiently(job)); }));
 
-if (mode === "live" && process.argv.includes("--save")) {
-  writeFileSync("fixtures/recorded.json", JSON.stringify(saved, null, 1));
-  console.log("\nSaved to fixtures/recorded.json.");
+if (results.length === order.length) {
+  if (mode === "live" && process.argv.includes("--save")) {
+    const all = JSON.parse(readFileSync("fixtures/recorded.json", "utf8"));
+    writeFileSync("fixtures/recorded.json", JSON.stringify({ ...all, ...kept.answers }, null, 1));
+    console.log("\nSaved to fixtures/recorded.json.");
+  }
+  results.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  writeFileSync("fixtures/checks.json", JSON.stringify({ at: new Date().toISOString(), mode, version, rows: results }, null, 1) + "\n");
 }
-const order = Object.keys(expected);
-results.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
-writeFileSync("fixtures/checks.json", JSON.stringify({ at: new Date().toISOString(), mode, version, rows: results }, null, 1) + "\n");
 const wrong = results.filter((r) => !r.ok).length;
-console.log(wrong ? `\n${wrong} to look at.` : "\nAll samples came out as expected.");
+console.log(wrong ? `\n${wrong} to look at.` : results.length === order.length ? "\nAll samples came out as expected." : "\nAs expected.");
 process.exitCode = wrong ? 1 : 0;

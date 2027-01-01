@@ -94,7 +94,8 @@ test("live: the agent uses its tool, and a suggestion softer than the guide is c
   self = { ...self, state: await agents.runStep("triage", self, all, defaults) };
   delete process.env.ANTHROPIC_API_KEY;
   assert.equal(seen.length, 2);
-  assert.match(seen[0].beta, /server-side-fallback/);
+  assert.equal(seen[0].body.model, "claude-haiku-5-5");
+  assert.equal(seen[0].body.fallbacks, undefined, "Haiku takes no spare model");
   assert.equal(seen[0].body.output_config.format.type, "json_schema");
   assert.match(JSON.stringify(seen[1].body.messages.at(-1)), /K1.*five years of claims history/);
   assert.equal(self.state.triage!.run.toolCalls.length, 1);

@@ -27,7 +27,7 @@ The agents start with **Prepare all**, or when someone opens a file. Switch betw
 
 | Part | Status |
 |---|---|
-| The three agents | Real calls to a Claude model, once `ANTHROPIC_API_KEY` is set |
+| The three agents | Real calls to Claude Haiku 5.5, once `ANTHROPIC_API_KEY` is set. All three together take 20 to 30 seconds and cost about half a cent for each submission |
 | Agent tools (search, rules) | Real tool calls, answered by this app |
 | Reading PDFs, forms and spreadsheets | Real code. Tested on our own samples and on blank ACORD 125, 126 and 140 forms that we filled in with made-up answers, both fillable and printed to a PDF. Those forms are copyrighted, so they aren't in this repository |
 | Reading scans and photos | A real call to the model, so it needs the key. Not tried on a real scan yet. The upload doesn't wait for it. Up to 10 scans a day for each visitor |
@@ -40,7 +40,7 @@ The agents start with **Prepare all**, or when someone opens a file. Switch betw
 | Other messages to the broker | Drafted, approved by a person and saved, never sent |
 | Sign-in | Made up: anyone can switch person |
 
-Without a key, the samples replay saved answers, and the top of every screen says so. A value that someone types still goes through the rule check, but the saved answers don't change with it. Those answers were written while building the demo and don't come from a live run. `npm run agents -- --save` replaces them with real ones.
+Without a key, the samples replay saved answers, and the top of every screen says so. A value that someone types still goes through the rule check, but the saved answers don't change with it. Those answers come from a live run on 1 January 2027. `npm run agents -- --save` saves new ones.
 
 ## What Dana told us
 

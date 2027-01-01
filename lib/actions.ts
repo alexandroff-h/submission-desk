@@ -36,14 +36,12 @@ export const Action = z.discriminatedUnion("type", [
     deductible: z.number().min(0).max(100_000_000).nullable().optional(),
     message: z.string().trim().max(5000).optional(),
   }),
-  z.object({ type: z.literal("dispute"), text: z.string().trim().min(8, "Paste what the broker wrote.").max(5000) }),
 ]);
 export type Action = z.infer<typeof Action>;
 
 /** Makes one change by a person, after checking that the file is theirs to change. Every change is written to the record. */
 export async function act(ws: string, self: Held, all: Held[], person: Person, action: Action, settings: Settings, team: Member[] = everyone, fromList = false) {
   const { submission: sub, state } = self;
-  if (action.type === "dispute") return dispute(ws, self, all, person, action.text, settings, team);
   const has = holderOf(state, team);
   if (action.type === "take") {
     if (holder[state.stage] !== person.role || !has || state.stage === "broker") throw new ActionError("This submission isn't with a colleague in your role.");
@@ -148,18 +146,6 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
   }
 }
 
-/** The broker says a decline is wrong. Dana: any exception goes up, so someone senior looks again. */
-async function dispute(ws: string, self: Held, all: Held[], person: Person, text: string, settings: Settings, team: Member[]) {
-  const { submission: sub, state } = self;
-  if (state.stage !== "closed" || state.final?.decision !== "decline") throw new ActionError("Only a declined submission can get a second look.");
-  if (person.role !== "assistant") throw new ActionError("An assistant adds the broker's message.");
-  const to = viewOf(self, all, person, settings, team).to.again;
-  const { final, ...rest } = state;
-  const at = new Date().toISOString();
-  await saveState(ws, { ...rest, stage: to.role as CaseState["stage"], assignee: to.id, flagged: false, ...(state.policy && { policy: { ...state.policy, status: "Draft" as const } }), letters: [...(state.letters ?? []), { at, from: "broker", by: sub.broker.name, body: text }], dispute: { text, at, earlier: final }, handover: { reason: text, by: sub.broker.name, at, back: false } });
-  await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: `Broker asked for a second look, sent to ${to.name}`, detail: { message: text, earlierDecision: final } });
-}
-
 /** Why this person and not a colleague, for the record. */
 const whoGotIt = (to: Person, team: Member[], all: Held[]) => {
   const same = team.filter((p) => p.role === to.role);
@@ -246,15 +232,26 @@ export async function shareOut(ws: string, all: Held[], from: Member, by: Person
 
 const snapshot = (facts: ReturnType<typeof viewOf>["facts"]) => facts.map((f) => ({ fact: fields[f.field].label, location: f.location, value: f.value, source: f.by ? `corrected by ${f.by}` : `${f.doc}: "${f.quote}"`, foundInDocument: f.by ? null : f.found }));
 
-export function canAddReply(state: CaseState, person: Person) {
-  if (state.stage !== "broker" || person.role !== "assistant") throw new ActionError("This submission isn't waiting for the broker.");
+export function canAddReply(state: CaseState) {
+  if (state.stage !== "broker") throw new ActionError("This submission isn't waiting for the broker.");
 }
-/** Adds what the broker sent back. The agents start again with every document. */
-export async function addReply(ws: string, { submission: sub, state }: Held, person: Person, docs: Doc[]) {
-  canAddReply(state, person);
+/** Takes in what the broker sent back. The agents start again with every document. */
+export async function addReply(ws: string, { submission: sub, state }: Held, docs: Doc[]) {
+  canAddReply(state);
   const at = new Date().toISOString();
   await saveState(ws, { ...state, stage: "assistant", assignee: undefined, handover: undefined, replies: [...state.replies, ...docs], reader: undefined, checker: undefined, triage: undefined, settled: undefined, stale: false, repliedAt: at, letters: [...(state.letters ?? []), { at, from: "broker", by: sub.broker.name, docs: docs.map((d) => d.id) }] });
-  await addEvent(ws, sub, { who: person.name, role: roleTitle[person.role], what: "Added the broker's reply", detail: { documents: docs.map((d) => ({ name: d.fileName, sha256: d.sha256 })) } });
+  await addEvent(ws, sub, { who: `${sub.broker.name}, ${sub.broker.firm}`, role: "broker", what: "Sent a reply", detail: { documents: docs.map((d) => ({ name: d.fileName, sha256: d.sha256 })) } });
+}
+
+/** The broker says a decline is wrong. Dana: any exception goes up, so someone senior looks again. */
+export async function disagree(ws: string, self: Held, all: Held[], text: string, settings: Settings, team: Member[] = everyone) {
+  const { submission: sub, state } = self;
+  if (state.stage !== "closed" || state.final?.decision !== "decline") throw new ActionError("Only a declined submission can get a second look.");
+  const to = viewOf(self, all, team[0], settings, team).to.again;
+  const { final, ...rest } = state;
+  const at = new Date().toISOString();
+  await saveState(ws, { ...rest, stage: to.role as CaseState["stage"], assignee: to.id, flagged: false, ...(state.policy && { policy: { ...state.policy, status: "Draft" as const } }), letters: [...(state.letters ?? []), { at, from: "broker", by: sub.broker.name, body: text }], dispute: { text, at, earlier: final }, handover: { reason: text, by: sub.broker.name, at, back: false } });
+  await addEvent(ws, sub, { who: `${sub.broker.name}, ${sub.broker.firm}`, role: "broker", what: `Asked for a second look, sent to ${to.name}`, detail: { message: text, earlierDecision: final } });
 }
 
 /** Why a person can't be asked now, in words for the broker. Nothing when they can. */

@@ -39,7 +39,6 @@ export type CaseView = {
   mine: boolean;
   /** Who would get it: to check again, when someone refers it, and when the broker disputes the decline. */
   to: { assistant: Person; up: Person | null; again: Person };
-  team: Person[];
   declineMessage: string;
   settings: Settings;
   person: Person;
@@ -90,7 +89,6 @@ export function viewOf(self: Held, all: Held[], person: Member, settings: Settin
     holder: held,
     mine: self.state.stage !== "broker" && isTheirs(self.state, me, team),
     to: { assistant: held?.role === "assistant" ? held : (other ?? give("assistant")), up: above ? give(above) : null, again: give(secondLook(self.state.final ?? { by: "", role: "underwriter" }, totalValue, settings, team)) },
-    team,
     declineMessage: draftDecline(self.submission, identity(self).name, rules),
     settings,
     person: me,

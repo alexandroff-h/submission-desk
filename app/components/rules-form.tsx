@@ -1,12 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { startTransition, useState } from "react";
-import { type Person } from "@/config/client";
 import { stateNames, type Settings } from "@/config/guide";
 import { settingLabel, settingUnit } from "@/lib/settings-text";
 import { focusOn } from "./focus";
 import { send } from "./send";
-import { SwitchTo } from "./switch-to";
 
 type Key = keyof Settings;
 const sections: { title: string; text: string; keys: Key[]; then?: string }[] = [
@@ -21,7 +19,7 @@ const isList = (k: Key) => k === "redFlags" || k === "states" || k === "building
 const hint: Partial<Record<Key, string>> = { redFlags: "Words, with commas between them. “Firework” also finds “fireworks”.", states: "Two letters each, with commas between them.", buildingFlags: "Words, with commas between them." };
 const typed = (s: Settings) => Object.fromEntries((Object.keys(settingLabel) as Key[]).map((k) => { const v = s[k]; return [k, typeof v === "boolean" ? (v ? "on" : "off") : Array.isArray(v) ? v.join(", ") : k === "oldestYearBuilt" ? String(v) : v.toLocaleString("en-US")]; })) as Record<Key, string>;
 
-export function RulesForm({ saved, editable, chief }: { saved: Settings; editable: boolean; chief: Person }) {
+export function RulesForm({ saved, editable }: { saved: Settings; editable: boolean }) {
   const router = useRouter();
   /** Only what the person changed, so a rule that someone else approved meanwhile isn't undone. */
   const [edits, setEdits] = useState<Partial<Record<Key, string>>>({});
@@ -119,9 +117,9 @@ export function RulesForm({ saved, editable, chief }: { saved: Settings; editabl
             <button type="button" className="btn" onClick={() => { setReview(null); focusOn("#redFlags"); }}>Keep editing</button>
           </div>
         </section>
-      ) : (
+      ) : editable && (
         <div className="save" role="status">
-          {editable ? <button className="btn main" aria-disabled={busy || !changed}>Review the change</button> : <SwitchTo person={chief} />}
+          <button className="btn main" aria-disabled={busy || !changed}>Review the change</button>
           {said.error && !said.at && <p className="error">{said.error}</p>}
           {said.text && <p id="said" tabIndex={-1}>{said.text}</p>}
         </div>

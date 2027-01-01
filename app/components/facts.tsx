@@ -51,7 +51,7 @@ function Row({ field, location, view, show, act, lit }: { field: Field; location
       </dd>
       {view.mine && !editing && (
         <dd className="edit">
-          {typed && <button className="link" onClick={async () => { setError(await act("act", { type: "undo", field, location })); focusOn(`#${id}`); }}>Undo<span className="sr"> the typed {fields[field].label.toLowerCase()}</span></button>}
+          {typed && <button className="link" onClick={async () => { setError(await act({ type: "undo", field, location })); focusOn(`#${id}`); }}>Undo<span className="sr"> the typed {fields[field].label.toLowerCase()}</span></button>}
           <button className="link" id={id} onClick={() => setEditing(true)}>{list.length ? "Change" : "Type it"}<span className="sr"> {fields[field].label.toLowerCase()}{location && ` for ${location}`}</span></button>
         </dd>
       )}

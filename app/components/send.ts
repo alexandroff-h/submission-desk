@@ -12,4 +12,4 @@ export async function send<T>(url: string, body: unknown): Promise<{ data: T; er
 }
 
 /** Sends a person's action on one file. Gives back an error to show next to the button, or nothing. */
-export type Act = (url: "act" | "reply", body: unknown) => Promise<string>;
+export type Act = (body: unknown) => Promise<string>;

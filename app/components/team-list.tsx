@@ -4,7 +4,6 @@ import { useState } from "react";
 import { roleTitle, roles, type Person, type Role } from "@/config/client";
 import { focusOn } from "./focus";
 import { send } from "./send";
-import { SwitchTo } from "./switch-to";
 
 type Group = { role: Role; title: string; may: string; people: { id: string; name: string; away?: boolean; files: number }[] };
 
@@ -66,7 +65,7 @@ export function TeamList({ groups, editable, chief }: { groups: Group[]; editabl
           {said.at === "name" && <p className="error" id="name-error" role="alert">{said.error}</p>}
           <button className="btn main" aria-disabled={busy}>Add to the team</button>
         </form>
-      ) : <div className="save-note"><p className="soft">Only {chief.name} can change the team.</p><SwitchTo person={chief} /></div>}
+      ) : <p className="soft">Only {chief.name} can change the team.</p>}
     </>
   );
 }

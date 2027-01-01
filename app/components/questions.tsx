@@ -115,7 +115,7 @@ function Settle({ title, act, onClose }: { title: string; act: Act; onClose: () 
         e.preventDefault();
         if (busy) return;
         setBusy(true);
-        const said = await act("act", { type: "settle", title, reason: String(new FormData(e.currentTarget).get("reason") ?? "") });
+        const said = await act({ type: "settle", title, reason: String(new FormData(e.currentTarget).get("reason") ?? "") });
         setBusy(false);
         setError(said);
         if (!said) onClose();
@@ -142,7 +142,7 @@ export function TypeValue({ field, location, value, act, onClose }: { field: Fie
         e.preventDefault();
         if (busy) return;
         setBusy(true);
-        const said = await act("act", { type: "correct", field, location, value: String(new FormData(e.currentTarget).get("value") ?? "") });
+        const said = await act({ type: "correct", field, location, value: String(new FormData(e.currentTarget).get("value") ?? "") });
         setBusy(false);
         setError(said);
         if (!said) onClose();
@@ -165,7 +165,7 @@ function Named({ view, act }: { view: CaseView; act: Act }) {
   const go = async () => {
     if (busy) return;
     setBusy(true);
-    const said = await act("act", { type: "named" });
+    const said = await act({ type: "named" });
     setBusy(false);
     setError(said);
     if (!said) focusOn("#panel-matters h1");

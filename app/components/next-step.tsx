@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { createContext, useContext, useRef, useState } from "react";
-import { roleGroup, roles } from "@/config/client";
-import { askBroker, draftQuote, flagReason, roleThen, whyNoQuote } from "@/lib/advice";
+import { roleGroup } from "@/config/client";
+import { askBroker, draftQuote, flagReason, whyNoQuote } from "@/lib/advice";
 import type { CaseView } from "@/lib/case";
 import { amount as read } from "@/lib/facts";
 import { money, stamp } from "@/lib/format";
@@ -15,7 +15,6 @@ import { Key } from "./key";
 import { Mailbox } from "./emails";
 import { Message } from "./message";
 import type { Act } from "./send";
-import { SwitchTo } from "./switch-to";
 
 type Props = { view: CaseView; act: Act };
 type Next = { id: string; name: string } | null;
@@ -25,12 +24,12 @@ function useAct(act: Act) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
-  const go = async (url: "act" | "reply", body: unknown) => {
+  const go = async (body: unknown) => {
     if (running.current) return;
     running.current = true;
     setBusy(true);
     setError("");
-    const said = await act(url, body);
+    const said = await act(body);
     running.current = false;
     setError(said);
     setBusy(false);
@@ -42,7 +41,7 @@ function useAct(act: Act) {
 /** The step in a few words, for the button that leads to it on a phone. */
 export function stepTitle({ state, person, submission, outcome, flagged, open, mine, holder: has }: CaseView, busy: boolean) {
   if (state.stage === "closed") return "See the decision";
-  if (state.stage === "broker") return person.role === "assistant" ? "Add the reply" : "Waiting for the broker";
+  if (state.stage === "broker") return "Waiting for the broker";
   if (!mine) return `With ${has?.name ?? roleGroup[holder[state.stage]!].toLowerCase()}`;
   if (person.role !== "assistant") return flagged ? "Confirm the decline" : "Decide";
   if (busy || !state.triage) return "Next step";
@@ -75,20 +74,18 @@ export function NextStep({ emails, ...rest }: StepProps & { emails: () => void }
 type StepProps = Props & { busy: boolean; next: Next; hot: string | null };
 function Step({ view, act, busy, next, hot }: StepProps) {
   const { state, person } = view;
-  if (state.stage === "closed") return <Closed view={view} act={act} next={next} />;
+  if (state.stage === "closed") return <Closed view={view} next={next} />;
   if (busy || ((state.stage === "arrived" || state.stage === "assistant") && !state.triage)) return <Panel><h2>Next step</h2><p className="to">It shows here when the agents finish.</p></Panel>;
-  if (state.stage === "broker" ? person.role !== "assistant" : !view.mine) return <Elsewhere view={view} act={act} next={next} />;
-  if (state.stage === "broker") return <AddReply view={view} act={act} next={next} />;
+  if (state.stage === "broker" || !view.mine) return <Elsewhere view={view} act={act} next={next} />;
   if (person.role === "assistant") return <Check key={state.triage!.run.at} view={view} act={act} hot={hot} />;
   return <Decide key={state.handover?.at ?? "first"} view={view} act={act} />;
 }
 
-/** Someone else has the next step. A colleague in the same role can take the file over. */
+/** Someone else has the next step, or the broker does. A colleague in the same role can take the file over. */
 function Elsewhere({ view, act, next }: Props & { next: Next }) {
-  const { state, person, team, holder: has } = view;
+  const { state, person, submission, holder: has } = view;
   const role = holder[state.stage]!;
   const broker = state.stage === "broker";
-  const who = has ?? (broker ? view.to.assistant : team.find((p) => p.role === role)!);
   const { error, busy, go } = useAct(act);
   return (
     <Panel
@@ -96,13 +93,12 @@ function Elsewhere({ view, act, next }: Props & { next: Next }) {
         <>
           <Failed error={error} />
           <Onward next={next} />
-          {!broker && has?.role === person.role && <button className="btn" data-key="t" data-press="focus" aria-keyshortcuts="t" aria-disabled={busy} onClick={() => go("act", { type: "take" })}>Take it over<Key k="t" /></button>}
-          <SwitchTo person={who} />
+          {!broker && has?.role === person.role && <button className="btn" data-key="t" data-press="focus" aria-keyshortcuts="t" aria-disabled={busy} onClick={() => go({ type: "take" })}>Take it over<Key k="t" /></button>}
         </>
       }
     >
-      <h2>{broker ? "Waiting for the broker" : `With ${has?.name ?? roleGroup[role].toLowerCase()}`}</h2>
-      <p className="to">{broker ? `${state.asked!.auto ? "The automatic reply" : state.asked!.by} asked for more on ${stamp(state.asked!.at)}.` : `${has ? `${has.title}. ` : ""}The next step is theirs.`}</p>
+      <h2>{broker ? `Waiting for ${submission.broker.name}` : `With ${has?.name ?? roleGroup[role].toLowerCase()}`}</h2>
+      <p className="to">{broker ? `${state.asked!.auto ? "The automatic reply" : state.asked!.by} asked for more on ${stamp(state.asked!.at)}. The answer is read as soon as it comes.` : `${has ? `${has.title}. ` : ""}The next step is theirs.`}</p>
       {state.policy && <p className="note">The draft in the policy system is {state.policy.submissionNumber}.</p>}
     </Panel>
   );
@@ -144,7 +140,7 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
   const loose = mail.asks.find((t) => !open.some((o) => o.title === t) && !isIn(mail, t));
   // A question can come back, or a rule can add one, after the message was written.
   const absent = open.filter((o) => !mail.asks.includes(o.title) && !told.includes(o));
-  const pass = (label: string, main: boolean) => <button className={main ? "btn main" : "btn"} {...(main && step)} aria-disabled={busy} onClick={() => go("act", { type: "pass" })}>{label}{main && <Key k="n" />}</button>;
+  const pass = (label: string, main: boolean) => <button className={main ? "btn main" : "btn"} {...(main && step)} aria-disabled={busy} onClick={() => go({ type: "pass" })}>{label}{main && <Key k="n" />}</button>;
   const allTold = outcome === "ask" && open.length > 0 && told.length === open.length;
   const writeInstead = (
     <button
@@ -165,7 +161,7 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
         bar={
           <>
             <Failed error={error} />
-            <button className="btn main" {...step} aria-disabled={busy} onClick={() => go("act", { type: "wait" })}>Wait for the reply<Key k="n" /></button>
+            <button className="btn main" {...step} aria-disabled={busy} onClick={() => go({ type: "wait" })}>Wait for the reply<Key k="n" /></button>
             {writeInstead}
             {pass(`Pass to ${to.name} without waiting`, false)}
           </>
@@ -182,7 +178,7 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
         bar={
           <>
             <Failed error={error} />
-            <button className="btn main" {...step} aria-disabled={busy} onClick={() => go("act", { type: "ask", subject, body: mail.body })}>Approve the message<Key k="n" /></button>
+            <button className="btn main" {...step} aria-disabled={busy} onClick={() => go({ type: "ask", subject, body: mail.body })}>Approve the message<Key k="n" /></button>
             {outcome === "ask" ? pass(`Pass to ${to.name} without asking`, false) : <button className="btn" onClick={() => { setChoice({ writing: false, when: outcome }); focusOn("#next h2"); }}>Don&apos;t write</button>}
           </>
         }
@@ -220,37 +216,6 @@ function Check({ view, act, hot }: Props & { hot: string | null }) {
       <p className="to">{to.title}. {why}.</p>
       {(outcome === "decline" || !open.length) && <p className="note">{outcome === "decline" ? "Nothing goes to the broker yet." : "Nothing is left to ask."}</p>}
     </Panel>
-  );
-}
-
-/** Assistant: put in what the broker sent back. */
-function AddReply({ view, act, next }: Props & { next: Next }) {
-  const { state, submission } = view;
-  const live = view.mode === "live";
-  const sample = submission.sampleReply && !state.replies.length;
-  const { error, busy, go } = useAct(act);
-  return (
-    <form onSubmit={(e) => { e.preventDefault(); void go("reply", new FormData(e.currentTarget)); }}>
-      <Panel
-        bar={
-          <>
-            <Failed error={error} />
-            {live && <button className="btn main" {...step} aria-disabled={busy}>{busy ? "Adding" : "Add the reply"}<Key k="n" /></button>}
-            {sample && <button type="button" className={live ? "btn" : "btn main"} {...(!live && step)} aria-disabled={busy} onClick={() => { const f = new FormData(); f.set("sample", "1"); void go("reply", f); }}>Use the sample reply{!live && <Key k="n" />}</button>}
-            <Onward next={next} quiet={live || Boolean(sample)} />
-          </>
-        }
-      >
-        <h2>Waiting for {submission.broker.name}</h2>
-        {(live || state.asked!.auto) && <p className="to">{state.asked!.auto && "The automatic reply already asked for everything that is open. "}{live && "Add the reply when it comes. The agents read everything again."}</p>}
-        {live && (
-          <>
-            <div className="f"><label htmlFor="note">Reply</label><textarea id="note" name="note" rows={5} /></div>
-            <div className="f"><label htmlFor="files">Files</label><input id="files" name="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.csv,.txt" /></div>
-          </>
-        )}
-      </Panel>
-    </form>
   );
 }
 
@@ -295,7 +260,7 @@ function Decide({ view, act }: Props) {
     const [price, own] = [read(premium), read(deductible)];
     if (decision === "quote" && premium.trim() && price === null) { setError("The premium has to be a number, such as 64,000."); return focusOn("#premium"); }
     if (decision === "quote" && deductible.trim() && own === null) { setError("The deductible has to be a number, such as 25,000. Leave it empty if there is none."); return focusOn("#deductible"); }
-    return go("act", { type: "decide", decision, reason, ...(decision === "quote" && { premium: price ?? undefined, deductible: own }), ...(decision === "decline" && { message }) });
+    return go({ type: "decide", decision, reason, ...(decision === "quote" && { premium: price ?? undefined, deductible: own }), ...(decision === "decline" && { message }) });
   };
   const label = { quote: "Save the quote", decline: flag ? "Confirm the decline" : "Save the decline", refer: `Refer to ${up?.name}`, return: `Send back to ${assistant.name}` }[decision] ?? "Save the decision";
   return (
@@ -335,13 +300,9 @@ function Decide({ view, act }: Props) {
   );
 }
 
-function Closed({ view, act, next }: Props & { next: Next }) {
-  const { state, person, submission } = view;
+function Closed({ view, next }: { view: CaseView; next: Next }) {
+  const { state, submission } = view;
   const f = state.final!;
-  const { again } = view.to;
-  const above = roles.indexOf(again.role) > roles.indexOf(roleThen(f, view.team));
-  const [text, setText] = useState("");
-  const { error, busy, go } = useAct(act);
   return (
     <Panel bar={<><Onward next={next} /><Link className="btn" href={`/case/${submission.id}/record`}>See the record</Link></>}>
       <div role="status"><h2>{f.decision === "quote" ? "Quoted" : "Declined"}</h2><p className="to">By {f.by}, {stamp(f.at)}</p></div>
@@ -351,16 +312,6 @@ function Closed({ view, act, next }: Props & { next: Next }) {
         {state.policy && <div><dt>Policy system</dt><dd>{state.policy.quoteNumber ?? state.policy.submissionNumber}</dd></div>}
       </dl>
       {state.policy && <p><a href={`/api/cases/${submission.id}/export`} download>Download it as a spreadsheet</a></p>}
-      {f.decision === "decline" && person.role === "assistant" && (
-        <details>
-          <summary>The broker disagrees</summary>
-          <form onSubmit={(e) => { e.preventDefault(); void go("act", { type: "dispute", text }); }}>
-            <div className="f"><label htmlFor="dispute">What {submission.broker.name} wrote</label><textarea id="dispute" rows={5} value={text} onChange={(e) => setText(e.target.value)} /><p>{above ? `It goes to ${again.name}, who is more senior than ${f.by}.` : `It goes to ${again.name}, because nobody is more senior than ${f.by}.`}</p></div>
-            <Failed error={error} />
-            <button className="btn main" aria-disabled={busy}>Ask for a second look</button>
-          </form>
-        </details>
-      )}
     </Panel>
   );
 }

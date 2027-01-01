@@ -8,7 +8,7 @@ import { isSofter, openRules } from "@/lib/rules";
 import { spotsFor, type Spot } from "@/lib/proof";
 import { answersIn } from "@/lib/thread";
 import { fields, stepNames, type CheckedFact, type StepName } from "@/lib/types";
-import { stepText } from "./prepare";
+import { stepText } from "./reading";
 import { Card, Questions } from "./questions";
 import type { Act } from "./send";
 

@@ -251,8 +251,11 @@ test("a red flag skips the assistant, a person confirms the decline, and the bro
   self = await act("d", id, owen, { type: "decide", decision: "decline", reason: "We don't insure fireworks" });
   assert.match(self.state.final!.message!, /because the documents mention fireworks.*\n\nIf you think we've missed something/s);
   assert.equal(self.state.policy!.status, "Declined");
-  await assert.rejects(act("d", id, owen, { type: "dispute", text: "They stopped selling fireworks" }), /assistant adds/);
-  self = await act("d", id, nora, { type: "dispute", text: "They stopped selling fireworks last year" });
+  await actions.disagree("d", self, await store.loadAll("d"), "They stopped selling fireworks last year", defaults);
+  self = await find("d", id);
+  const asked = (await store.getEvents("d", self.submission)).at(-1)!;
+  assert.deepEqual([asked.who, asked.role, asked.what], [`${self.submission.broker.name}, ${self.submission.broker.firm}`, "broker", "Asked for a second look, sent to Ruth Calder"]);
+  await assert.rejects(actions.disagree("d", self, await store.loadAll("d"), "Please look once more", defaults), /Only a declined submission/);
   assert.deepEqual([self.state.stage, self.state.final, self.state.dispute!.earlier.by], ["senior", undefined, "Owen Marsh"]);
   assert.deepEqual([self.state.policy!.status, viewOf(self, await store.loadAll("d"), ruth, defaults).confidence!.level], ["Draft", "read"]);
   self = await act("d", id, ruth, { type: "decide", decision: "decline", reason: "The stock list still has them" });
@@ -654,7 +657,7 @@ test("a value typed before the broker's reply doesn't stop the saved answers, an
   await run("k", id);
   await act("k", id, nora, { type: "correct", field: "revenue", location: null, value: "9,000,000" });
   let self = await act("k", id, nora, { type: "ask", subject: "Claims history", body: "Could you send the claims history, please?" });
-  await actions.addReply("k", self, nora, [self.submission.sampleReply!]);
+  await actions.addReply("k", self, [self.submission.sampleReply!]);
   await run("k", id);
   self = await find("k", id);
   const v = await look("k", id);

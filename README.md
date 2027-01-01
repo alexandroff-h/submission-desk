@@ -5,6 +5,8 @@ Brokers' submissions are read, checked and compared with Tarnfield's own rules b
 **Live link:** https://submission-desk-eta.vercel.app
 **Video:** _add after recording_
 
+The dark panel on the left is the demo, not the product. It holds what a real desk would get from elsewhere: the sign-in, the brokers' replies and new emails from a shared inbox, and reading the unread files, which here waits for a button to save AI credit. It also holds starting over. **Hide** closes it, and the product works the same without it.
+
 ## The path
 
 1. **A submission arrives** the way brokers send it today: an email with their own PDFs and a spreadsheet. Nobody fills in a form for Tarnfield. Code reads forms box by box, so an answer stays with its own label and an empty box counts as empty. ACORD forms, the US standard, also work once they are printed to a PDF and have no boxes left. Scans and photos are typed out by the model first, and a person is told to check them. A file nobody can open, or a page nobody could read, becomes a question to the broker.
@@ -22,11 +24,11 @@ Brokers' submissions are read, checked and compared with Tarnfield's own rules b
 13. **The emails** have a tab of their own on each file: what the broker sent, every automatic reply, every message a person approved, and each answer. When the broker answers, the newest answer also stands beside the next step, and the first view lists the values it gave.
 14. **The record** keeps every step, and shows if an entry was changed later.
 
-**The automatic messages.** The first one goes out as soon as the documents are read, while the broker is still at their desk. It says what came in and asks for what is missing or doesn't match. If reading takes longer than 45 seconds, a short “we have it” goes first and the questions follow. No agent writes them: the sentences are fixed and plain code fills them in. They never give a decision, and never mention another broker or a red flag. A red-flag word holds the questions back until the agents have read it in its context. If it's clearly about the business, the broker hears nothing and an underwriter decides. If it clearly isn't, the questions go out. If the documents don't say, the message asks one neutral question: “Your files mention fireworks. Does the business make, sell, store or use any?” A quote that the code can't find in the document isn't asked about: a person looks first. Each later reply from the broker gets an answer the same way, and nothing is asked twice. Try it with **Send a test email**, and then **Use the sample reply** in its file. Grant can turn it off on the **Rules** page, and then an assistant approves each message.
+**The automatic messages.** The first one goes out as soon as the documents are read, while the broker is still at their desk. It says what came in and asks for what is missing or doesn't match. If reading takes longer than 45 seconds, a short “we have it” goes first and the questions follow. No agent writes them: the sentences are fixed and plain code fills them in. They never give a decision, and never mention another broker or a red flag. A red-flag word holds the questions back until the agents have read it in its context. If it's clearly about the business, the broker hears nothing and an underwriter decides. If it clearly isn't, the questions go out. If the documents don't say, the message asks one neutral question: “Your files mention fireworks. Does the business make, sell, store or use any?” A quote that the code can't find in the document isn't asked about: a person looks first. Each later reply from the broker gets an answer the same way, and nothing is asked twice. Try it with **Bakery, with things missing** in the demo panel, and then **Send the sample reply** in the panel's section for that file. Grant can turn it off on the **Rules** page, and then an assistant approves each message.
 
 **Without a mouse.** Press `?` anywhere for the list. J and K move through the files, 1 to 4 switch between what matters, the documents, the facts and the emails, E walks through the proofs and Enter opens one, Esc comes back, N goes to the main button. Underwriters have Q, D, R and B for quote, decline, refer and send back, and Ctrl or Command with Enter saves. A letter alone never saves or sends anything. Single keys can be turned off in the same list.
 
-The agents start with **Read and check all**, or when someone opens a file. With a real inbox they'd start when an email arrives. Switch between the people with **Working as** at the top right. Grant Ellery, the Chief Underwriting Officer, can change the red flags, the limits and the routing on the **Rules** page. The page first shows what would change and which open files it moves. Nothing counts until Grant approves it, and the approval is kept with a name and a time. The agents need a yes of their own, on the **Agents** page. It shows which version is in use, whether it was tested, and who approved the agents and the last rule change.
+The agents start with **Read all** in the demo panel, or when someone opens a file. With a real inbox they'd start when an email arrives. Switch between the people with **Signed in as** in the demo panel. Grant Ellery, the Chief Underwriting Officer, can change the red flags, the limits and the routing on the **Rules** page. The page first shows what would change and which open files it moves. Nothing counts until Grant approves it, and the approval is kept with a name and a time. The agents need a yes of their own, on the **Agents** page. It shows which version is in use, whether it was tested, and who approved the agents and the last rule change.
 
 ## What is real and what is made up
 
@@ -37,14 +39,14 @@ The agents start with **Read and check all**, or when someone opens a file. With
 | Reading PDFs, forms and spreadsheets | Real code. Tested on our own samples and on blank ACORD 125, 126 and 140 forms that we filled in with made-up answers, both fillable and printed to a PDF. Those forms are copyrighted, so they aren't in this repository |
 | Reading scans and photos | A real call to the model, so it needs the key. Tried live on one typed form, scanned at a slight angle: all seven facts came out right. Handwriting and poor photos are untested. The upload doesn't wait for it. Up to 10 scans a day for each visitor |
 | Spreadsheet reading, rule check, routing, how sure, limits, record | Real code |
-| Shared inbox | Made up: samples, plus **Send a test email** for your own files. The page stands in for the mailbox and starts the agents |
+| Shared inbox | Made up: samples, plus **Write your own** under **Send an email as a broker** in the demo panel for your own files. The panel stands in for the mailbox, and the agents start when a file opens |
 | Policy system | A stand-in: `lib/policy-system.ts` follows the steps in Guidewire's public documentation (submission, quote, decline) and refuses a quote when a building detail is missing. The spreadsheet download is real |
 | Authority limits, claims history rule | From Dana Whitfield |
 | The rest of the rules, and the people | Invented until the client shares theirs: the **Rules** page and `config/` |
 | Automatic messages | Really written and timed by the app, but shown on screen and never sent. The broker's page behind “Ask a person to check” works |
 | Original files | Really stored, with the submission, for as long as the workspace lasts |
 | Other messages to the broker | Drafted, approved by a person and saved, never sent |
-| Sign-in | Made up: anyone can switch person |
+| Sign-in | Made up: anyone can switch person, under **Signed in as** in the demo panel |
 
 Without a key, the samples replay saved answers, and **How this was checked** on each file says so. A value that someone types still goes through the rule check, but the saved answers don't change with it. Those answers come from a live run on 1 January 2027. `npm run agents -- --save` saves new ones.
 
@@ -95,7 +97,7 @@ npm run dev
 The key comes from the Claude Console. It stays on the server and never reaches the browser.
 
 ```bash
-npm test                     # 139 tests, no key needed
+npm test                     # 141 tests, no key needed
 npm run agents               # runs the agents on every sample and updates the Agents page
 npm run agents -- --save     # also saves the answers for the recorded mode
 npm run samples              # makes the sample files again
@@ -128,8 +130,9 @@ In development, two tools sit in the corner: Agentation (click a part of the pag
 config/      the client, the people, the starting rules, the tested versions
 samples/     the sample submissions (their files are in public/samples/)
 lib/agents/  prompts, tools and the model call
-lib/         reading files, rule check, routing, how sure, actions, record, policy system stand-in
+lib/         reading files, rule check, routing, how sure, actions, record, policy system stand-in, demo data for the panel
 app/         screens and server routes
+app/demo/    the demo panel, kept apart from the product (the product never imports it)
 test/        tests
 ```
 
@@ -139,7 +142,7 @@ test/        tests
 - Very long mail: one file can hold 90,000 characters, and one email with its files 180,000. A filled ACORD 125, 126 and 140 together have about 44,000
 - The real shared inbox, sending the message, and matching the reply to its file
 - The real policy system. Today the data goes out as a spreadsheet, and the stand-in shows the steps a connection would take
-- A public page where a broker can drop the same files and see what's missing before sending them. **Send a test email** shows how it would work
+- A public page where a broker can drop the same files and see what's missing before sending them. **Send an email as a broker** in the demo panel shows how it would work
 - Sign-in. Anyone can switch person in the demo
 - Sharing work by specialism or by how hard a file is
 - Measuring the agents against submissions Tarnfield has already decided

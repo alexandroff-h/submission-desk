@@ -111,7 +111,7 @@ test("a red-flag word that the files don't explain: one neutral question, and th
   assert.match(asked[0].body, /Already in your files\? Ask a person to check\./);
   assert.doesNotMatch(asked[0].body, /insure|declin|red flag/i);
   assert.equal(self.state.stage, "broker");
-  await actions.addReply("ask", await load("ask", id), who("nora"), [self.submission.sampleReply!]);
+  await actions.addReply("ask", await load("ask", id), [self.submission.sampleReply!]);
   const done = await through("ask", id);
   assert.deepEqual([done.state.stage, done.state.triage!.recommendation, done.state.receipts!.filter((r) => r.words).length], ["underwriter", "quote", 1]);
 });
@@ -119,7 +119,7 @@ test("a red-flag word that the files don't explain: one neutral question, and th
 test("a vague second answer isn't asked again: a person gets it, and can settle it with a reason", async () => {
   const id = "lanternhill-party-supply";
   const self = await through("vague", id);
-  await actions.addReply("vague", self, who("nora"), [{ ...self.submission.sampleReply!, text: "Good question about the fireworks, will find out." }]);
+  await actions.addReply("vague", self, [{ ...self.submission.sampleReply!, text: "Good question about the fireworks, will find out." }]);
   let now = await load("vague", id);
   // The agents still can't tell.
   const before = self.state;
@@ -286,7 +286,7 @@ test("the emails: each one stays, also after a decline and a second look", async
   const id = "sparrowhawk-displays";
   const has = (await through("mail", id)).state.assignee!;
   await act("mail", id, has, { type: "decide", decision: "decline", reason: "Fireworks.", message: "We can't offer a quote." } as never);
-  await act("mail", id, "nora", { type: "dispute", text: "They only store the stands." } as never);
+  await actions.disagree("mail", await load("mail", id), await store.loadAll("mail"), "They only store the stands.", defaults);
   const bodies = threadOf(await load("mail", id)).map((m) => [m.from, m.who, m.body]);
   assert.deepEqual(bodies.slice(-2), [["desk", who(has).name, "We can't offer a quote."], ["broker", "Dev Marlin", "They only store the stands."]]);
 });
@@ -298,4 +298,47 @@ test("someone with nothing left still has a next file: the ones that nobody has 
   assert.deepEqual(waitingFor(groups), []);
   assert.equal(unreadIn(groups).length, 11);
   assert.ok(!groups.some((g) => g.key === "others"), "an unread file isn't with someone else");
+});
+
+test("a reply is recorded as the broker's, and only a file that waits for them takes one", async () => {
+  const id = "lanternhill-party-supply";
+  const self = await through("sent", id);
+  await actions.addReply("sent", self, [self.submission.sampleReply!]);
+  const now = await load("sent", id);
+  const last = (await store.getEvents("sent", now.submission)).at(-1)!;
+  assert.deepEqual([last.who, last.role, last.what], [`${now.submission.broker.name}, ${now.submission.broker.firm}`, "broker", "Sent a reply"]);
+  assert.equal((last.detail as any).documents.length, 1);
+  await assert.rejects(actions.addReply("sent", now, [self.submission.sampleReply!]), /isn't waiting for the broker/);
+});
+
+test("the demo panel: who has each file, what the broker can do, the newest email and the unread ones", async () => {
+  const { demoOf } = await import("../lib/demo");
+  const { threadOf } = await import("../lib/thread");
+  const data = async (ws: string) => demoOf({ ws, all: await store.loadAll(ws), settings: defaults, team: people, log: [], approvals: [], person: people[0], waiting: (x: string) => (x === "owen" ? 2 : 0) }, false);
+  const file = async (ws: string, id: string) => (await data(ws)).files.find((f) => f.id === id)!;
+
+  const fresh = await data("demo");
+  assert.deepEqual([fresh.live, fresh.closed, fresh.person, fresh.chief], [false, false, "nora", { id: "grant", name: "Grant Ellery" }]);
+  assert.deepEqual(fresh.team.find((p) => p.id === "owen"), { id: "owen", name: "Owen Marsh", role: "underwriter", away: undefined, waiting: 2 });
+  assert.equal(fresh.unread.length, fresh.files.length);
+  assert.ok(fresh.files.every((f) => f.reading && !f.can && !f.holder && !f.last));
+
+  await through("demo", "lanternhill-party-supply");
+  const waits = await file("demo", "lanternhill-party-supply");
+  assert.deepEqual([waits.can, waits.holder, waits.reading, waits.sampleReply], ["reply", null, false, true]);
+  assert.match(waits.last!.body, /fireworks/);
+  assert.equal((await data("demo")).unread.length, fresh.unread.length - 1);
+  await actions.addReply("demo", await load("demo", waits.id), [(await load("demo", waits.id)).submission.sampleReply!]);
+  const replied = await file("demo", waits.id);
+  assert.deepEqual([replied.can, replied.sampleReply, replied.reading], [null, false, true]);
+
+  const has = (await through("demo", "sparrowhawk-displays")).state.assignee!;
+  assert.equal((await file("demo", "sparrowhawk-displays")).holder!.id, has);
+  await act("demo", "sparrowhawk-displays", has, { type: "decide", decision: "decline", reason: "Fireworks.", message: "We can't offer a quote." });
+  const declined = await file("demo", "sparrowhawk-displays");
+  assert.deepEqual([declined.can, declined.holder, declined.last!.body], ["disagree", null, "We can't offer a quote."]);
+
+  const self = await load("demo", "lanternhill-party-supply");
+  const receipts = self.state.receipts!.map((r) => ({ ...r, seconds: 12 }));
+  assert.equal(threadOf({ ...self, state: { ...self.state, receipts } }).find((m) => m.auto)!.seconds, 12);
 });

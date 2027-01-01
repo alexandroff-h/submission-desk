@@ -46,18 +46,17 @@ export function CaseScreen({ first, name, queue, next }: { first: CaseView; name
   );
 
   // The agents start by themselves on a file that isn't prepared.
-  const started = useRef("");
+  const started = useRef(false);
   const missing = stepNames.filter((s) => !state[s]);
-  const round = `${state.replies.length}`;
   const due = (state.stage === "arrived" || state.stage === "assistant") && missing.length > 0;
   useEffect(() => {
-    if (!due || started.current === round) return;
-    started.current = round;
+    if (!due || started.current) return;
+    started.current = true;
     void run(missing);
-  }, [due, round, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [due, run]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const act = async (url: "act" | "reply", body: unknown) => {
-    const r = await send<CaseView>(`/api/cases/${id}/${url}`, body);
+  const act = async (body: unknown) => {
+    const r = await send<CaseView>(`/api/cases/${id}/act`, body);
     if (r.error !== undefined) return r.error;
     setView(r.data);
     trail.current = [];

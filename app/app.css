@@ -28,9 +28,11 @@ mark { background: var(--mark); color: inherit; padding: 1px 2px; border-radius:
 .top nav { display: flex; gap: 0.25rem; margin-right: auto; }
 .top nav a { padding: 0.4rem 0.65rem; border-radius: 7px; text-decoration: none; color: var(--soft); }
 .top nav a[aria-current="page"] { color: var(--ink); background: var(--bg); }
-.as { display: flex; align-items: center; gap: 0.6rem; }
-.as > span { color: var(--soft); font-size: var(--t-small); white-space: nowrap; }
-.as select { background: var(--card); border: 0; box-shadow: inset 0 0 0 1px var(--field-line); border-radius: var(--r-field); min-height: 2.25rem; max-width: 15rem; padding: 0 0.6rem; font-weight: 550; }
+.me { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
+.me b { font-weight: 550; }
+.me span { color: var(--soft); font-size: var(--t-small); }
+/* The app is narrower than the screen beside a panel, so the room it has decides. */
+@container app (width < 60rem) { .me span { display: none; } }
 .keys-open { background: none; border: 0; padding: 0.4rem 0.5rem; border-radius: 7px; color: var(--soft); white-space: nowrap; }
 /* What a broker sees has none of the desk's own controls. */
 body:has(.outside) .top { display: none; }
@@ -39,8 +41,6 @@ body:has(.outside) .top { display: none; }
   .brand { margin-right: auto; padding: 0.6rem 0; }
   .top nav { order: 3; margin: 0.25rem -0.65rem 0; }
   .top nav a { padding: 0.6rem 0.65rem; }
-  .as select { min-height: 2.75rem; }
-  .as > span { display: none; }
   .top nav { overflow-x: auto; max-width: calc(100vw - 2rem + 0.65rem); scrollbar-width: none; }
 }
 
@@ -78,9 +78,10 @@ details[open] > summary::before { rotate: 45deg; margin-bottom: 0.24em; }
 summary > span { color: var(--soft); font-weight: 400; }
 
 /* ---------- one file: the list, what matters, the next step ---------- */
-.desk { display: grid; grid-template-columns: 18.25rem minmax(0, 1fr) 25.25rem; height: calc(100dvh - var(--top)); }
+.desk { display: grid; grid-template-columns: 18.25rem minmax(0, 1fr) 25.25rem; height: calc(100dvh - var(--top) - var(--strip, 0px)); }
 .col { overflow-y: auto; min-width: 0; scrollbar-width: thin; }
-@media (max-width: 80rem) { .desk { grid-template-columns: minmax(0, 1fr) 23rem; } .queue { display: none; } }
+@container app (width < 80rem) { .desk { grid-template-columns: 15.5rem minmax(0, 1fr) 22.5rem; } }
+@container app (width < 70rem) { .desk { grid-template-columns: minmax(0, 1fr) 23rem; } .queue { display: none; } }
 @media (max-width: 56rem) { .desk { display: block; height: auto; } .col { overflow: visible; } }
 
 .queue { border-right: 1px solid var(--line); padding: 1rem 0.6rem 1.5rem; }
@@ -109,7 +110,8 @@ summary > span { color: var(--soft); font-weight: 400; }
 .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
 .tabs button span { font-weight: 400; color: var(--soft); }
 @media (hover: hover) and (pointer: fine) { .tabs button:hover { color: var(--ink); } }
-@media (max-width: 80rem) { .file-head .back { display: block; margin-bottom: 0.35rem; } .file { padding-inline: 1.5rem; } }
+@container app (width < 80rem) { .file { padding-inline: 1.5rem; } }
+@container app (width < 70rem) { .file-head .back { display: block; margin-bottom: 0.35rem; } }
 @media (max-width: 56rem) { .file { padding: 0 1rem 2rem; } .file-head { padding-top: 1rem; } .file-head .back a, .file-head .record { display: inline-block; padding: 0.6rem 0; margin: -0.6rem 0; } .tabs { justify-content: space-between; gap: 0.75rem; } .tabs button { min-height: 2.75rem; } }
 @media (max-width: 27rem) { .tabs { gap: 0.5rem; } .tabs button { font-size: var(--t-small); } }
 
@@ -138,7 +140,8 @@ summary > span { color: var(--soft); font-weight: 400; }
 .src > p:first-child { margin: 0; }
 .src dl { margin-top: 0.4rem; }
 .src dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.22rem 0; }
-.src dt { color: var(--soft); }
+/* The label wraps before the value does, so a sum of money stays in one piece. */
+.src dt { color: var(--soft); flex: 1 1 0; }
 .src dd { text-align: right; overflow-wrap: anywhere; min-width: 0; }
 .src dd mark { padding-inline: 4px; margin-right: -4px; }
 .src .sum { border-top: 1px solid var(--line); margin-top: 0.15rem; padding-top: 0.35rem; }
@@ -197,7 +200,7 @@ summary > span { color: var(--soft); font-weight: 400; }
 .paper .warn { margin: 0 0 1rem; font-size: var(--t-body); line-height: 1.5; }
 .paper .look { font-size: var(--t-body); margin-bottom: 0.75rem; }
 .original { display: block; width: 100%; border: 0; border-radius: var(--r-field); box-shadow: 0 0 0 1px var(--line); background: var(--bg); }
-iframe.original { height: max(26rem, calc(100dvh - 19rem)); }
+iframe.original { height: max(26rem, calc(100dvh - 19rem - var(--strip, 0px))); }
 .paper .row { display: grid; grid-template-columns: minmax(7rem, 2fr) 3fr; gap: 0 1rem; padding: 0.4rem 0.5rem; margin: 0 -0.5rem; border-bottom: 1px solid var(--line); }
 .paper .row > :first-child { color: var(--soft); }
 .paper .row.three { grid-template-columns: minmax(6rem, 1fr) 2fr minmax(5rem, 1fr); }
@@ -253,7 +256,7 @@ iframe.original { height: max(26rem, calc(100dvh - 19rem)); }
 .lines dd { text-align: right; }
 .lines + p { margin-top: 0.75rem; }
 .jump { display: none; }
-@media (max-width: 80rem) { .in { padding-inline: 1.25rem; } .bar { padding-inline: 1.25rem; } }
+@container app (width < 80rem) { .in { padding-inline: 1.25rem; } .bar { padding-inline: 1.25rem; } }
 @media (max-width: 56rem) {
   .act { border: 0; border-top: 1px solid var(--line); }
   .in, .bar { padding-inline: 1rem; }
@@ -336,7 +339,6 @@ iframe.original { height: max(26rem, calc(100dvh - 19rem)); }
 .people .edit { display: flex; gap: 1.1rem; font-size: var(--t-small); }
 .said:not(:empty) { margin-bottom: 1.25rem; font-weight: 550; }
 .said:focus-visible, .done:focus-visible { outline: none; }
-.save-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; }
 @media (max-width: 40rem) { .people li { grid-template-columns: minmax(0, 1fr) auto; } .people .edit { grid-column: 1 / -1; padding: 0.5rem 0 0.25rem; gap: 1.5rem; } }
 
 /* ---------- the broker's page ---------- */
@@ -390,6 +392,7 @@ dialog.keys > div { padding: 1.4rem 1.5rem 1.5rem; }
 .approval .sum { margin-top: 1rem; }
 .approval .actions { margin-top: 1.25rem; }
 .block.approval > .actions > .btn { margin-top: 0; }
+.approval .sum + p { margin-top: 1.25rem; }
 .tests .date { white-space: nowrap; }
 
 /* ---------- motion ---------- */
@@ -422,7 +425,7 @@ dialog.keys > div { padding: 1.4rem 1.5rem 1.5rem; }
   .tests.stack td { padding: 0.1rem 0; border: 0; }
 }
 
-/* ---------- the reply to a test email ---------- */
+/* ---------- emails ---------- */
 .mail > .head { display: grid; gap: 0.1rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); }
 .mail > .head span { font-size: var(--t-small); color: var(--soft); font-variant-numeric: tabular-nums; }
 .mail > .sent { padding: 0.9rem 1rem 1.1rem; color: var(--ink); max-width: 68ch; }

@@ -9,7 +9,7 @@ const groups: [string, [string[], string][]][] = [
   ["In a file", [[["J", "K"], "Next or previous file"], [["1", "2", "3", "4"], "What matters, documents, all facts, emails"], [["E"], "Go to the next proof. Enter opens it, Esc comes back"], [["O"], "Show the original file, or its text"], [["A"], "Answer the first open question"]]],
   ["The next step", [[["N"], "Go to the main button. Enter presses it"], [["Q", "D", "R"], "Quote, decline or refer"], [["B"], "Send it back to an assistant"], [["T"], "Take a file over from a colleague"]]],
   ["While you type", [[["Ctrl", "Enter"], "Save or send. On a Mac, Command and Enter"], [["Esc"], "Leave the field"]]],
-  ["Anywhere", [[["F"], "All files"], [["W"], "Work as someone else"], [["?"], "Show this list"]]],
+  ["Anywhere", [[["F"], "All files"], [["?"], "Show this list"]]],
 ];
 
 const visible = (el: HTMLElement) => el.checkVisibility() && !el.closest("details:not([open]) > :not(summary)");
@@ -71,6 +71,9 @@ export function Keys() {
       // On a keyboard with other letters, the place of the key counts.
       const k = e.key.length === 1 && e.key.charCodeAt(0) > 127 ? e.code.replace(/^Key|^Digit/, "").toLowerCase() : e.key.toLowerCase();
       const done = () => e.preventDefault();
+      // With a dialog over the page, such as a drawer, only the keys of its own controls work.
+      const over = document.querySelector("dialog:modal");
+      if (over && !over.querySelector(`[data-key="${CSS.escape(k)}"]`)) return;
 
       if (k === "?" || (e.shiftKey && e.code === "Slash")) {
         // The broker's page has no header, so the window would be open and invisible.

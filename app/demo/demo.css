@@ -1,0 +1,101 @@
+/* The demo controls. Dark and apart, so nobody takes them for the product. */
+.app { container: app / inline-size; min-width: 0; }
+
+.demo {
+  --demo-bg: #1b1b1f;
+  --demo-ink: #f3f3f4;
+  --demo-soft: #a9a9b2;
+  --demo-line: rgba(255, 255, 255, 0.12);
+  --demo-field: rgba(255, 255, 255, 0.08);
+  --demo-ring: rgba(255, 255, 255, 0.24);
+  --demo-main: #ffffff;
+  --demo-main-ink: #1b1b1f;
+  --demo-error: #ff9b9d;
+  --demo-shade: rgba(0, 0, 0, 0.55);
+  /* What the product's own rules read, for the letter, the summaries and wrong fields. */
+  --soft: var(--demo-soft);
+  --accent: var(--demo-ink);
+  --alarm: var(--demo-error);
+  --line-strong: var(--demo-ring);
+  --bg: var(--demo-field);
+  background: var(--demo-bg);
+  color: var(--demo-ink);
+  color-scheme: dark;
+  font-size: 0.875rem;
+}
+.demo :focus-visible { outline: 2px solid var(--demo-ink); outline-offset: 2px; }
+
+.demo-shell { --strip: 2.25rem; }
+.demo-strip { height: var(--strip); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.25rem; }
+.demo-strip .demo-btn { min-height: 1.75rem; width: auto; margin: 0; }
+
+.demo-panel { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.demo-panel[open] { position: fixed; inset: 0 auto 0 0; width: min(20rem, 100vw); height: 100dvh; }
+.demo-panel::backdrop { background: var(--demo-shade); }
+
+/* Positioned, so that hidden labels scroll with the panel and do not make the page longer. */
+.demo-in { position: relative; min-height: 100%; }
+.demo-in section { padding: 1rem 1.1rem 1.15rem; border-bottom: 1px solid var(--demo-line); }
+.demo-in section:last-child { border-bottom: 0; }
+.demo-in h2, .demo-in h3 { font-size: 0.875rem; letter-spacing: 0; }
+.demo-in h2 { margin-bottom: 0.6rem; }
+.demo-in h2 > span:not([id]) { display: block; font-weight: 400; color: var(--demo-soft); }
+.demo-in h3 { margin: 1.1rem 0 0.35rem; }
+.demo-in p { margin-top: 0.5rem; }
+.demo-in h2 + p { margin-top: 0; }
+.demo-in .demo-soft { color: var(--demo-soft); }
+.demo-head { display: flex; justify-content: space-between; align-items: start; gap: 0.75rem; }
+.demo-in .demo-head h2, .demo-in .demo-head p { margin: 0; }
+.demo-in .demo-head .demo-btn { width: auto; margin: 0; }
+.demo-in details { margin-top: 0.6rem; }
+.demo-in h2 + details, .demo-in section > details:first-child { margin-top: 0; }
+.demo-in summary h2 { display: inline; }
+.demo-in section > details:first-child > summary { padding: 0; }
+
+.demo-btn { display: block; width: 100%; min-height: 2.25rem; margin-top: 0.6rem; padding: 0.35rem 0.75rem; border: 0; border-radius: 8px; background: var(--demo-field); box-shadow: inset 0 0 0 1px var(--demo-ring); font-weight: 600; }
+.demo-in h2 + .demo-btn { margin-top: 0; }
+.demo-btn.demo-main { background: var(--demo-main); color: var(--demo-main-ink); box-shadow: none; }
+.demo-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.demo-link { display: block; margin-top: 0.6rem; padding: 0.35rem 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .demo-btn:hover:not([aria-disabled="true"]) { background: var(--demo-ring); }
+  .demo-btn.demo-main:hover:not([aria-disabled="true"]) { background: var(--demo-ink); }
+}
+
+.demo select, .demo input:not([type="file"]), .demo textarea, .demo input::file-selector-button { border: 0; border-radius: 8px; background: var(--demo-field); box-shadow: inset 0 0 0 1px var(--demo-ring); }
+.demo select, .demo input:not([type="file"]), .demo textarea { width: 100%; min-height: 2.25rem; padding: 0.4rem 0.6rem; }
+.demo textarea { display: block; resize: vertical; }
+.demo input[type="file"] { width: 100%; }
+.demo input::file-selector-button { color: var(--demo-ink); padding: 0.3rem 0.6rem; margin-right: 0.6rem; }
+.demo option, .demo optgroup { background: var(--demo-bg); color: var(--demo-ink); }
+.demo-field { margin-top: 0.7rem; }
+.demo-field label { display: block; margin-bottom: 0.25rem; }
+.demo-in .demo-field p:not(.demo-error) { color: var(--demo-soft); margin-top: 0.3rem; }
+.demo-in .demo-error { color: var(--demo-error); font-weight: 550; }
+
+.demo-in .demo-subject { font-weight: 550; margin-top: 0; }
+.demo-in .demo-subject + .demo-soft { margin-top: 0; }
+.demo-mail { max-height: 14rem; overflow-y: auto; scrollbar-width: thin; margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--demo-line); }
+.demo-in .demo-mail .sent { margin: 0; color: var(--demo-ink); }
+
+.demo kbd { margin-left: 0.35rem; color: var(--demo-soft); background: none; box-shadow: inset 0 0 0 1px var(--demo-ring); }
+body[data-keys="off"] .demo kbd { display: none; }
+.demo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 56rem) {
+  .demo-strip { padding-inline: 1rem; }
+  .demo select, .demo input:not([type="file"]), .demo textarea { font-size: 1rem; }
+  .demo-btn { min-height: 2.75rem; }
+}
+
+@media (min-width: 75rem) {
+  .demo-shell:not([data-closed]) { --strip: 0px; display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); }
+  .demo-shell:not([data-closed]) > .demo-strip { display: none; }
+  .demo-shell:not([data-closed]) > .demo-dock { position: sticky; top: 0; align-self: start; height: 100dvh; }
+  .demo-shell:not([data-closed]) .demo-panel { display: block; position: static; width: 100%; height: 100%; }
+}
+
+@media print {
+  .demo, .demo-dock { display: none !important; }
+  .demo-shell { display: block !important; }
+}

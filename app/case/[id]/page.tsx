@@ -22,5 +22,7 @@ export default async function CasePage({ params }: Props) {
   const groups = queueOf(all, person, settings, team);
   // With nothing of their own left, the next one is a file that nobody has read.
   const next = [...waitingFor(groups), ...unreadIn(groups)].find((r) => r.id !== id);
-  return <CaseScreen key={id + person.id} first={viewOf(self, all, person, settings, team)} name={identity(self).name || self.submission.subject} queue={<Queue groups={groups} current={id} />} next={next ? { id: next.id, name: next.name } : null} />;
+  // The screen keeps its own copy of the file, so it starts again when the broker writes from outside it.
+  const heard = (self.state.letters ?? []).filter((l) => l.from === "broker").length + self.state.replies.length;
+  return <CaseScreen key={`${id} ${person.id} ${heard}`} first={viewOf(self, all, person, settings, team)} name={identity(self).name || self.submission.subject} queue={<Queue groups={groups} current={id} />} next={next ? { id: next.id, name: next.name } : null} />;
 }

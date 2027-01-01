@@ -403,7 +403,7 @@ test("an unreadable file that a person set aside stays closed after the broker's
   const self = await work("twelve", sent({ id: "aside", docs: [...(mail.docs as Doc[]), { id: "file9", kind: "other", fileName: "logo.docx", text: "", sha256: "x", unread: "No." }] }), { ...defaults, firstReply: false });
   await actions.act("twelve", self, [self], people[0], { type: "settle", title: "logo.docx couldn't be read", reason: "I opened it. It's only their logo." }, defaults);
   await actions.act("twelve", { ...self, state: await store.getState("twelve", "aside") }, [self], people[0], { type: "ask", subject: "Questions", body: "Could you send the claims history?" }, defaults);
-  await actions.addReply("twelve", { ...self, state: await store.getState("twelve", "aside") }, people[0], [mail.sampleReply as Doc]);
+  await actions.addReply("twelve", { ...self, state: await store.getState("twelve", "aside") }, [mail.sampleReply as Doc]);
   const again = { ...self, state: await store.getState("twelve", "aside") };
   assert.deepEqual([again.state.settled, again.state.waived], [undefined, ["file9"]]);
   const view = viewOf({ ...again, state: await agents.runStep("reader", again, [again], defaults) }, [again], people[0], defaults);
@@ -413,7 +413,7 @@ test("an unreadable file that a person set aside stays closed after the broker's
 test("the bakery: the sample reply answers everything, and the broker hears back again", async () => {
   const self = await work("thirteen", sent({ id: "loaf" }));
   assert.equal(self.state.stage, "broker");
-  await actions.addReply("thirteen", self, people[0], [self.submission.sampleReply!]);
+  await actions.addReply("thirteen", self, [self.submission.sampleReply!]);
   const done = await work("thirteen", { ...self, state: await store.getState("thirteen", "loaf") });
   const view = viewOf(done, [done], people[0], defaults);
   assert.deepEqual([view.open, view.outcome, done.state.stage], [[], "quote", "underwriter"], "nothing is left to ask, so no assistant touches it");
@@ -531,7 +531,7 @@ test("every sample file is there, and is the one that was read", async () => {
 test("a typed value and a later reply stand side by side, also when one reply held two documents", async () => {
   const { current, find } = await import("../lib/facts");
   const self = await work("fifteen", sent({ id: "years" }));
-  await actions.addReply("fifteen", self, people[0], [{ id: "reply1-note", kind: "reply", fileName: "Email", text: "See the file.", sha256: "" }, { id: "reply1-file1", kind: "other", fileName: "a.txt", text: "x", sha256: "" }]);
+  await actions.addReply("fifteen", self, [{ id: "reply1-note", kind: "reply", fileName: "Email", text: "See the file.", sha256: "" }, { id: "reply1-file1", kind: "other", fileName: "a.txt", text: "x", sha256: "" }]);
   const now = { ...self, state: { ...(await store.getState("fifteen", "years")), reader: self.state.reader } };
   await actions.act("fifteen", now, [now], people[0], { type: "correct", field: "year_built", location: "Akron", value: "1990" }, defaults);
   const { corrections } = await store.getState("fifteen", "years");

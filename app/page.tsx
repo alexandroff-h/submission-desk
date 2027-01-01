@@ -2,8 +2,7 @@ import Link from "next/link";
 import { desk } from "@/lib/desk";
 import { queueOf, unreadIn, waitingFor, type Group } from "@/lib/queue";
 import { ConfirmAll } from "./components/confirm-all";
-import { PrepareAll, PrepareProgress, RowStatus } from "./components/prepare";
-import { ResetButton } from "./components/reset-button";
+import { ReadingProgress, RowStatus } from "./components/reading";
 
 export default async function Inbox() {
   const { all, person, settings, team } = await desk();
@@ -20,14 +19,9 @@ export default async function Inbox() {
         <div>
           <h1>{title}</h1>
         </div>
-        <PrepareProgress />
-        <div className="actions">
-          {fresh.length > 0 && <PrepareAll ids={fresh.map((r) => r.id)} />}
-          {person.role === "assistant" && <Link className="btn" href="/new">Send a test email</Link>}
-        </div>
+        <ReadingProgress />
       </div>
       {groups.map((g) => <Files key={g.key} group={g} />)}
-      <ResetButton />
     </div>
   );
 }

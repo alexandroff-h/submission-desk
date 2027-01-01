@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Approve } from "@/app/components/approve";
-import { SwitchTo } from "@/app/components/switch-to";
 import { releases } from "@/config/releases";
 import checks from "@/fixtures/checks.json";
 import { outcomeLabel, stamp } from "@/lib/format";
@@ -40,7 +39,7 @@ export default async function AgentsPage() {
           <div><dt>Agents</dt><dd>{yes ? `Approved by ${yes.who}, ${stamp(yes.at)}` : "Not approved yet"}</dd></div>
           <div><dt>Rules</dt><dd>{log[0] ? `Last change approved by ${log[0].who}, ${stamp(log[0].at)}` : "As we set them up. Nobody has changed them"}</dd></div>
         </dl>
-        {!yes && <div className="actions">{person.role === "chief" ? <Approve version={agentsVersion} /> : <SwitchTo person={chief} />}</div>}
+        {!yes && (person.role === "chief" ? <div className="actions"><Approve version={agentsVersion} /></div> : <p className="soft">Only {chief.name}, {chief.title}, can approve them.</p>)}
       </section>
       <section className="block">
         <h2>What each one does</h2>

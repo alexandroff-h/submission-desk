@@ -12,7 +12,7 @@ export default async function RulesPage() {
   return (
     <div className="page narrow">
       <div className="page-head"><div><h1>Rules</h1><p>What is always a no, who decides what, and what to ask the broker. {person.role === "chief" ? "A change counts once you approve it, on open files too." : `Only ${chief.name}, ${chief.title}, can approve a change.`}</p></div></div>
-      <RulesForm key={person.id} saved={settings} chief={chief} editable={person.role === "chief"} />
+      <RulesForm key={person.id} saved={settings} editable={person.role === "chief"} />
       <section className="block">
         <h2>Changes</h2>
         {log.length ? <ul className="log">{log.map((c) => <li key={c.at}><div><p className="small">{stamp(c.at)}</p><p>Approved by <b>{c.who}</b></p></div><div>{c.changes.map((x) => <p key={x}>{x}</p>)}<p className="hash">Version {c.version}</p></div></li>)}</ul> : <p>No changes yet. Each one is kept here with a name.</p>}

@@ -29,7 +29,7 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
     const { step, again } = input.data;
     const ends = Date.now() + 285_000;
     const [ws, id, person] = await Promise.all([workspace(), ctx.params.then((p) => p.id), currentPerson()]);
-    // The same file can be open twice, or be part of "Read and check all". The second request waits and takes the first one's answer.
+    // The same file can be open twice, or be part of the panel's "Read all". The second request waits and takes the first one's answer.
     let waited = false;
     for (const end = Date.now() + 280_000; !(await claimRun(ws, id)); await pause(700)) {
       waited = true;

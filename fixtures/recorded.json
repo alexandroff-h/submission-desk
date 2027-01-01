@@ -8,54 +8,6 @@
       "location": null,
       "value": "Benning Hotels Inc",
       "normalized": "benning hotels inc",
-      "doc": "note",
-      "quote": "Benning Hotels Inc runs three hotels in Ohio, Kentucky and Michigan."
-     },
-     {
-      "field": "operations",
-      "location": null,
-      "value": "hotels",
-      "normalized": "hotels",
-      "doc": "note",
-      "quote": "Benning Hotels Inc runs three hotels in Ohio, Kentucky and Michigan."
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "1 April 2027",
-      "normalized": "2027-04-01",
-      "doc": "note",
-      "quote": "They want property and general liability from 1 April 2027."
-     },
-     {
-      "field": "sprinklers",
-      "location": "Columbus",
-      "value": "sprinklered",
-      "normalized": "yes",
-      "doc": "note",
-      "quote": "All three are sprinklered and the claims are light."
-     },
-     {
-      "field": "sprinklers",
-      "location": "Louisville",
-      "value": "sprinklered",
-      "normalized": "yes",
-      "doc": "note",
-      "quote": "All three are sprinklered and the claims are light."
-     },
-     {
-      "field": "sprinklers",
-      "location": "Lansing",
-      "value": "sprinklered",
-      "normalized": "yes",
-      "doc": "note",
-      "quote": "All three are sprinklered and the claims are light."
-     },
-     {
-      "field": "insured_name",
-      "location": null,
-      "value": "Benning Hotels Inc",
-      "normalized": "benning hotels inc",
       "doc": "application",
       "quote": "Insured | Benning Hotels Inc"
      },
@@ -146,6 +98,54 @@
       "normalized": "2026-12-15",
       "doc": "claims",
       "quote": "Issued on | 12/15/2026"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Benning Hotels Inc",
+      "normalized": "benning hotels inc",
+      "doc": "note",
+      "quote": "Benning Hotels Inc runs three hotels in Ohio, Kentucky and Michigan."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "three hotels",
+      "normalized": "hotels",
+      "doc": "note",
+      "quote": "Benning Hotels Inc runs three hotels in Ohio, Kentucky and Michigan."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 April 2027",
+      "normalized": "2027-04-01",
+      "doc": "note",
+      "quote": "They want property and general liability from 1 April 2027."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Columbus",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "All three are sprinklered and the claims are light."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Louisville",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "All three are sprinklered and the claims are light."
+     },
+     {
+      "field": "sprinklers",
+      "location": "Lansing",
+      "value": "Yes",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "All three are sprinklered and the claims are light."
      },
      {
       "field": "address",
@@ -366,18 +366,18 @@
   "triage": {
    "output": {
     "recommendation": "refer",
-    "summary": "The total insured value of $62,200,000 is above $50,000,000, so the Chief Underwriting Officer has to decide on this hotel business.",
+    "summary": "Three hotels in approved states and building types, but the total insured value of $62.2 million needs sign-off from senior underwriting, and above $50 million it goes to the Chief Underwriting Officer.",
     "reasons": [
      {
       "guideline": "R6",
-      "text": "The total insured value is $62,200,000, which is above the $50,000,000 limit, so the Chief Underwriting Officer must decide."
+      "text": "The total insured value is $62,200,000, which is above $50,000,000, so the Chief Underwriting Officer must decide."
      },
      {
       "guideline": "R1",
-      "text": "The total insured value of $62,200,000 is above $10,000,000, so a senior underwriter must review it as well."
+      "text": "The total insured value of $62,200,000 is above $10,000,000, so a senior underwriter must review it."
      }
     ],
-    "next": "No broker answer would lower the total value below these limits, so the file goes to the Chief Underwriting Officer for a decision before any quote.",
+    "next": "The Chief Underwriting Officer makes the decision, and the total value stays above the referral limit whatever the broker answers, so no question goes to the broker.",
     "flags": [],
     "seen": []
    },
@@ -387,7 +387,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -396,6 +396,38 @@
   "reader": {
    "output": {
     "facts": [
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Delmar Print Works Inc",
+      "normalized": "delmar print works inc",
+      "doc": "note",
+      "quote": "Delmar Print Works Inc prints packaging and catalogues at three sites in Ohio."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "prints packaging and catalogues",
+      "normalized": "prints packaging and catalogues",
+      "doc": "note",
+      "quote": "Delmar Print Works Inc prints packaging and catalogues at three sites in Ohio."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "They'd like one policy for all three, property and general liability, with cover from 1 March 2027."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "One",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One claim in five years, for water damage."
+     },
      {
       "field": "insured_name",
       "location": null,
@@ -491,38 +523,6 @@
       "normalized": "2026-12-15",
       "doc": "claims",
       "quote": "Issued on | 12/15/2026"
-     },
-     {
-      "field": "insured_name",
-      "location": null,
-      "value": "Delmar Print Works Inc",
-      "normalized": "delmar print works inc",
-      "doc": "note",
-      "quote": "Delmar Print Works Inc prints packaging and catalogues at three sites in Ohio."
-     },
-     {
-      "field": "operations",
-      "location": null,
-      "value": "prints packaging and catalogues",
-      "normalized": "prints packaging and catalogues",
-      "doc": "note",
-      "quote": "Delmar Print Works Inc prints packaging and catalogues at three sites in Ohio."
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "1 March 2027",
-      "normalized": "2027-03-01",
-      "doc": "note",
-      "quote": "They'd like one policy for all three, property and general liability, with cover from 1 March 2027."
-     },
-     {
-      "field": "claims_count",
-      "location": null,
-      "value": "One claim",
-      "normalized": "1",
-      "doc": "note",
-      "quote": "One claim in five years, for water damage."
      },
      {
       "field": "address",
@@ -708,13 +708,13 @@
        "year_built"
       ],
       "location": "Akron",
-      "title": "Akron year built not given",
-      "detail": "The schedule leaves the year built blank for the Akron site (702 Furnace Street). Year built is required for each location, so we cannot assess the building's age or construction standard."
+      "title": "Akron year built is missing from the schedule",
+      "detail": "The locations schedule gives no year built for the Akron site at 702 Furnace Street. Year built is a required location fact, and the Dayton and Toledo sites both have it."
      }
     ],
     "email": {
-     "subject": "Delmar Print Works: year built for Akron site",
-     "body": "Hello Marta,\n\nThank you for the Delmar Print Works submission. Before we can review it, please confirm the year built for the Akron site at 702 Furnace Street. The locations schedule leaves this blank. Dayton and Toledo are already complete.\n\nThank you,\nUnderwriting, Tarnfield Commercial Insurance"
+     "subject": "Delmar Print Works: year built for Akron location",
+     "body": "Dear Marta,\n\nThank you for the Delmar Print Works submission. The locations schedule does not give a year built for the Akron site at 702 Furnace Street, Akron, OH. Please send the year the building was built, so we can assess that location.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
     }
    },
    "toolCalls": [
@@ -725,24 +725,40 @@
       "address": "1180 Keowee Street, Dayton, OH"
      },
      "result": "No other submission matches."
+    },
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Delmar Print Works Inc",
+      "address": "45 Lagrange Road, Toledo, OH"
+     },
+     "result": "No other submission matches."
+    },
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Delmar Print Works Inc",
+      "address": "702 Furnace Street, Akron, OH"
+     },
+     "result": "No other submission matches."
     }
    ]
   },
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "The Akron site has no year built, and the total insured value of $18.4 million is above the $10 million limit that needs a senior underwriter.",
+    "summary": "The Akron site has no year built, so the file can't go up until the broker supplies it.",
     "reasons": [
      {
       "guideline": "K2",
-      "text": "The schedule leaves the year built blank for the Akron site at 702 Furnace Street, Akron, OH."
+      "text": "The Akron location at 702 Furnace Street has no year built on the schedule, while the Dayton and Toledo sites do."
      },
      {
       "guideline": "R1",
       "text": "The total insured value is $18,400,000, which is above $10,000,000, so a senior underwriter must decide whatever the broker answers."
      }
     ],
-    "next": "Once the broker gives the Akron year built, if that year is before 1960 the file also goes to a senior underwriter under R2; the $18.4 million total value already sends it to a senior underwriter under R1.",
+    "next": "Once the broker gives the Akron year built, the file goes to a senior underwriter for the $18.4M total value, and if Akron was built before 1960 it also needs referral under R2.",
     "flags": [],
     "seen": []
    },
@@ -752,7 +768,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -770,22 +786,6 @@
       "quote": "Insured | Kessler Machine Shop LLC"
      },
      {
-      "field": "insured_name",
-      "location": null,
-      "value": "Kessler Machine Shop LLC",
-      "normalized": "kessler machine shop llc",
-      "doc": "note",
-      "quote": "Please quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996."
-     },
-     {
-      "field": "insured_name",
-      "location": null,
-      "value": "Kessler Machine Shop LLC",
-      "normalized": "kessler machine shop llc",
-      "doc": "claims",
-      "quote": "Policyholder | Kessler Machine Shop LLC"
-     },
-     {
       "field": "operations",
       "location": null,
       "value": "Precision machining of steel parts",
@@ -794,28 +794,12 @@
       "quote": "Business | Precision machining of steel parts"
      },
      {
-      "field": "operations",
-      "location": null,
-      "value": "cut and finish steel parts for farm equipment",
-      "normalized": "cut and finish steel parts for farm equipment",
-      "doc": "note",
-      "quote": "Please quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996."
-     },
-     {
       "field": "start_date",
       "location": null,
       "value": "02/15/2027",
       "normalized": "2027-02-15",
       "doc": "application",
       "quote": "Cover starts | 02/15/2027"
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "15 February 2027",
-      "normalized": "2027-02-15",
-      "doc": "note",
-      "quote": "Please quote Kessler Machine Shop LLC for property and general liability from 15 February 2027. They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996."
      },
      {
       "field": "building_value",
@@ -866,14 +850,6 @@
       "quote": "Number of claims | 1"
      },
      {
-      "field": "claims_count",
-      "location": null,
-      "value": "One small claim",
-      "normalized": "1",
-      "doc": "note",
-      "quote": "There are no fireworks or explosives on site, only cutting oil. One small claim in 2024, long closed. The application, the schedule and the claims history are attached."
-     },
-     {
       "field": "claims_total",
       "location": null,
       "value": "$12,600",
@@ -888,6 +864,38 @@
       "normalized": "2026-12-15",
       "doc": "claims",
       "quote": "Issued on | 12/15/2026"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Kessler Machine Shop LLC",
+      "normalized": "kessler machine shop llc",
+      "doc": "note",
+      "quote": "Please quote Kessler Machine Shop LLC for property and general liability from 15 February 2027."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "cut and finish steel parts for farm equipment",
+      "normalized": "cut and finish steel parts for farm equipment",
+      "doc": "note",
+      "quote": "They cut and finish steel parts for farm equipment and have been in the same building since it opened in 1996."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 February 2027",
+      "normalized": "2027-02-15",
+      "doc": "note",
+      "quote": "Please quote Kessler Machine Shop LLC for property and general liability from 15 February 2027."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One small claim in 2024, long closed."
      },
      {
       "field": "address",
@@ -984,36 +992,36 @@
   "triage": {
    "output": {
     "recommendation": "quote",
-    "summary": "Kessler is a metal parts maker in Ohio, in a steel frame building with sprinklers, and its limits and values sit inside the guide's limits.",
+    "summary": "A steel parts machine shop in Ohio, in a steel frame building, within all value and claims limits, with no fireworks or explosives on site.",
     "reasons": [
      {
       "guideline": "A1",
-      "text": "The business cuts and finishes steel parts for farm equipment, which is light manufacturing of solid goods."
+      "text": "Precision machining of steel parts is light manufacturing, which makes metal parts and is in appetite."
      },
      {
       "guideline": "A2",
-      "text": "The only address is 640 Harvest Avenue, Dayton, OH, and Ohio is a state we insure."
+      "text": "The only location, 640 Harvest Avenue, Dayton, is in Ohio, which we insure."
      },
      {
       "guideline": "A3",
-      "text": "The Dayton building is steel frame, which is an accepted building type."
+      "text": "The Dayton building is steel frame, which we insure."
      },
      {
       "guideline": "Q1",
-      "text": "The industry, state and building type are all in appetite, and no other guideline applies: the value is $6,300,000, revenue is $9,800,000, the liability limit is $1,000,000, and the one claim paid $12,600."
+      "text": "The industry, state and building type are in appetite, and nothing else in the guide applies."
      }
     ],
-    "next": "Send the quote; if the broker's answers change the values, the claims or the building details, the file would need review again.",
+    "next": "The file can go up for a quote as submitted; if it turns out the business makes, sells, stores or uses fireworks or explosives, it must be declined.",
     "flags": [
      {
       "word": "firework",
       "applies": "no",
-      "why": "The covering note says there are no fireworks on site, and nothing else in the file suggests otherwise."
+      "why": "The covering note says there are no fireworks on site, so the business does not make, sell, store or use them."
      },
      {
       "word": "explosive",
       "applies": "no",
-      "why": "The covering note says there are no explosives on site, only cutting oil, and nothing else in the file suggests otherwise."
+      "why": "The covering note says there are no explosives on site, so the business does not make, sell, store or use them."
      }
     ],
     "seen": [
@@ -1027,7 +1035,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -1125,6 +1133,14 @@
       "quote": "Issued on | 07/20/2026"
      },
      {
+      "field": "claims_count",
+      "location": null,
+      "value": "One small claim",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One small claim."
+     },
+     {
       "field": "address",
       "location": "Sandusky",
       "value": "415 Harbor Road, Sandusky, OH",
@@ -1209,13 +1225,13 @@
        "claims_issued"
       ],
       "location": null,
-      "title": "Claims history is older than 90 days",
-      "detail": "The claims history is issued 07/20/2026, which is more than 90 days before the 12/31/2026 receipt date, so it does not qualify. The covering note says it is the same history used in the summer, so no current five-year history is on file."
+      "title": "Claims history issued too long before submission",
+      "detail": "The only claims history is issued 07/20/2026, which is more than 90 days before the 12/31/2026 receipt date, so it does not count as current. The claim count of 1 rests on this document, so we have no valid five-year history."
      }
     ],
     "email": {
      "subject": "Lakefront Self Storage LLC: current claims history needed",
-     "body": "Dear Dev,\n\nThank you for the Lakefront Self Storage LLC submission. Before we can assess it, we need a claims history covering the past five years, issued within 90 days of 31 December 2026. The claims history attached was issued on 20 July 2026, which is outside that window. Please send a current version from the insurer covering five years up to the issue date.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
+     "body": "Hello Dev,\n\nThank you for the Lakefront Self Storage LLC submission. The claims history attached is dated 20 July 2026, which is more than 90 days before we received the submission on 31 December 2026. Please send a claims history covering five years, issued within the 90 days before 31 December 2026, so we can review the claim.\n\nThank you.\n\nUnderwriting, Tarnfield Commercial Insurance"
     }
    },
    "toolCalls": [
@@ -1232,14 +1248,14 @@
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "The risk fits the appetite, but the only claims history is issued 07/20/2026, which is too old for this submission, so the broker must send a current five-year claims history first.",
+    "summary": "The business fits our appetite, but the only claims history is too old to count, so the broker must send a current one first.",
     "reasons": [
      {
       "guideline": "K1",
-      "text": "The claims history is dated 07/20/2026, about 164 days before the 12/31/2026 receipt, and the covering note says it is the same summer history, so no qualifying five-year history is on file."
+      "text": "The only claims history was issued 07/20/2026, which is more than 90 days before the 12/31/2026 receipt date, so five years of current claims history is missing."
      }
     ],
-    "next": "Once the broker sends a five-year claims history issued on or after 10/02/2026, the file can go up for a quote, since the industry, state, building type, values, and liability limit all fit the guide.",
+    "next": "Once the broker sends five years of claims history issued on or after 10/02/2026, the file can go up for a quote; the broker's promise to send it later does not count.",
     "flags": [],
     "seen": []
    },
@@ -1249,7 +1265,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -1281,14 +1297,6 @@
       "normalized": "2027-02-15",
       "doc": "application",
       "quote": "Cover starts | 02/15/2027"
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "15 February 2027",
-      "normalized": "2027-02-15",
-      "doc": "note",
-      "quote": "Cover to start on 15 February 2027 please."
      },
      {
       "field": "building_value",
@@ -1329,6 +1337,30 @@
       "normalized": "0",
       "doc": "application",
       "quote": "Claims in the last five years | None"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Orrin Cold Storage LLC",
+      "normalized": "orrin cold storage llc",
+      "doc": "note",
+      "quote": "Please find a new submission for Orrin Cold Storage LLC, a refrigerated warehouse on the Cleveland docks that serves grocers and restaurants."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "Refrigerated warehouse serving grocers and restaurants",
+      "normalized": "refrigerated warehouse serving grocers and restaurants",
+      "doc": "note",
+      "quote": "Please find a new submission for Orrin Cold Storage LLC, a refrigerated warehouse on the Cleveland docks that serves grocers and restaurants."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "15 February 2027",
+      "normalized": "2027-02-15",
+      "doc": "note",
+      "quote": "Cover to start on 15 February 2027 please."
      },
      {
       "field": "claims_count",
@@ -1449,12 +1481,12 @@
       ],
       "location": "Cleveland",
       "title": "Same business already submitted by another broker",
-      "detail": "We already hold a submission for Orrin Cold Storage at 2210 Dock St, Cleveland, from a different broker. Its total insured value is $7,100,000 against $7,600,000 here, because contents are $1,600,000 there and $2,100,000 here. The insured needs to confirm which broker acts for them and which contents value is right."
+      "detail": "An earlier submission for the same insured at 2210 Dock Street shows total insured value $7,100,000 and contents $1,600,000, against $7,600,000 and $2,100,000 in this submission. Both cannot be right, so the insured must confirm which broker is placing this cover before either figure can be relied on."
      }
     ],
     "email": {
-     "subject": "Orrin Cold Storage LLC: broker confirmation needed",
-     "body": "Dear Marta Quill,\n\nThank you for the submission for Orrin Cold Storage LLC. We hold a second submission for this business, so we need a letter from the insured naming the broker they want to act for them on this cover. Please also confirm the contents value for the Cleveland location, as the two submissions differ.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
+     "subject": "Orrin Cold Storage LLC: letter needed from insured",
+     "body": "Dear Marta Quill,\n\nThank you for the Orrin Cold Storage LLC submission. We have received the same business from another broker, so we need one item before we can proceed: a short letter from the insured, on their letterhead, naming their broker for this cover.\n\nThank you.\n\nUnderwriting, Tarnfield Commercial Insurance"
     }
    },
    "toolCalls": [
@@ -1471,14 +1503,14 @@
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "Another broker has already sent this same business, so Halden must first send a letter naming the broker who acts for the insured.",
+    "summary": "The business fits our appetite, but another broker has already sent the same business, and the two submissions give different values, so the broker must confirm who is placing the cover first.",
     "reasons": [
      {
       "guideline": "K4",
-      "text": "Another broker already sent a submission for Orrin Cold Storage at 2210 Dock St, Cleveland, with contents of $1,600,000 against $2,100,000 here, so a letter naming Halden as broker is needed."
+      "text": "An earlier submission for the same insured at 2210 Dock Street came from another broker, so we need a letter naming Halden Brokerage as the broker placing this cover."
      }
     ],
-    "next": "If Halden sends that letter, the file can move on to a quote, provided the contents value is confirmed; if not, the file stays open.",
+    "next": "Once Halden Brokerage sends that letter and the insured confirms the correct total value ($7,600,000 here or $7,100,000 in the earlier file) and contents ($2,100,000 or $1,600,000), the file can go to quote, since the other guidelines all allow a quote.",
     "flags": [],
     "seen": []
    },
@@ -1488,7 +1520,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -1691,18 +1723,17 @@
      {
       "kind": "duplicate",
       "fields": [
-       "insured_name",
        "total_value",
        "location_value"
       ],
       "location": "Cleveland",
-      "title": "Same business already held from another broker, with different values",
-      "detail": "We already hold an application for Orrin Cold Storage LLC at 2210 Dock Street, sent by another broker. It shows a total insured value of $7,600,000 and contents of $2,100,000, against $7,100,000 and $1,600,000 on this submission. The broker of record and the correct insured value need to be settled before we can quote."
+      "title": "Same insured sent by another broker with higher values",
+      "detail": "A second submission for Orrin Cold Storage at 2210 Dock Street shows total insured value $7,600,000 with contents $2,100,000, against $7,100,000 with contents $1,600,000 here. The insured name and business description also differ slightly, so we need to confirm which broker holds the account before we can rely on either set of values."
      }
     ],
     "email": {
      "subject": "Orrin Cold Storage: broker letter needed",
-     "body": "Dear Grace,\n\nThank you for the Orrin Cold Storage submission. Before we can go further, please send a short letter, signed by the insured, naming Pike and Lowe as their broker for this account. This lets us confirm the broker of record.\n\nThank you.\n\nUnderwriting, Tarnfield Commercial Insurance"
+     "body": "Hello,\n\nThank you for the submission for Orrin Cold Storage at 2210 Dock Street, Cleveland, OH. We have received another submission for the same insured and address from a different broker, and the values differ. Please ask the insured to send a letter naming their broker for this account, so we deal with the right broker.\n\nRegards,\nUnderwriting, Tarnfield Commercial Insurance"
     }
    },
    "toolCalls": [
@@ -1719,14 +1750,14 @@
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "Cold storage in Ohio, in insulated steel panel, is in appetite, but another broker has already sent this same business with different values, so we need a letter naming the broker first.",
+    "summary": "Another broker has sent the same business with higher values, so we need a letter naming the broker holding this account before we go further.",
     "reasons": [
      {
       "guideline": "K4",
-      "text": "Another broker sent an application for Orrin Cold Storage LLC at 2210 Dock Street showing $7,600,000 total insured value, so we need a letter naming Pike and Lowe as the broker."
+      "text": "A second submission for Orrin Cold Storage at 2210 Dock Street came from another broker, with total insured value $7,600,000 against $7,100,000 here."
      }
     ],
-    "next": "Once the broker sends a letter naming Pike and Lowe and confirms the correct total insured value against the other application's $7,600,000, the file can go up for a quote.",
+    "next": "Once Pike and Lowe send a letter naming them as the broker for this account, the file can move on to a quote, as long as nothing else in the guide applies.",
     "flags": [],
     "seen": []
    },
@@ -1736,7 +1767,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -1982,26 +2013,26 @@
   "triage": {
    "output": {
     "recommendation": "quote",
-    "summary": "Ridgeway Foods is a dry-goods packer with two sound Ohio sites, inside our appetite, with no open questions left in the file.",
+    "summary": "Food packing in Ohio, with masonry and steel-frame buildings, fits the appetite, and no referral or question applies.",
     "reasons": [
      {
       "guideline": "A1",
-      "text": "Packing oats, rice and flour is food processing, which is an industry we insure."
+      "text": "Ridgeway Foods packs dry goods such as oats, rice and flour, which counts as food processing."
      },
      {
       "guideline": "A2",
-      "text": "Both locations are in Ohio (Toledo and Lima), which is a state we insure."
+      "text": "Both locations, Toledo and Lima, are in Ohio, which we insure."
      },
      {
       "guideline": "A3",
-      "text": "The Toledo site is masonry and the Lima site is steel frame, and both are building types we insure."
+      "text": "The Toledo building is masonry and the Lima building is steel frame, and both are building types we insure."
      },
      {
       "guideline": "Q1",
-      "text": "The industry, states and building types are all in appetite, and no other guideline applies: total insured value is $9,100,000, revenue is $22,000,000, the liability limit is $1,000,000 per claim, both sites have sprinklers, and the claims history from Bramwell Mutual is dated 12/15/2026, within 90 days, showing 2 claims totalling $31,400."
+      "text": "The industry, states and building types are in appetite, and no other guideline applies, including the $9.1M total value, the $1M liability limit, and the two claims totalling $31,400 in the broker's reply."
      }
     ],
-    "next": "An underwriter can quote this now for the requested 1 February 2027 start, since the broker's claims history answers the open question and the schedule and application figures agree.",
+    "next": "An underwriter can now quote the property and general liability cover for the 1 February 2027 start, and the quote goes out as normal.",
     "flags": [],
     "seen": []
    },
@@ -2011,7 +2042,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -2029,6 +2060,14 @@
       "quote": "Insured | Ridgeway Foods Inc"
      },
      {
+      "field": "insured_name",
+      "location": null,
+      "value": "Ridgeway Foods Inc",
+      "normalized": "ridgeway foods inc",
+      "doc": "note",
+      "quote": "Ridgeway Foods Inc packs dry goods, mainly oats, rice and flour, at two sites in Ohio. Good management, clean sites. I walked both in November."
+     },
+     {
       "field": "operations",
       "location": null,
       "value": "Packing of dry foods",
@@ -2042,7 +2081,7 @@
       "value": "packs dry goods, mainly oats, rice and flour",
       "normalized": "packs dry goods, mainly oats, rice and flour",
       "doc": "note",
-      "quote": "Ridgeway Foods Inc packs dry goods, mainly oats, rice and flour, at two sites in Ohio."
+      "quote": "Ridgeway Foods Inc packs dry goods, mainly oats, rice and flour, at two sites in Ohio. Good management, clean sites. I walked both in November."
      },
      {
       "field": "start_date",
@@ -2051,14 +2090,6 @@
       "normalized": "2027-02-01",
       "doc": "application",
       "quote": "Cover starts | 02/01/2027"
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "1 February 2027",
-      "normalized": "2027-02-01",
-      "doc": "note",
-      "quote": "They need cover in place for 1 February 2027, so a quick answer would really help."
      },
      {
       "field": "building_value",
@@ -2229,16 +2260,17 @@
       "kind": "missing",
       "fields": [
        "claims_count",
+       "claims_total",
        "claims_issued"
       ],
       "location": null,
       "title": "Five-year claims history not yet provided",
-      "detail": "The application says claims history is 'To follow' and the covering note confirms it is still outstanding. Without a five-year claims history issued within 90 days of receipt, we cannot assess loss experience or decide on the risk."
+      "detail": "The application says claims in the last five years are 'To follow', and no claims history came with the submission. We cannot assess the risk without a five-year history issued within the 90 days before receipt."
      }
     ],
     "email": {
      "subject": "Ridgeway Foods Inc: claims history needed",
-     "body": "Hello Paul,\n\nThank you for the Ridgeway Foods Inc submission. Before we can assess the risk, we need a five-year claims history for the business, issued within the last 90 days. We understand the current insurer is slow, so please send it as soon as you can.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
+     "body": "Dear Paul,\n\nThank you for the Ridgeway Foods Inc submission. Before we can review it, we need the five-year claims history for both locations. It should be issued by the current insurer within the last 90 days.\n\nPlease send it as soon as it is available.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
     }
    },
    "toolCalls": [
@@ -2249,28 +2281,20 @@
       "address": "1500 Canal Road, Toledo, OH"
      },
      "result": "No other submission matches."
-    },
-    {
-     "name": "search_submissions",
-     "input": {
-      "name": "Ridgeway Foods Inc",
-      "address": "88 Elm Industrial Park, Lima, OH"
-     },
-     "result": "No other submission matches."
     }
    ]
   },
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "The business fits our appetite, but the broker has not yet sent the five-year claims history, and we need it before we can go further.",
+    "summary": "The five-year claims history is missing, so the file is not ready to go up.",
     "reasons": [
      {
       "guideline": "K1",
-      "text": "The application says claims history is 'To follow' and the covering note says the current insurer is slow, so no five-year claims history has been provided."
+      "text": "The application says claims in the last five years are 'To follow' and none came with the submission, and a promise to send it later does not count."
      }
     ],
-    "next": "Once the broker sends five years of claims history issued on or after 2 October 2026, we can check it against R4: if there are 3 or more claims, or claims over $100,000 in total, it goes to a senior underwriter, and otherwise it can be quoted.",
+    "next": "Once the broker sends five years of claims history issued on or after 2 October 2026, the file can be reviewed; three or more claims, or claims totalling over $100,000, would go to a senior underwriter, and otherwise it can be quoted.",
     "flags": [],
     "seen": []
    },
@@ -2280,7 +2304,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -2312,6 +2336,14 @@
       "normalized": "2027-02-01",
       "doc": "application",
       "quote": "Cover starts | 02/01/2027"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 February 2027",
+      "normalized": "2027-02-01",
+      "doc": "note",
+      "quote": "wants property and liability cover for its storage unit from 1 February 2027."
      },
      {
       "field": "building_value",
@@ -2354,38 +2386,6 @@
       "quote": "Claims in the last five years | None"
      },
      {
-      "field": "insured_name",
-      "location": null,
-      "value": "Sparrowhawk Displays LLC",
-      "normalized": "sparrowhawk displays llc",
-      "doc": "note",
-      "quote": "Sparrowhawk Displays LLC supplies equipment and consumables for outdoor events and wants property and liability cover for its storage unit from 1 February 2027."
-     },
-     {
-      "field": "operations",
-      "location": null,
-      "value": "supplies equipment and consumables for outdoor events",
-      "normalized": "supplies equipment and consumables for outdoor events",
-      "doc": "note",
-      "quote": "Sparrowhawk Displays LLC supplies equipment and consumables for outdoor events and wants property and liability cover for its storage unit from 1 February 2027."
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "1 February 2027",
-      "normalized": "2027-02-01",
-      "doc": "note",
-      "quote": "Sparrowhawk Displays LLC supplies equipment and consumables for outdoor events and wants property and liability cover for its storage unit from 1 February 2027."
-     },
-     {
-      "field": "sprinklers",
-      "location": "Newark",
-      "value": "sprinklers throughout",
-      "normalized": "yes",
-      "doc": "note",
-      "quote": "Modern building, sprinklers throughout, no claims in five years."
-     },
-     {
       "field": "claims_count",
       "location": null,
       "value": "no claims in five years",
@@ -2416,6 +2416,14 @@
       "normalized": "2026-12-15",
       "doc": "claims",
       "quote": "Issued on | 12/15/2026"
+     },
+     {
+      "field": "sprinklers",
+      "location": "Newark",
+      "value": "sprinklers throughout",
+      "normalized": "yes",
+      "doc": "note",
+      "quote": "Modern building, sprinklers throughout, no claims in five years."
      },
      {
       "field": "address",
@@ -2497,13 +2505,13 @@
    "output": {
     "issues": [
      {
-      "kind": "conflict",
+      "kind": "unclear",
       "fields": [
        "operations"
       ],
-      "location": "Newark",
-      "title": "Fireworks storage conflicts with cover note",
-      "detail": "The application says the business stores and packs display fireworks, while the covering note describes only equipment and consumables for outdoor events. Fireworks are outside our appetite in any quantity, so this decides whether the risk can be quoted at all and should be referred to a senior underwriter or declined."
+      "location": null,
+      "title": "Fireworks storage is outside appetite; suggest decline",
+      "detail": "The application says the business is storage and packing of display fireworks from April to September. Firework and pyrotechnic business is never within our appetite, so we suggest declining rather than quoting, and any quote would need referral."
      }
     ],
     "email": null
@@ -2522,23 +2530,19 @@
   "triage": {
    "output": {
     "recommendation": "decline",
-    "summary": "The business stores and packs display fireworks, and we never insure anything to do with fireworks.",
+    "summary": "The business stores and packs display fireworks, and fireworks are never within our appetite.",
     "reasons": [
      {
       "guideline": "D1",
-      "text": "The application says Sparrowhawk Displays stores and packs display fireworks from April to September, which is never in our appetite in any quantity."
-     },
-     {
-      "guideline": "K3",
-      "text": "The covering note describes only equipment and consumables for outdoor events, while the application describes display fireworks, so the broker must say which is right."
+      "text": "The application says the business is storage and packing of display fireworks from April to September, and firework business is never in the appetite, in any season or quantity."
      }
     ],
-    "next": "The decline stands unless a senior underwriter makes an exception, which the guide allows only by referral; the broker's answer on the operations conflict would not change this.",
+    "next": "Nothing can change this unless the broker shows the business has no firework storage or packing; otherwise no quote is possible, and any quote anyway would need referral.",
     "flags": [
      {
       "word": "firework",
       "applies": "yes",
-      "why": "The application says the business stores and packs display fireworks from April to September."
+      "why": "The application says the business is storage and packing of display fireworks from April to September, so it stores and packs them."
      }
     ],
     "seen": [
@@ -2551,7 +2555,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -2575,14 +2579,6 @@
       "normalized": "furniture manufacturing and storage",
       "doc": "application",
       "quote": "Business | Furniture manufacturing and storage"
-     },
-     {
-      "field": "operations",
-      "location": null,
-      "value": "Build dining tables at a plant in Mansfield and keep finished stock in a warehouse in Ashland",
-      "normalized": "build dining tables at a plant in mansfield and keep finished stock in a warehouse in ashland",
-      "doc": "note",
-      "quote": "They build dining tables at a plant in Mansfield and keep finished stock in a warehouse in Ashland."
      },
      {
       "field": "start_date",
@@ -2633,14 +2629,6 @@
       "quote": "Claims in the last five years | 1"
      },
      {
-      "field": "claims_total",
-      "location": null,
-      "value": "$18,400",
-      "normalized": "18400",
-      "doc": "claims",
-      "quote": "Total paid | $18,400"
-     },
-     {
       "field": "claims_count",
       "location": null,
       "value": "1",
@@ -2649,28 +2637,20 @@
       "quote": "Number of claims | 1"
      },
      {
+      "field": "claims_total",
+      "location": null,
+      "value": "$18,400",
+      "normalized": "18400",
+      "doc": "claims",
+      "quote": "Total paid | $18,400"
+     },
+     {
       "field": "claims_issued",
       "location": null,
       "value": "12/15/2026",
       "normalized": "2026-12-15",
       "doc": "claims",
       "quote": "Issued on | 12/15/2026"
-     },
-     {
-      "field": "claims_count",
-      "location": null,
-      "value": "One water claim in 2023",
-      "normalized": "1",
-      "doc": "note",
-      "quote": "One water claim in 2023, paid at $18,400, and the pipe has been replaced."
-     },
-     {
-      "field": "claims_total",
-      "location": null,
-      "value": "$18,400",
-      "normalized": "18400",
-      "doc": "note",
-      "quote": "One water claim in 2023, paid at $18,400, and the pipe has been replaced."
      },
      {
       "field": "sprinklers",
@@ -2687,6 +2667,22 @@
       "normalized": "yes",
       "doc": "note",
       "quote": "Both buildings are fully sprinklered and well kept."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "One",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One water claim in 2023, paid at $18,400, and the pipe has been replaced."
+     },
+     {
+      "field": "claims_total",
+      "location": null,
+      "value": "$18,400",
+      "normalized": "18400",
+      "doc": "note",
+      "quote": "One water claim in 2023, paid at $18,400, and the pipe has been replaced."
      },
      {
       "field": "address",
@@ -2828,7 +2824,7 @@
       ],
       "location": null,
       "title": "Building value differs between application and schedule",
-      "detail": "The application gives buildings at $5,400,000, but the locations schedule totals $4,500,000 ($2,600,000 plus $1,900,000). Both cannot be true, and the building value drives the insured value we quote."
+      "detail": "The application gives buildings total $5,400,000, but the schedule's building values add up to $4,500,000 (Mansfield $2,600,000 plus Ashland $1,900,000). The total of $8,000,000 agrees with the schedule, so the building figure on the application is the one that does not fit."
      },
      {
       "kind": "conflict",
@@ -2836,13 +2832,13 @@
        "sprinklers"
       ],
       "location": "Ashland",
-      "title": "Ashland sprinklers stated differently in note and schedule",
-      "detail": "The covering note says both buildings are fully sprinklered, but the schedule says Ashland has no sprinklers. This changes the fire risk we would price and must be confirmed."
+      "title": "Ashland sprinklers: covering note says yes, schedule says no",
+      "detail": "The covering note says both buildings are fully sprinklered, but the schedule marks Ashland as not sprinklered. Sprinkler protection affects the rating of the Ashland warehouse, so this must be confirmed."
      }
     ],
     "email": {
-     "subject": "Tolland Furniture Co: two points to confirm",
-     "body": "Hello Grace,\n\nThank you for the Tolland Furniture Co submission. Before we can review it, please confirm the following in one reply:\n\n1. Building value: the application shows $5,400,000, but the locations schedule totals $4,500,000. Which figure is correct?\n2. Ashland sprinklers: your note says fully sprinklered, but the schedule says No. Please confirm which is right, as this affects fire risk.\n\nThank you,\nUnderwriting, Tarnfield Commercial Insurance"
+     "subject": "Tolland Furniture Co: two points to confirm before we can quote",
+     "body": "Dear Grace,\n\nThank you for sending Tolland Furniture Co. Before we can review, please confirm:\n\n1. Building value: the application shows $5,400,000 for buildings, but the schedule totals $4,500,000. Which figure is correct? Please send a corrected schedule if needed.\n2. Ashland sprinklers: your note says fully sprinklered, but the schedule says no. Is the Ashland warehouse sprinklered? Please confirm in writing.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
     }
    },
    "toolCalls": [
@@ -2853,20 +2849,28 @@
       "address": "27 Mill Street, Mansfield, OH"
      },
      "result": "No other submission matches."
+    },
+    {
+     "name": "search_submissions",
+     "input": {
+      "name": "Tolland Furniture Co",
+      "address": "310 Siding Lane, Ashland, OH"
+     },
+     "result": "No other submission matches."
     }
    ]
   },
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "The business fits our appetite, but the broker's documents disagree on the building value and on whether Ashland is sprinklered, so the broker must settle those first.",
+    "summary": "The broker's documents disagree on the building value and on whether the Ashland warehouse has sprinklers, so the broker must settle both before the file can move on.",
     "reasons": [
      {
       "guideline": "K3",
-      "text": "The application gives buildings at $5,400,000 but the locations schedule totals $4,500,000, and the covering note says Ashland is fully sprinklered while the schedule says it has no sprinklers."
+      "text": "The application gives buildings as $5,400,000 but the schedule adds up to $4,500,000, and the covering note says Ashland is sprinklered while the schedule says it is not."
      }
     ],
-    "next": "If the broker confirms Ashland has no sprinklers, R3 applies to that 36,000 sq ft site and the file must go to a senior underwriter; if sprinklers are confirmed and the building value is settled, the file can go up for a quote.",
+    "next": "Once the broker confirms the correct building value and Ashland's sprinkler status, the file can go on: if Ashland has no sprinklers, its 36,000 sq ft site must be referred to a senior underwriter under R3, and otherwise it can be quoted.",
     "flags": [],
     "seen": []
    },
@@ -2876,7 +2880,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -2948,6 +2952,30 @@
       "normalized": "0",
       "doc": "application",
       "quote": "Claims in the last five years | None"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Coral Bay Boat Works LLC",
+      "normalized": "coral bay boat works llc",
+      "doc": "note",
+      "quote": "Coral Bay Boat Works LLC assembles small aluminum fishing boats in one building in Tampa."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "assembles small aluminum fishing boats",
+      "normalized": "assembles small aluminum fishing boats",
+      "doc": "note",
+      "quote": "Coral Bay Boat Works LLC assembles small aluminum fishing boats in one building in Tampa."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "They want property and general liability from 1 March 2027."
      },
      {
       "field": "claims_count",
@@ -3058,8 +3086,8 @@
        "address"
       ],
       "location": "Tampa",
-      "title": "Location is outside our states; suggest decline",
-      "detail": "The only location, 3400 Causeway Boulevard, Tampa, FL, is in Florida, which is not among the states we insure (OH, IN, MI, KY, PA, IL). Under our guidelines this is a suggested decline, so no information is requested from the broker."
+      "title": "Risk located outside appetite state",
+      "detail": "The only location is at 3400 Causeway Boulevard, Tampa, Florida, and Florida is not one of our six states. We suggest a decline, so no broker questions are needed."
      }
     ],
     "email": null
@@ -3078,14 +3106,14 @@
   "triage": {
    "output": {
     "recommendation": "decline",
-    "summary": "The only location is in Tampa, Florida, and we do not write business in Florida.",
+    "summary": "The only site is at 3400 Causeway Boulevard, Tampa, Florida, and Florida is not one of our six states.",
     "reasons": [
      {
       "guideline": "D1",
-      "text": "The one location, 3400 Causeway Boulevard, Tampa, FL, is in Florida, which is not one of our listed states (OH, IN, MI, KY, PA, IL)."
+      "text": "The only location is in Tampa, Florida, which is not a listed state, so this is outside appetite."
      }
     ],
-    "next": "Tell Lena Fitch at Orchard Risk that we cannot quote Coral Bay Boat Works LLC because the location is outside our states; no information is needed from the broker.",
+    "next": "Nothing the broker sends can change the state, so the file stops here unless someone chooses to quote it anyway, which would have to be referred to a senior underwriter.",
     "flags": [],
     "seen": []
    },
@@ -3095,7 +3123,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -3198,7 +3226,7 @@
       "value": "no claims in five years",
       "normalized": "0",
       "doc": "note",
-      "quote": "The still house is modern and sprinklered, and there have been no claims in five years."
+      "quote": "there have been no claims in five years"
      },
      {
       "field": "claims_count",
@@ -3310,7 +3338,17 @@
   },
   "checker": {
    "output": {
-    "issues": [],
+    "issues": [
+     {
+      "kind": "unclear",
+      "fields": [
+       "operations"
+      ],
+      "location": null,
+      "title": "Distilling falls outside listed industries; suggest decline",
+      "detail": "The operations are whiskey and gin distilling with barrel ageing, which is beverage manufacturing, not light manufacturing of solid goods, food processing, storage or another listed class. Under our appetite rules this is a suggested decline, so no broker questions are raised."
+     }
+    ],
     "email": null
    },
    "toolCalls": [
@@ -3327,14 +3365,14 @@
   "triage": {
    "output": {
     "recommendation": "decline",
-    "summary": "Making whiskey and gin is a liquid drink business, which is not one of the industries in our appetite.",
+    "summary": "Whiskey and gin distilling with barrel ageing is not an industry our appetite guide lists, so it falls outside our appetite.",
     "reasons": [
      {
       "guideline": "D1",
-      "text": "Copper Finch Distilling Co makes and ages whiskey and gin in Covington, and distilling is not a listed industry; light manufacturing covers solid goods only, and the guide names no drinks maker."
+      "text": "Copper Finch makes small-batch whiskey and gin and ages it in barrels, which is a liquid beverage business and not light manufacturing of solid goods, food processing, storage or another listed class."
      }
     ],
-    "next": "If you still want to write this business, it would have to go to a senior underwriter as an exception, since quoting it is outside the guide; the broker can't change the industry by answering questions.",
+    "next": "Nothing the broker sends can change this under the guide, so the file should go back to Grace Odum at Pike and Lowe as a decline.",
     "flags": [],
     "seen": []
    },
@@ -3344,7 +3382,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -3353,30 +3391,6 @@
   "reader": {
    "output": {
     "facts": [
-     {
-      "field": "insured_name",
-      "location": null,
-      "value": "Marlow Street Bakery Inc",
-      "normalized": "marlow street bakery inc",
-      "doc": "note",
-      "quote": "Marlow Street Bakery Inc bakes bread for shops and cafes around Columbus."
-     },
-     {
-      "field": "operations",
-      "location": null,
-      "value": "bakes bread for shops and cafes",
-      "normalized": "bakes bread for shops and cafes",
-      "doc": "note",
-      "quote": "Marlow Street Bakery Inc bakes bread for shops and cafes around Columbus."
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "1 March 2027",
-      "normalized": "2027-03-01",
-      "doc": "note",
-      "quote": "They bought a second building in Akron last spring and want property and general liability for both from 1 March 2027."
-     },
      {
       "field": "insured_name",
       "location": null,
@@ -3400,6 +3414,14 @@
       "normalized": "2027-03-01",
       "doc": "application",
       "quote": "Proposed effective date | 03/01/2027"
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "They bought a second building in Akron last spring and want property and general liability for both from 1 March 2027."
      },
      {
       "field": "building_value",
@@ -3564,7 +3586,16 @@
       ],
       "location": null,
       "title": "Building value differs between application and schedule",
-      "detail": "The application gives buildings total value as $3,900,000, but the schedule's building column totals $3,600,000 ($2,400,000 Columbus plus $1,200,000 Akron). The building value must be confirmed before the property values can be relied on."
+      "detail": "The application gives total building value of $3,900,000, but the schedule's location building values add up to $3,600,000. Both cannot be true, and the building value drives the property rating."
+     },
+     {
+      "kind": "missing",
+      "fields": [
+       "year_built"
+      ],
+      "location": "Akron",
+      "title": "Akron year built not given",
+      "detail": "The schedule leaves the year built blank for 66 Canal Court, Akron. This is a required location fact for the property assessment."
      },
      {
       "kind": "missing",
@@ -3574,21 +3605,12 @@
       ],
       "location": null,
       "title": "No five-year claims history provided",
-      "detail": "The application's claims field is empty, so there is no claims count and no claims history. A five-year history issued within the 90 days before receipt is needed before we can assess the liability and property risk."
-     },
-     {
-      "kind": "missing",
-      "fields": [
-       "year_built"
-      ],
-      "location": "Akron",
-      "title": "Akron year built not given",
-      "detail": "The schedule leaves the year built blank for 66 Canal Court, Akron. This is required for the property assessment of that building."
+      "detail": "The application's claims section is empty and no loss history is attached. We need a five-year claims history issued within 90 days before receipt, which cannot be assessed without it."
      }
     ],
     "email": {
-     "subject": "Marlow Street Bakery Inc - information needed",
-     "body": "Thank you for the Marlow Street Bakery Inc submission. Before we can review it, please send the following:\n\n1. Building value: the application shows $3,900,000, but the schedule totals $3,600,000 (Columbus $2,400,000 and Akron $1,200,000). Which figure is correct?\n\n2. Claims history: the application's claims section is blank. Please send a five-year claims history issued within the last 90 days, with the number of claims and total paid.\n\n3. Akron year built: the schedule leaves this blank. Please confirm the year built for 66 Canal Court, Akron.\n\nThank you.\n\nUnderwriting, Tarnfield Commercial Insurance"
+     "subject": "Marlow Street Bakery Inc: information needed before we can review",
+     "body": "Dear Paul, thank you for the Marlow Street Bakery Inc submission. Please answer these so we can review it: 1. The application shows building value of $3,900,000, but the schedule totals $3,600,000. Which figure is correct? We need this to rate the property. 2. What year was 66 Canal Court, Akron built? It is required for the property assessment. 3. Please send a five-year claims history for both locations, issued within the last 90 days. We cannot assess the risk without it. Underwriting, Tarnfield Commercial Insurance"
     }
    },
    "toolCalls": [
@@ -3613,22 +3635,22 @@
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "The file is in appetite, but the broker must first give the claims history, the Akron year built, and the correct building value.",
+    "summary": "The business is in appetite, but the file has three open gaps the broker must answer first: a building value conflict, a missing Akron year built, and no claims history.",
     "reasons": [
      {
-      "guideline": "K1",
-      "text": "The application's claims field is empty, so five years of claims history issued within 90 days of receipt is needed."
+      "guideline": "K3",
+      "text": "The application gives building value as $3,900,000 but the schedule's locations add up to $3,600,000, so the broker must say which figure is right."
      },
      {
       "guideline": "K2",
-      "text": "The schedule leaves the year built blank for the Akron location at 66 Canal Court."
+      "text": "The schedule leaves the year built blank for 66 Canal Court, Akron, and a year built is required for that location."
      },
      {
-      "guideline": "K3",
-      "text": "The application gives building value as $3,900,000, but the schedule's building column totals $3,600,000, so the broker must say which is right."
+      "guideline": "K1",
+      "text": "The claims section is empty and no loss history is attached, so the broker must send five years of claims history issued within 90 days before receipt."
      }
     ],
-    "next": "Once the broker answers, the file may go to refer if the Akron building was built before 1960 (R2), or to quote if it was not; the answers are what decide it.",
+    "next": "Once the broker answers, if there are 3 or more claims or the claims total more than $100,000, refer it to a senior underwriter under R4; otherwise it can go up for a quote.",
     "flags": [],
     "seen": []
    },
@@ -3638,7 +3660,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -3891,26 +3913,26 @@
   "triage": {
    "output": {
     "recommendation": "quote",
-    "summary": "Bread baking for wholesale, in Ohio, in masonry and steel-frame buildings, sits within the appetite, and the broker's reply settles the open points.",
+    "summary": "A bakery in Ohio with masonry and steel frame buildings is within appetite, and the broker's reply settles the open points.",
     "reasons": [
      {
       "guideline": "A1",
-      "text": "Baking bread for shops and cafes is food processing, which is an industry the guide lists."
+      "text": "Baking bread for shops and cafes is food processing, which we insure."
      },
      {
       "guideline": "A2",
-      "text": "Both locations, 1420 Marlow Street in Columbus and 66 Canal Court in Akron, are in Ohio, which is a listed state."
+      "text": "Both locations are in Ohio, which we insure."
      },
      {
       "guideline": "A3",
-      "text": "The Columbus building is masonry and the Akron building is steel frame, and both are listed building types."
+      "text": "Columbus is masonry and Akron is steel frame, and we insure both building types."
      },
      {
       "guideline": "Q1",
-      "text": "The industry, states and building types are all in appetite, and no other guideline applies to this file."
+      "text": "The industry, states and building types are in appetite, and nothing else in the guide applies."
      }
     ],
-    "next": "Once the underwriter quotes, the broker can take the quote to the client for the 1 March 2027 start date.",
+    "next": "The file can go up for a quote as submitted, using the broker's 2004 year built for Akron and the $3,600,000 building value from the schedule.",
     "flags": [],
     "seen": []
    },
@@ -3920,7 +3942,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -3942,14 +3964,6 @@
       "location": null,
       "value": "Lanternhill Party Supply LLC",
       "normalized": "lanternhill party supply llc",
-      "doc": "note",
-      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
-     },
-     {
-      "field": "insured_name",
-      "location": null,
-      "value": "Lanternhill Party Supply LLC",
-      "normalized": "lanternhill party supply llc",
       "doc": "claims",
       "quote": "Policyholder | Lanternhill Party Supply LLC"
      },
@@ -3964,10 +3978,10 @@
      {
       "field": "operations",
       "location": null,
-      "value": "sells party goods to shops across Indiana",
-      "normalized": "sells party goods to shops across indiana",
+      "value": "Sells party goods to shops across Indiana from one warehouse in Fort Wayne",
+      "normalized": "sells party goods to shops across indiana from one warehouse in fort wayne",
       "doc": "note",
-      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne."
      },
      {
       "field": "start_date",
@@ -3983,7 +3997,7 @@
       "value": "1 March 2027",
       "normalized": "2027-03-01",
       "doc": "note",
-      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
+      "quote": "Please quote property and general liability from 1 March 2027."
      },
      {
       "field": "building_value",
@@ -4028,18 +4042,18 @@
      {
       "field": "claims_count",
       "location": null,
-      "value": "1",
+      "value": "One",
       "normalized": "1",
-      "doc": "claims",
-      "quote": "Number of claims | 1"
+      "doc": "note",
+      "quote": "One small claim in five years, closed. The application, the schedule and the claims history are attached."
      },
      {
       "field": "claims_count",
       "location": null,
-      "value": "One small claim",
+      "value": "1",
       "normalized": "1",
-      "doc": "note",
-      "quote": "One small claim in five years, closed. The application, the schedule and the claims history are attached."
+      "doc": "claims",
+      "quote": "Number of claims | 1"
      },
      {
       "field": "claims_total",
@@ -4135,8 +4149,21 @@
   },
   "checker": {
    "output": {
-    "issues": [],
-    "email": null
+    "issues": [
+     {
+      "kind": "unclear",
+      "fields": [
+       "operations"
+      ],
+      "location": null,
+      "title": "Fireworks link to seasonal sales is unstated",
+      "detail": "The covering note says the busiest weeks come before town fireworks nights, but it does not say whether the insured sells, stores or handles fireworks or similar goods. Fireworks are never within our appetite, so this must be confirmed before any quote."
+     }
+    ],
+    "email": {
+     "subject": "Lanternhill Party Supply LLC: question on product lines",
+     "body": "Hello Lena,\n\nThank you for the Lanternhill Party Supply LLC submission. Your covering note says sales peak before the Fourth of July fireworks nights. Please confirm whether the insured sells, stores or handles any fireworks, pyrotechnic or explosive goods. If so, please list those products and their share of yearly sales. We need this answer to assess the risk.\n\nKind regards,\nUnderwriting, Tarnfield Commercial Insurance"
+    }
    },
    "toolCalls": [
     {
@@ -4152,31 +4179,19 @@
   "triage": {
    "output": {
     "recommendation": "ask",
-    "summary": "Lanternhill is a party goods wholesaler in Indiana that fits the guide, but the files mention fireworks nights and don't say whether it supplies any.",
+    "summary": "The business fits our industry, state and building type, but the covering note links its busy season to fireworks nights without saying whether it handles fireworks, and fireworks are never in appetite.",
     "reasons": [
      {
-      "guideline": "D1",
-      "text": "The covering note says sales peak before the towns' fireworks nights, and no document says whether the business supplies fireworks."
-     },
-     {
-      "guideline": "A1",
-      "text": "It is a wholesaler of party supplies, and wholesale is an industry we insure."
-     },
-     {
-      "guideline": "A2",
-      "text": "The warehouse is in Fort Wayne, Indiana, a state we insure."
-     },
-     {
-      "guideline": "A3",
-      "text": "The building is masonry, which is an accepted building type."
+      "guideline": "K5",
+      "text": "The covering note mentions fireworks nights before the busy season but does not say whether Lanternhill sells, stores, moves or uses fireworks."
      }
     ],
-    "next": "Ask the broker whether the business makes, sells, stores or uses fireworks.",
+    "next": "If the broker confirms Lanternhill does not make, sell, store, move or use fireworks or similar goods, the file can go up for a quote; if it does, decline under D1.",
     "flags": [
      {
       "word": "firework",
       "applies": "unclear",
-      "why": "The note ties the busiest weeks to the towns' fireworks nights, but no document says whether the business supplies them."
+      "why": "The covering note says the busiest weeks come before the towns' fireworks nights, but does not say whether the insured sells, stores or handles fireworks."
      }
     ],
     "seen": [
@@ -4189,7 +4204,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }
@@ -4207,22 +4222,6 @@
       "quote": "Insured | Lanternhill Party Supply LLC"
      },
      {
-      "field": "insured_name",
-      "location": null,
-      "value": "Lanternhill Party Supply LLC",
-      "normalized": "lanternhill party supply llc",
-      "doc": "note",
-      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
-     },
-     {
-      "field": "insured_name",
-      "location": null,
-      "value": "Lanternhill Party Supply LLC",
-      "normalized": "lanternhill party supply llc",
-      "doc": "claims",
-      "quote": "Policyholder | Lanternhill Party Supply LLC"
-     },
-     {
       "field": "operations",
       "location": null,
       "value": "Wholesale of party supplies and seasonal goods",
@@ -4231,28 +4230,12 @@
       "quote": "Business | Wholesale of party supplies and seasonal goods"
      },
      {
-      "field": "operations",
-      "location": null,
-      "value": "sells party goods to shops across Indiana",
-      "normalized": "sells party goods to shops across indiana",
-      "doc": "note",
-      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
-     },
-     {
       "field": "start_date",
       "location": null,
       "value": "03/01/2027",
       "normalized": "2027-03-01",
       "doc": "application",
       "quote": "Cover starts | 03/01/2027"
-     },
-     {
-      "field": "start_date",
-      "location": null,
-      "value": "1 March 2027",
-      "normalized": "2027-03-01",
-      "doc": "note",
-      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne. Please quote property and general liability from 1 March 2027."
      },
      {
       "field": "building_value",
@@ -4295,22 +4278,6 @@
       "quote": "Claims in the last five years | 1"
      },
      {
-      "field": "claims_count",
-      "location": null,
-      "value": "1",
-      "normalized": "1",
-      "doc": "claims",
-      "quote": "Number of claims | 1"
-     },
-     {
-      "field": "claims_count",
-      "location": null,
-      "value": "One small claim",
-      "normalized": "1",
-      "doc": "note",
-      "quote": "One small claim in five years, closed. The application, the schedule and the claims history are attached."
-     },
-     {
       "field": "claims_total",
       "location": null,
       "value": "$9,400",
@@ -4325,6 +4292,54 @@
       "normalized": "2026-12-15",
       "doc": "claims",
       "quote": "Issued on | 12/15/2026"
+     },
+     {
+      "field": "insured_name",
+      "location": null,
+      "value": "Lanternhill Party Supply LLC",
+      "normalized": "lanternhill party supply llc",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne."
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "sells party goods to shops across Indiana",
+      "normalized": "sells party goods to shops across indiana",
+      "doc": "note",
+      "quote": "Lanternhill Party Supply LLC sells party goods to shops across Indiana from one warehouse in Fort Wayne."
+     },
+     {
+      "field": "start_date",
+      "location": null,
+      "value": "1 March 2027",
+      "normalized": "2027-03-01",
+      "doc": "note",
+      "quote": "Please quote property and general liability from 1 March 2027."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "One",
+      "normalized": "1",
+      "doc": "note",
+      "quote": "One small claim in five years, closed."
+     },
+     {
+      "field": "claims_count",
+      "location": null,
+      "value": "1",
+      "normalized": "1",
+      "doc": "claims",
+      "quote": "Number of claims | 1"
+     },
+     {
+      "field": "operations",
+      "location": null,
+      "value": "sell paper lanterns, tableware and balloons",
+      "normalized": "sell paper lanterns, tableware and balloons",
+      "doc": "reply-1",
+      "quote": "They sell paper lanterns, tableware and balloons."
      },
      {
       "field": "address",
@@ -4397,14 +4412,6 @@
       "doc": "schedule",
       "quote": "Total |  |  |  |  |  | 2,300,000 | 1,250,000 | 400,000 | 3,950,000",
       "code": true
-     },
-     {
-      "field": "operations",
-      "location": null,
-      "value": "They sell paper lanterns, tableware and balloons",
-      "normalized": "they sell paper lanterns, tableware and balloons",
-      "doc": "reply-1",
-      "quote": "Hello, no, they don't make, sell, store or use fireworks. They sell paper lanterns, tableware and balloons. The towns buy their fireworks from someone else. Lena"
      }
     ]
    },
@@ -4429,31 +4436,31 @@
   "triage": {
    "output": {
     "recommendation": "quote",
-    "summary": "Lanternhill is a party goods wholesaler in Indiana, its broker says it has nothing to do with fireworks, and every value is within the guide.",
+    "summary": "Party supply wholesale in Indiana, in a masonry building, and the broker's reply confirms no fireworks, so the file is in appetite and ready for an underwriter.",
     "reasons": [
      {
       "guideline": "A1",
-      "text": "It is a wholesaler of party supplies, and wholesale is an industry we insure."
+      "text": "Wholesale of party supplies is a listed industry, and the insured sells to shops from one warehouse."
      },
      {
       "guideline": "A2",
-      "text": "The warehouse is in Fort Wayne, Indiana, a state we insure."
+      "text": "The only location is at 415 Coliseum Court, Fort Wayne, IN, and Indiana is a listed state."
      },
      {
       "guideline": "A3",
-      "text": "The building is masonry, which is an accepted building type."
+      "text": "The Fort Wayne building is masonry, which is a listed building type."
      },
      {
       "guideline": "Q1",
-      "text": "Nothing else in the guide applies: the value is $3,950,000, revenue is $5,300,000, the liability limit is $1,000,000, and the one claim paid $9,400."
+      "text": "The industry, state and building type are all in appetite, and no other guideline applies to this file."
      }
     ],
-    "next": "An underwriter can price it.",
+    "next": "If new facts show the business makes, sells, stores or uses fireworks, the file would have to be declined; otherwise an underwriter can quote it from 1 March 2027.",
     "flags": [
      {
       "word": "firework",
       "applies": "no",
-      "why": "The broker's reply says they don't make, sell, store or use fireworks."
+      "why": "The broker's reply says they don't make, sell, store or use fireworks, and the towns buy their fireworks from someone else."
      }
     ],
     "seen": [
@@ -4467,7 +4474,7 @@
      "input": {
       "group": "all"
      },
-     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
+     "result": "A1 (Appetite, leads to quote): Industries we insure: light manufacturing (making or finishing solid goods, such as metal, plastic or textile parts), printing, food processing, furniture, storage, wholesale, offices, shops and hotels.\nA2 (Appetite, leads to quote): States we insure: Ohio, Indiana, Michigan, Kentucky, Pennsylvania and Illinois.\nA3 (Appetite, leads to quote): Building types we insure: masonry, steel frame, insulated steel panel and reinforced concrete. Never: wood and timber.\nD1 (Appetite, leads to decline): Suggest a decline when the industry, a state or a building type is not listed in A1, A2 or A3. Anything to do with these is never in the appetite, by any name, in any season and any quantity: firework, pyrotechnic and explosive. A document that only says there is none doesn't count. Quoting anyway is an exception, so it has to be referred, whatever its size.\nR1 (Value, leads to refer): Refer a total insured value above $10,000,000 to a senior underwriter.\nR6 (Value, leads to refer): Refer a total insured value above $50,000,000 to the Chief Underwriting Officer.\nR2 (Buildings, leads to refer): Refer any location built before 1960 to a senior underwriter.\nR3 (Buildings, leads to refer): Refer any location over 20,000 sq ft that has no sprinklers to a senior underwriter.\nR4 (Claims, leads to refer): Refer 3 or more claims in five years, or claims that add up to more than $100,000, to a senior underwriter.\nK1 (Claims, leads to ask): Ask the broker for five years of claims history, issued in the 90 days before the submission arrived, when there is none or it is older. A promise to send it later does not count.\nR5 (Liability, leads to refer): Refer yearly revenue above $50,000,000, or a requested liability limit above $2,000,000 per claim, to a senior underwriter.\nK2 (Documents, leads to ask): Ask the broker when the year built, floor area, construction or sprinklers are missing for any location, or when an address names no state.\nK3 (Documents, leads to ask): Ask the broker which is right when two documents in the same submission disagree on a figure or a building detail, such as the building value on the form and on the schedule. Don't pick a side.\nK4 (Documents, leads to ask): Ask for a letter naming the broker when another broker has sent the same business.\nK5 (Documents, leads to ask): Ask the broker when the documents mention one of these and don't say whether the business makes, sells, stores, moves or uses it: firework, pyrotechnic and explosive.\nQ1 (Documents, leads to quote): Quote when the industry, states and building types are in the appetite and nothing else in this guide applies."
     }
    ]
   }

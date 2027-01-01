@@ -8,7 +8,7 @@ import { find, newestRound, readTyped } from "./facts";
 import { closeIfAsked } from "./first-reply";
 import { money, outcomeLabel } from "./format";
 import { createSubmission, declineSubmission, requestQuote, toPolicySystem, type Held } from "./policy-system";
-import { isSofter, redFlagged } from "./rules";
+import { isSofter, openRules, redFlagged } from "./rules";
 import { addEvent, changeCase, getState, nextEntryNumber, saveState } from "./store";
 import { freest, holderOf, isTheirs, openFiles } from "./team";
 import { fieldNames, fields, holder, type CaseState, type Doc } from "./types";
@@ -179,7 +179,9 @@ export async function handOn(ws: string, self: Held, all: Held[], settings: Sett
   if (state.stage !== "assistant" || !state.triage || state.dispute || state.handover) return state;
   const view = viewOf(self, all, team[0], settings, team);
   const red = redFlagged(view.rules);
-  const ready = !red && known && !hold && view.outcome !== "ask" && !view.open.length;
+  // The checker can note why a file doesn't fit without having a question. That isn't something to ask, so a decline doesn't wait for it.
+  const noted = view.outcome === "decline" && !state.checker?.email && !openRules(view.rules!).length && view.open.every((i) => i.kind === "unclear");
+  const ready = !red && known && !hold && view.outcome !== "ask" && (!view.open.length || noted);
   if (!red && !ready && view.holder) return state;
   // Someone may have changed the file since it was loaded. Then this starts again from what is there now.
   const latest = await getState(ws, submission.id);

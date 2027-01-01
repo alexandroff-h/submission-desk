@@ -1,6 +1,6 @@
 {
- "at": "2027-01-01T17:33:12.091Z",
- "mode": "recorded",
+ "at": "2027-01-01T19:40:27.339Z",
+ "mode": "live",
  "version": "4122bf95",
  "rows": [
   {
@@ -10,8 +10,8 @@
    "expected": "quote",
    "got": "quote",
    "guide": "quote",
-   "found": 24,
-   "quotes": 24,
+   "found": 23,
+   "quotes": 23,
    "ok": true
   },
   {
@@ -43,8 +43,8 @@
    "expected": "ask",
    "got": "ask",
    "guide": "ask",
-   "found": 19,
-   "quotes": 19,
+   "found": 20,
+   "quotes": 20,
    "ok": true
   },
   {
@@ -54,8 +54,8 @@
    "expected": "ask",
    "got": "ask",
    "guide": "ask",
-   "found": 30,
-   "quotes": 30,
+   "found": 29,
+   "quotes": 29,
    "ok": true
   },
   {
@@ -65,8 +65,8 @@
    "expected": "decline",
    "got": "decline",
    "guide": "decline",
-   "found": 24,
-   "quotes": 24,
+   "found": 22,
+   "quotes": 22,
    "ok": true
   },
   {
@@ -76,8 +76,8 @@
    "expected": "ask",
    "got": "ask",
    "guide": "ask",
-   "found": 24,
-   "quotes": 24,
+   "found": 23,
+   "quotes": 23,
    "ok": true
   },
   {
@@ -87,8 +87,8 @@
    "expected": "quote",
    "got": "quote",
    "guide": "quote",
-   "found": 25,
-   "quotes": 25,
+   "found": 24,
+   "quotes": 24,
    "ok": true
   },
   {
@@ -98,8 +98,8 @@
    "expected": "ask",
    "got": "ask",
    "guide": "ask",
-   "found": 21,
-   "quotes": 21,
+   "found": 23,
+   "quotes": 23,
    "ok": true
   },
   {
@@ -131,8 +131,8 @@
    "expected": "decline",
    "got": "decline",
    "guide": "decline",
-   "found": 19,
-   "quotes": 19,
+   "found": 22,
+   "quotes": 22,
    "ok": true
   },
   {
@@ -153,8 +153,8 @@
    "expected": "ask",
    "got": "ask",
    "guide": "ask",
-   "found": 23,
-   "quotes": 23,
+   "found": 21,
+   "quotes": 21,
    "ok": true
   },
   {

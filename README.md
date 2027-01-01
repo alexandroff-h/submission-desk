@@ -3,7 +3,6 @@
 Brokers' submissions are read, checked and compared with Tarnfield's own rules before anyone opens them. The broker hears within about a minute if something is missing. A clean file goes straight to an underwriter who may quote it, with the quote drafted except for the price. So does a red flag, ready to decline. An assistant only sees what the desk can't settle with the broker. Every submission keeps a record of what was used, what was suggested, who decided and why.
 
 **Live link:** https://submission-desk-eta.vercel.app
-**Video:** _add after recording_
 
 The dark panel on the left is the demo, not the product. It holds what a real desk would get from elsewhere: the sign-in, the brokers' replies and new emails from a shared inbox, and reading the unread files, which here waits for a button to save AI credit. It also holds starting over. **Hide** closes it, and the product works the same without it.
 
@@ -149,4 +148,8 @@ test/        tests
 
 ## How this was made
 
-Built with an AI coding assistant. _Harry: say here in your own words what you decided, designed and checked._
+Built with an AI coding assistant.
+
+## Rights
+
+© 2026–2027 Harry Alexandroff. All rights reserved. The code is public so that it can be read and reviewed. It is not open source: see [LICENSE](LICENSE).

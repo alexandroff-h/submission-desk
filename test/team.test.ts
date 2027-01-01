@@ -233,6 +233,17 @@ test("an undone value leaves nothing behind, and a named broker isn't called a c
   assert.deepEqual([typed.points, typed.see.length], [15, 1]);
   await act("undo", id, "owen", { type: "undo", ...at });
   assert.deepEqual((await view("undo", id)).confidence, was.confidence);
+  // The agents ran again with this value, so taking it out leaves their answer behind, whatever is typed and undone next.
+  await act("undo", id, "owen", { type: "correct", ...at, value: "1990" });
+  const seen = (await load("undo", id)).state;
+  await new Promise((r) => setTimeout(r, 5));
+  await store.saveState("undo", { ...seen, stale: false, triage: { ...seen.triage!, run: { ...seen.triage!.run, mode: "live", at: new Date().toISOString() } } });
+  await new Promise((r) => setTimeout(r, 5));
+  await act("undo", id, "owen", { type: "correct", field: "revenue", location: null, value: "$5,000,000" });
+  await act("undo", id, "owen", { type: "undo", ...at });
+  const left = await act("undo", id, "owen", { type: "undo", field: "revenue", location: null });
+  assert.deepEqual([left.state.corrections.length, left.state.stale], [0, true]);
+  assert.match((await reasons("undo", id)).map((r) => r.text).join(" "), /Something changed after the agents finished/);
 
   for (const x of ["orrin-cold-storage-halden", "orrin-cold-storage-pike"]) await through("named", x);
   await act("named", "orrin-cold-storage-halden", "nora", { type: "named" });

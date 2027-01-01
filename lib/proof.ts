@@ -7,7 +7,8 @@ export type Spot = { label: string; doc?: string; quote?: string; field?: Field;
 
 /** More than this is a list nobody opens. The facts view has the rest. */
 const MOST = 4;
-const trim = (spots: (Spot | null | undefined)[]) => spots.filter((s): s is Spot => Boolean(s)).filter((s, i, all) => all.findIndex((x) => x.doc === s.doc && x.quote === s.quote && JSON.stringify(x.fact) === JSON.stringify(s.fact)) === i).slice(0, MOST);
+/** Without repeats, and only the first few. */
+export const trim = (spots: (Spot | null | undefined)[]) => spots.filter((s): s is Spot => Boolean(s)).filter((s, i, all) => all.findIndex((x) => x.doc === s.doc && x.quote === s.quote && JSON.stringify(x.fact) === JSON.stringify(s.fact)) === i).slice(0, MOST);
 
 const nameOf = (docs: Doc[], id: string) => { const d = docs.find((x) => x.id === id); return d && docName(d); };
 const label = (f: { field: Field; location: string | null }) => `${fields[f.field].label}${f.location ? `, ${f.location}` : ""}`;

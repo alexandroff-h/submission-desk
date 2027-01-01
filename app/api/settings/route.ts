@@ -51,6 +51,7 @@ export const POST = (request: Request) =>
       return effect;
     });
     if (!done) return fail("The rules changed since you looked. Review the change again.", 409);
-    await handOut(ws, async () => routeNewFlags(ws, await loadAll(ws), next, team));
+    // Waiting for a turn takes a moment, so this asks again who is here.
+    await handOut(ws, async () => { const [now, latest] = await Promise.all([loadAll(ws), getSettings(ws)]); await routeNewFlags(ws, now, latest.settings, latest.team); });
     return NextResponse.json({ ...done, saved: true });
   });

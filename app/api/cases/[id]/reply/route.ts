@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addReply, canAddReply } from "@/lib/actions";
+import { ActionError, addReply, canAddReply } from "@/lib/actions";
 import { agentMode } from "@/lib/agents";
 import { loadCase, viewOf } from "@/lib/case";
 import { docsFrom, fail, finishLater, guarded, type Later } from "@/lib/http";
@@ -29,8 +29,9 @@ export const POST = (request: Request, ctx: { params: Promise<{ id: string }> })
       // Reading the files took a moment, so this takes the file as it is now.
       await changeCase(ws, id, async () => addReply(ws, { submission, state: await getState(ws, id) }, person, docs));
     } catch (e) {
-      // Another reply can have come first. Then nothing points at these files.
-      await dropOriginals(ws, docs.flatMap((d) => d.kept ?? []));
+      // Another reply came first, so nothing points at these files. After any other error the reply can be in already.
+      if (e instanceof ActionError) await dropOriginals(ws, docs.flatMap((d) => d.kept ?? []));
+      else finishLater(ws, id, later);
       throw e;
     }
     finishLater(ws, id, later);

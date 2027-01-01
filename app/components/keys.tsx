@@ -45,7 +45,9 @@ export function Keys() {
     if (last.current === path) return;
     last.current = path;
     const lost = path.startsWith("/case/") && (!document.activeElement || document.activeElement === document.body);
-    if (moved.current || lost) focusOn("#main h1");
+    if (moved.current) focusOn("#main h1");
+    // Going back in the browser lands here too, and then the page keeps its place.
+    else if (lost) setTimeout(() => { const h = document.querySelector<HTMLElement>("#main h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30);
     moved.current = false;
   }, [path]);
 

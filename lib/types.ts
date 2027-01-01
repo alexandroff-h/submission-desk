@@ -66,7 +66,7 @@ export const Fact = z.object({
 });
 export type Fact = z.infer<typeof Fact>;
 /** found: the code located the quote in the document, with the value in it. by: set when a person corrected the value. round: how many replies had come by then. */
-export type CheckedFact = Fact & { found: boolean; by?: string; at?: string; round?: number; /** Set when plain code read it from a spreadsheet. */ code?: true };
+export type CheckedFact = Fact & { found: boolean; by?: string; at?: string; /** Nothing else had changed since the agents ran, so undoing it brings back what they saw. */ clean?: true; round?: number; /** Set when plain code read it from a spreadsheet. */ code?: true };
 
 export const ReaderOutput = z.object({ facts: z.array(Fact) });
 export type ReaderOutput = z.infer<typeof ReaderOutput>;
@@ -139,7 +139,7 @@ export type CaseState = {
   assignee?: string;
   /** Set when a person changed something after the last run. */
   stale?: boolean;
-  /** When the insured's choice of a broker was taken back, because they named another one. */
+  /** When something was taken back that the agents had seen or that left no other trace: a value, or the insured's choice of a broker. */
   reopened?: string;
   policy?: PolicyEntry;
   /** Set when a red flag sent the file straight to a decision. */

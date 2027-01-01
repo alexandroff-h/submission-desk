@@ -64,22 +64,26 @@ export async function act(ws: string, self: Held, all: Held[], person: Person, a
   };
   const same = (f: { field: string; location: string | null }, a: { field: string; location: string | null }) => f.field === a.field && (f.location ?? "") === (a.location ?? "");
 
+  const since = (at?: string) => Boolean(at && (!state.triage || at > state.triage.run.at));
+
   switch (action.type) {
     case "correct": {
       if (!state.reader) throw new ActionError("Wait until the documents are read.");
       const before = find(view.facts, action.field, action.location).map((f) => f.value);
       const typed = readTyped(action.field, action.value);
       if (typeof typed === "string") throw new ActionError(typed);
-      const fact = { field: action.field, location: action.location, ...typed, doc: "", quote: "", found: true, by: person.name, at, round: newestRound(state.replies) };
+      const over = state.corrections.find((c) => same(c, action));
+      const clean = over ? over.clean && since(over.at) : !state.stale;
+      const fact = { field: action.field, location: action.location, ...typed, doc: "", quote: "", found: true, by: person.name, at, ...(clean && { clean: true as const }), round: newestRound(state.replies) };
       return save({ ...state, corrections: [...state.corrections.filter((c) => !same(c, action)), fact], stale: true }, `Corrected ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, { before, after: typed.value });
     }
     case "undo": {
       const corrections = state.corrections.filter((c) => !same(c, action));
       // When the agents never saw the value, and nothing else changed since, everything is as they left it.
-      const since = (at?: string) => Boolean(at && (!state.triage || at > state.triage.run.at));
       const gone = state.corrections.find((c) => same(c, action));
-      const stale = !since(gone?.at) || [...corrections.map((c) => c.at), state.brokerNamed?.at, state.reopened].some(since);
-      return save({ ...state, corrections, stale }, `Undid the correction of ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, null);
+      const back = Boolean(gone?.clean && since(gone.at));
+      const stale = !back || [...corrections.map((c) => c.at), state.brokerNamed?.at, state.reopened].some(since);
+      return save({ ...state, corrections, stale, ...(!back && { reopened: at }) }, `Undid the correction of ${fields[action.field].label.toLowerCase()}${action.location ? ` for ${action.location}` : ""}`, null);
     }
     case "settle": {
       const issue = view.open.find((i) => i.title === action.title);

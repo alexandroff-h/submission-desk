@@ -266,7 +266,10 @@ export async function saveOriginal(ws: string, data: Uint8Array): Promise<string
   const one: Stored = { kept: randomUUID(), size: text.length, period: periodNow() };
   await db.push(key.originals(ws), JSON.stringify(one));
   const [here, now, ...before] = await Promise.all([storedHere(ws), db.count(key.allOriginals(one.period), KEEP_SECONDS, one.size), ...[1, 2, 3].map(async (n) => Number((await db.get(key.allOriginals(one.period - n))) ?? 0))]);
-  const full = total(here) > MOST_HERE || before.reduce((n, x) => n + x, now) > MOST_ALL;
+  // The files of one mail are saved together. Each counts only those before it, so the first ones still fit when the last doesn't.
+  const mine = here.slice(0, here.findIndex((x) => x.kept === one.kept) + 1);
+  const taken = here.slice(mine.length).filter((x) => x.size < 0 && mine.some((y) => y.kept === x.kept));
+  const full = total([...mine, ...taken]) > MOST_HERE || before.reduce((n, x) => n + x, now) > MOST_ALL;
   const saved = !full && (await db.set(key.original(ws, one.kept), text).then(() => true, (e) => (console.error("keeping an original failed", e), false)));
   if (saved) return one.kept;
   await dropOriginals(ws, [one.kept]);

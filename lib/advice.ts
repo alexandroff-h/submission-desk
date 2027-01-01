@@ -3,7 +3,7 @@ import { stateNames, type Outcome, type Settings } from "../config/guide";
 import { current, find, freeText, isClear, locationsOf, newestRound, num, stateOf } from "./facts";
 import { money } from "./format";
 import { listed, unreadIn } from "./unread";
-import { docSpots, factSpots, lineSpots, spotsFor, type Spot } from "./proof";
+import { docSpots, factSpots, lineSpots, spotsFor, trim, type Spot } from "./proof";
 import { isSofter, mustRefer, openRules, redFlagged } from "./rules";
 import { fields, type CaseState, type CheckedFact, type Doc, type Field, type Issue, type RuleCheck, type Submission } from "./types";
 
@@ -167,7 +167,7 @@ export function confidenceIn(state: CaseState, facts: CheckedFact[], rules: Rule
   const scans = docs.filter((d) => d.scanned);
   const business = factSpots(docs, find(facts, "operations"));
   // What the rules found, strictest first, as the lines that it rests on.
-  const found = (...ids: string[]) => ids.flatMap((id) => spotsFor(id, facts, rules, docs)).slice(0, 4);
+  const found = (...ids: string[]) => trim([...new Set(ids)].flatMap((id) => spotsFor(id, facts, rules, docs)));
   if (says === "decline" && !redFlagged(rules)) minus(32, "No red flag matches. The agent judged on its own that this isn't something you insure.", business);
   else if (says !== rules.floor) minus(isSofter(says, rules.floor) ? 45 : 25, `The rule check came to a different answer. ${rules.hits.length ? rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.text).join(" ") : "No rule stops a quote."}`, rules.hits.length ? found(...rules.hits.filter((h) => h.outcome === rules.floor).map((h) => h.id)) : found(...(state.triage.reasons.slice(0, 1).map((r) => r.guideline))));
   if (says === "quote") minus(6, "Only the agent judged that the industry fits.", business);
